@@ -1,0 +1,338 @@
+
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>OTAKU WORLD - Admin</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#090914;color:#eee;font-family:Arial,sans-serif;padding:18px}
+main{max-width:720px;margin:auto}
+h1{text-align:center;color:#c084fc}
+section{background:#171326;border:1px solid #49306c;border-radius:14px;padding:18px;margin:18px 0}
+input,textarea,select,button{width:100%;padding:13px;margin:7px 0;border-radius:8px;border:1px solid #594078;background:#0e0b19;color:white}
+button{background:#8b5cf6;border:0;font-weight:bold}
+button:disabled{opacity:.5}
+.hidden{display:none}
+#status{white-space:pre-wrap;color:#c4b5fd}
+.item{padding:10px;border-bottom:1px solid #49306c}
+small{color:#bda8d7}
+</style>
+</head>
+<body>
+<main>
+<h1>OTAKU WORLD</h1>
+<p style="text-align:center">Yönetim Paneli</p>
+
+<section id="login">
+<h2>Admin Girişi</h2>
+<input id="email" type="email" placeholder="E-posta">
+<input id="password" type="password" placeholder="Şifre">
+<button id="loginButton" onclick="login()">Giriş Yap</button>
+</section>
+
+<div id="panel" class="hidden">
+
+<section>
+<h2>Manga Ekle</h2>
+<input id="mangaTitle" placeholder="Manga adı">
+<textarea id="description" placeholder="Manga açıklaması"></textarea>
+<input id="genre" placeholder="Tür">
+<label>Kapak görseli</label>
+<input id="cover" type="file" accept="image/*">
+<button onclick="addManga()">Manga Ekle</button>
+</section>
+
+<section>
+<h2>Bölüm Oluştur</h2>
+<select id="mangaSelect"></select>
+<input id="chapterTitle" placeholder="Bölüm adı">
+<input id="chapterNumber" type="number" min="1" placeholder="Bölüm numarası">
+<button onclick="addChapter()">Bölüm Oluştur</button>
+</section>
+
+<section>
+<h2>Sayfa Görselleri Yükle</h2>
+<select id="chapterSelect"></select>
+<label>Sayfa görsellerini seç</label>
+<input id="pages" type="file" accept="image/*" multiple>
+<small>Birden fazla görsel seçebilirsin. Dosya sırasını kontrol et.</small>
+<button onclick="uploadPages()">Sayfaları Yükle</button>
+</section>
+
+<section>
+<h2>Eklenen Mangalar</h2>
+<div id="mangaList">Yükleniyor...</div>
+</section>
+
+<button onclick="logout()">Çıkış Yap</button>
+</div>
+
+<p id="status"></p>
+</main>
+
+<script>
+const SUPABASE_URL = "https://jbcmvzzuxijvxvxtscdf.supabase.co/rest/v1/";
+const SUPABASE_KEY = "sb_publishable_8L2q32oYL-M9j4X3cwMIDA_V_9V-zzA";
+
+const db = window.supabase.createClient(
+  SUPABASE_URL,
+  SUPABASE_KEY
+);
+
+let mangas = [];
+
+function status(message){
+  document.getElementById("status").textContent = message;
+}
+
+async function login(){
+  const email = document.getElementById("email").value.trim();
+  const password = document.getElementById("password").value;
+
+  if(!email || !password){
+    status("E-posta ve şifre gerekli.");
+    return;
+  }
+
+  const {data,error} = await db.auth.signInWithPassword({
+    email,
+    password
+  });
+
+  if(error){
+    status("Giriş hatası: " + error.message);
+    return;
+  }
+
+  const {data:admin,error:adminError} = await db
+    .from("admins")
+    .select("user_id")
+    .eq("user_id",data.user.id)
+    .maybeSingle();
+
+  if(adminError || !admin){
+    await db.auth.signOut();
+    status("Bu hesap yönetici olarak kayıtlı değil.");
+    return;
+  }
+
+  status("Giriş başarılı.");
+  await showPanel();
+}
+
+async function checkSession(){
+  const {data} = await db.auth.getSession();
+
+  if(!data.session) return;
+
+  const {data:admin} = await db
+    .from("admins")
+    .select("user_id")
+    .eq("user_id",data.session.user.id)
+    .maybeSingle();
+
+  if(admin) await showPanel();
+}
+
+async function showPanel(){
+  document.getElementById("login").classList.add("hidden");
+  document.getElementById("panel").classList.remove("hidden");
+  await loadMangas();
+}
+
+async function loadMangas(){
+  const {data,error} = await db
+    .from("mangas")
+    .select("*")
+    .order("created_at",{ascending:false});
+
+  if(error){
+    status("Manga listesi alınamadı: " + error.message);
+    return;
+  }
+
+  mangas = data || [];
+
+  const select = document.getElementById("mangaSelect");
+  select.innerHTML = "";
+
+  mangas.forEach(m=>{
+    const option = document.createElement("option");
+    option.value = m.id;
+    option.textContent = m.title;
+    select.appendChild(option);
+  });
+
+  const list = document.getElementById("mangaList");
+  list.innerHTML = "";
+
+  mangas.forEach(m=>{
+    const item = document.createElement("div");
+    item.className = "item";
+    item.textContent = m.title;
+    list.appendChild(item);
+  });
+
+  await loadChapters();
+}
+
+function safeFileName(name){
+  return name.replace(/[^a-zA-Z0-9._-]/g,"_");
+}
+
+async function addManga(){
+  const title = document.getElementById("mangaTitle").value.trim();
+  const description = document.getElementById("description").value.trim();
+  const genre = document.getElementById("genre").value.trim();
+  const file = document.getElementById("cover").files[0];
+
+  if(!title || !file){
+    status("Manga adı ve kapak görseli gerekli.");
+    return;
+  }
+
+  const path = "covers/" + Date.now() + "_" + safeFileName(file.name);
+
+  const {error:uploadError} = await db.storage
+    .from("manga-images")
+    .upload(path,file);
+
+  if(uploadError){
+    status("Kapak yüklenemedi: " + uploadError.message);
+    return;
+  }
+
+  const {data:urlData} = db.storage
+    .from("manga-images")
+    .getPublicUrl(path);
+
+  const {error} = await db.from("mangas").insert({
+    title:title,
+    description:description,
+    genre:genre,
+    cover_url:urlData.publicUrl
+  });
+
+  if(error){
+    status("Manga kaydedilemedi: " + error.message);
+    return;
+  }
+
+  status("Manga başarıyla eklendi!");
+  document.getElementById("mangaTitle").value = "";
+  document.getElementById("description").value = "";
+  document.getElementById("genre").value = "";
+  document.getElementById("cover").value = "";
+
+  await loadMangas();
+}
+
+async function addChapter(){
+  const manga_id = document.getElementById("mangaSelect").value;
+  const title = document.getElementById("chapterTitle").value.trim();
+  const chapter_number = Number(
+    document.getElementById("chapterNumber").value
+  );
+
+  if(!manga_id || !title || !Number.isFinite(chapter_number) || chapter_number < 1){
+    status("Manga, bölüm adı ve geçerli bölüm numarası gerekli.");
+    return;
+  }
+
+  const {error} = await db.from("chapters").insert({
+    manga_id:manga_id,
+    title:title,
+    chapter_number:chapter_number
+  });
+
+  if(error){
+    status("Bölüm oluşturulamadı: " + error.message);
+    return;
+  }
+
+  status("Bölüm oluşturuldu!");
+  document.getElementById("chapterTitle").value = "";
+  document.getElementById("chapterNumber").value = "";
+
+  await loadChapters();
+}
+
+async function loadChapters(){
+  const {data,error} = await db
+    .from("chapters")
+    .select("*")
+    .order("chapter_number");
+
+  if(error){
+    status("Bölümler alınamadı: " + error.message);
+    return;
+  }
+
+  const select = document.getElementById("chapterSelect");
+  select.innerHTML = "";
+
+  (data || []).forEach(c=>{
+    const option = document.createElement("option");
+    option.value = c.id;
+    option.textContent = c.title + " - Bölüm " + c.chapter_number;
+    select.appendChild(option);
+  });
+}
+
+async function uploadPages(){
+  const chapter_id = document.getElementById("chapterSelect").value;
+  const files = Array.from(document.getElementById("pages").files);
+
+  if(!chapter_id || files.length === 0){
+    status("Bölüm ve görseller seçmelisin.");
+    return;
+  }
+
+  status("Sayfalar yükleniyor...");
+
+  for(let i=0;i<files.length;i++){
+    const file = files[i];
+    const path = "pages/" + chapter_id + "/" +
+      Date.now() + "_" + i + "_" + safeFileName(file.name);
+
+    const {error:uploadError} = await db.storage
+      .from("manga-images")
+      .upload(path,file);
+
+    if(uploadError){
+      status("Dosya yükleme hatası: " + uploadError.message);
+      return;
+    }
+
+    const {data:urlData} = db.storage
+      .from("manga-images")
+      .getPublicUrl(path);
+
+    const {error} = await db.from("pages").insert({
+      chapter_id:chapter_id,
+      image_url:urlData.publicUrl,
+      page_number:i+1
+    });
+
+    if(error){
+      status("Sayfa kaydedilemedi: " + error.message);
+      return;
+    }
+  }
+
+  status(files.length + " sayfa başarıyla yüklendi!");
+  document.getElementById("pages").value = "";
+}
+
+async function logout(){
+  await db.auth.signOut();
+  location.reload();
+}
+
+checkSession();
+</script>
+</body>
+</html>
