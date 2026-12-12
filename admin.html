@@ -10,43 +10,28 @@
 <style>
 *{box-sizing:border-box}
 body{
-  margin:0;
-  background:#090914;
-  color:#eee;
-  font-family:Arial,sans-serif;
-  padding:18px
+  margin:0;background:#090914;color:#eee;
+  font-family:Arial,sans-serif;padding:18px
 }
 main{max-width:720px;margin:auto}
 h1{text-align:center;color:#c084fc}
 section{
-  background:#171326;
-  border:1px solid #49306c;
-  border-radius:14px;
-  padding:18px;
-  margin:18px 0
+  background:#171326;border:1px solid #49306c;
+  border-radius:14px;padding:18px;margin:18px 0
 }
 input,textarea,select,button{
-  width:100%;
-  padding:13px;
-  margin:7px 0;
-  border-radius:8px;
-  border:1px solid #594078;
-  background:#0e0b19;
-  color:white
+  width:100%;padding:13px;margin:7px 0;
+  border-radius:8px;border:1px solid #594078;
+  background:#0e0b19;color:white
 }
 button{
-  background:#8b5cf6;
-  border:0;
-  font-weight:bold;
-  cursor:pointer
+  background:#8b5cf6;border:0;font-weight:bold;cursor:pointer
 }
 button:disabled{opacity:.5}
 .hidden{display:none}
-#status{
-  white-space:pre-wrap;
-  color:#c4b5fd;
-  overflow-wrap:anywhere;
-  margin-top:15px
+#status,#notificationStatus{
+  white-space:pre-wrap;color:#c4b5fd;
+  overflow-wrap:anywhere;margin-top:15px
 }
 .item{padding:10px;border-bottom:1px solid #49306c}
 small{color:#bda8d7}
@@ -95,6 +80,33 @@ small{color:#bda8d7}
 <button onclick="uploadPages()">Sayfaları Yükle</button>
 </section>
 
+<!-- BİLDİRİM SİSTEMİ -->
+<section>
+<h2>🔔 Bildirim Gönder</h2>
+
+<label>Gönderim türü</label>
+<select id="notificationTarget" onchange="toggleTargetInput()">
+  <option value="all">Bütün kullanıcılara</option>
+  <option value="user">Belirli bir kullanıcıya</option>
+</select>
+
+<div id="targetUserBox" class="hidden">
+  <label>Kullanıcı UUID</label>
+  <input id="targetUserId" placeholder="Kullanıcı UUID">
+  <small>UUID bilgisini Supabase kullanıcı kayıtlarından bulabilirsin. Buraya kendin gir; kimlik bilgisini sohbet içinde paylaşma.</small>
+</div>
+
+<label>Bildirim mesajı</label>
+<textarea id="notificationMessage" maxlength="1000"
+placeholder="Duyuru mesajını yaz..."></textarea>
+
+<button id="sendNotificationButton" onclick="sendNotification()">
+  Bildirimi Gönder
+</button>
+
+<p id="notificationStatus"></p>
+</section>
+
 <section>
 <h2>Eklenen Mangalar</h2>
 <div id="mangaList">Yükleniyor...</div>
@@ -110,8 +122,8 @@ small{color:#bda8d7}
 <script>
 const SUPABASE_URL = "https://jbcmvzzuxijvxvxtscdf.supabase.co";
 
-// Buraya mevcut Publishable Key değerini koy.
-// sb_publishable_ ile başlayan anahtarı kullan.
+// Buraya kendi mevcut sb_publishable_ anahtarını koy.
+// Önceki dosyandaki anahtarı kullan.
 // service_role veya secret key kullanma.
 const SUPABASE_KEY = "sb_publishable_8L2q32oYL-M9j4X3cwMIDA_V_9V-zzA";
 
@@ -142,7 +154,7 @@ function initialize(){
     return;
   }
 
-  if(SUPABASE_KEY === "PUBLISHABLE_KEY_BURAYA" ||
+  if(SUPABASE_KEY === "BURAYA_MEVCUT_PUBLISHABLE_KEY" ||
      !SUPABASE_KEY.startsWith("sb_publishable_")){
     status("Publishable Key eksik veya hatalı.");
     return;
@@ -489,6 +501,54 @@ async function uploadPages(){
       'button[onclick="uploadPages()"]'
     );
     setButton(button,false);
+  }
+}
+
+/* BİLDİRİM FONKSİYONLARI */
+
+function toggleTargetInput(){
+  const target = document.getElementById("notificationTarget").value;
+
+  document.getElementById("targetUserBox")
+    .classList.toggle("hidden", target !== "user");
+}
+
+async function sendNotification(){
+  const button = document.getElementById("sendNotificationButton");
+  const message = document.getElementById("notificationMessage").value.trim();
+  const target = document.getElementById("notificationTarget").value;
+  const userId = document.getElementById("targetUserId").value.trim();
+  const result = document.getElementById("notificationStatus");
+
+  if(!message){
+    result.textContent = "Bildirim mesajı boş olamaz.";
+    return;
+  }
+
+  if(target === "user" &&
+     !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(userId)){
+    result.textContent = "Geçerli bir kullanıcı UUID gir.";
+    return;
+  }
+
+  button.disabled = true;
+  result.textContent = "Bildirim gönderiliyor...";
+
+  try{
+    const {data,error} = await db.rpc("admin_send_notification",{
+      p_message:message,
+      p_user_id:target === "all" ? null : userId
+    });
+
+    if(error) throw error;
+
+    result.textContent = "Başarılı! " + data + " bildirim gönderildi.";
+    document.getElementById("notificationMessage").value = "";
+
+  }catch(error){
+    result.textContent = "Bildirim gönderilemedi: " + error.message;
+  }finally{
+    button.disabled = false;
   }
 }
 
