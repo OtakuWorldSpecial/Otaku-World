@@ -6,40 +6,30 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#090914">
 <title>OTAKU WORLD</title>
+
 <style>
 :root{
- --bg:#090914;
- --panel:#171326;
- --panel2:#211833;
- --purple:#a855f7;
- --light:#d8b4fe;
- --text:#fff;
- --muted:#aaa0bd;
- --border:#38264e;
+ --bg:#090914;--panel:#171326;--panel2:#211833;
+ --purple:#a855f7;--light:#d8b4fe;--text:#fff;
+ --muted:#aaa0bd;--border:#38264e;
 }
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{
- margin:0;background:var(--bg);color:var(--text);
- font-family:system-ui,sans-serif;
-}
+body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,sans-serif}
 button,input,select{font:inherit}
 button{cursor:pointer}
 header{
  position:sticky;top:0;z-index:20;
  background:#090914ed;backdrop-filter:blur(15px);
- border-bottom:1px solid var(--border);
+ border-bottom:1px solid var(--border)
 }
 nav{
  max-width:1200px;margin:auto;padding:15px 20px;
- display:flex;justify-content:space-between;
- align-items:center;gap:15px;
+ display:flex;justify-content:space-between;align-items:center;
+ gap:15px;flex-wrap:wrap
 }
-.logo{
- font-size:22px;font-weight:1000;letter-spacing:2px;
- color:var(--light);text-decoration:none;
-}
-.nav-links{display:flex;gap:18px;flex-wrap:wrap}
+.logo{font-size:22px;font-weight:1000;letter-spacing:2px;color:var(--light);text-decoration:none}
+.nav-links{display:flex;gap:16px;flex-wrap:wrap;align-items:center}
 .nav-links a{color:#eee;text-decoration:none;font-size:14px}
 .nav-links a:hover{color:var(--light)}
 .hero{
@@ -49,120 +39,65 @@ nav{
  radial-gradient(ellipse at 80% 20%,#7628aa88,transparent 45%),
  radial-gradient(ellipse at 10% 100%,#322b8b66,transparent 45%),
  linear-gradient(135deg,#211332,#0c1025);
- text-align:center;
+ text-align:center
 }
 .hero-tag{
- display:inline-block;background:#a855f733;
- border:1px solid #a855f788;border-radius:30px;
- padding:7px 15px;color:#e9d5ff;font-size:12px;
+ display:inline-block;background:#a855f733;border:1px solid #a855f788;
+ border-radius:30px;padding:7px 15px;color:#e9d5ff;font-size:12px
 }
-.hero h1{
- font-size:clamp(38px,8vw,70px);
- margin:18px 0 8px;color:#f3e8ff;
- text-shadow:0 0 30px #a855f7;
-}
+.hero h1{font-size:clamp(38px,8vw,70px);margin:18px 0 8px;color:#f3e8ff;text-shadow:0 0 30px #a855f7}
 .hero p{color:#d5c6e7;margin-bottom:25px}
 .btn{
  background:linear-gradient(135deg,#9333ea,#c026d3);
- color:white;border:0;border-radius:12px;
- padding:11px 19px;font-weight:750;
+ color:white;border:0;border-radius:12px;padding:11px 19px;font-weight:750
 }
 .btn:hover{filter:brightness(1.15)}
-.btn.secondary{
- background:#211833;border:1px solid var(--border);
-}
+.btn.secondary{background:#211833;border:1px solid var(--border)}
+.btn.small{padding:8px 12px;font-size:13px}
 main{max-width:1200px;margin:auto;padding:10px 20px 60px}
-.section-title{
- font-size:23px;color:var(--light);
- margin:35px 0 16px;
+.section-title{font-size:23px;color:var(--light);margin:35px 0 16px}
+.toolbar{display:grid;grid-template-columns:2fr 1fr 1fr auto;gap:10px;margin:18px 0}
+.toolbar input,.toolbar select,.field{
+ width:100%;min-width:0;background:var(--panel);color:white;
+ border:1px solid var(--border);border-radius:12px;padding:13px;outline:none
 }
-.toolbar{
- display:grid;grid-template-columns:2fr 1fr 1fr auto;
- gap:10px;margin:18px 0;
-}
-.toolbar input,.toolbar select{
- width:100%;min-width:0;
- background:var(--panel);color:white;
- border:1px solid var(--border);
- border-radius:12px;padding:13px;
- outline:none;
-}
-.toolbar input:focus,.toolbar select:focus{
- border-color:var(--purple);
-}
+.toolbar input:focus,.toolbar select:focus,.field:focus{border-color:var(--purple)}
 .toolbar select option{background:var(--panel)}
-.grid{
- display:grid;
- grid-template-columns:repeat(auto-fill,minmax(155px,1fr));
- gap:17px;
-}
-.card{
- background:var(--panel);
- border:1px solid var(--border);
- border-radius:15px;overflow:hidden;
- transition:.2s;
-}
-.card:hover{
- transform:translateY(-4px);
- border-color:var(--purple);
- box-shadow:0 8px 25px #a855f722;
-}
-.cover,.cover-placeholder{
- width:100%;height:210px;object-fit:cover;
- background:linear-gradient(145deg,#54237c,#111a37);
-}
-.cover-placeholder{
- display:grid;place-items:center;
- text-align:center;padding:12px;
- color:#f3e8ff;font-weight:900;
-}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:17px}
+.card{background:var(--panel);border:1px solid var(--border);border-radius:15px;overflow:hidden;transition:.2s}
+.card:hover{transform:translateY(-4px);border-color:var(--purple);box-shadow:0 8px 25px #a855f722}
+.cover,.cover-placeholder{width:100%;height:210px;object-fit:cover;background:linear-gradient(145deg,#54237c,#111a37)}
+.cover-placeholder{display:grid;place-items:center;text-align:center;padding:12px;color:#f3e8ff;font-weight:900}
 .card-body{padding:13px}
 .card h3{margin:0 0 7px;font-size:16px}
 .meta{color:var(--muted);font-size:13px}
 .card .btn{width:100%;margin-top:9px}
-.empty{
- padding:30px;text-align:center;
- background:var(--panel);border-radius:14px;
- color:var(--muted);
-}
+.empty{padding:30px;text-align:center;background:var(--panel);border-radius:14px;color:var(--muted)}
 .reader{display:none;margin-top:30px}
 .reader.active{display:block}
-.reader-top{
- display:flex;justify-content:space-between;
- align-items:center;gap:12px;flex-wrap:wrap;
-}
+.reader-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
 .chapter-list{display:flex;flex-direction:column;gap:9px}
 .chapter-button{
- width:100%;text-align:left;
- background:var(--panel);color:white;
- border:1px solid var(--border);
- border-radius:11px;padding:15px;
+ width:100%;text-align:left;background:var(--panel);color:white;
+ border:1px solid var(--border);border-radius:11px;padding:15px
 }
-.chapter-button:hover{
- border-color:var(--purple);background:var(--panel2);
-}
-.reader-pages{
- max-width:850px;margin:20px auto;
- background:#050509;
-}
-.reader-pages img{
- display:block;width:100%;height:auto;
- margin:0 auto;
-}
+.chapter-button:hover{border-color:var(--purple);background:var(--panel2)}
+.reader-pages{max-width:850px;margin:20px auto;background:#050509}
+.reader-pages img{display:block;width:100%;height:auto;margin:0 auto}
 .reader-pages img.broken{display:none}
-.reader-controls{
- display:flex;justify-content:center;gap:10px;
- margin:20px 0;flex-wrap:wrap;
+.account-panel{
+ background:var(--panel);border:1px solid var(--border);
+ border-radius:17px;padding:20px;margin:25px 0
 }
-.notice{
- color:var(--muted);font-size:12px;
- line-height:1.7;margin-top:35px;
-}
-footer{
- text-align:center;color:#847894;
- border-top:1px solid var(--border);
- padding:25px;
-}
+.account-grid{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+.account-box{background:#100d1d;border:1px solid var(--border);border-radius:13px;padding:18px}
+.account-box h3{margin-top:0;color:var(--light)}
+.account-box .field{margin:7px 0 12px}
+.account-message{font-size:13px;color:var(--light);min-height:20px;line-height:1.5}
+.profile-row{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.profile-name{font-size:20px;font-weight:800;color:var(--light)}
+.notice{color:var(--muted);font-size:12px;line-height:1.7;margin-top:35px}
+footer{text-align:center;color:#847894;border-top:1px solid var(--border);padding:25px}
 .hidden{display:none!important}
 @media(max-width:700px){
  .toolbar{grid-template-columns:1fr 1fr}
@@ -171,6 +106,7 @@ footer{
  nav{align-items:flex-start;flex-direction:column}
  .nav-links{gap:13px}
  .cover,.cover-placeholder{height:185px}
+ .account-grid{grid-template-columns:1fr}
 }
 @media(max-width:390px){
  .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
@@ -178,6 +114,7 @@ footer{
 }
 </style>
 </head>
+
 <body>
 
 <header>
@@ -187,6 +124,8 @@ footer{
 <a href="#home">Ana Sayfa</a>
 <a href="#latest">Son Eklenenler</a>
 <a href="#library">Kütüphane</a>
+<a href="#account">Hesabım</a>
+<a href="#favorites">Favorilerim</a>
 </div>
 </nav>
 </header>
@@ -199,6 +138,57 @@ footer{
 </section>
 
 <main>
+
+<!-- HESAP SİSTEMİ -->
+<section id="account">
+<h2 class="section-title">👤 Kullanıcı Hesabı</h2>
+
+<div id="loggedOut" class="account-panel">
+<div class="account-grid">
+
+<div class="account-box">
+<h3>Giriş Yap</h3>
+<label for="loginEmail">E-posta</label>
+<input class="field" id="loginEmail" type="email" placeholder="E-posta adresin">
+<label for="loginPassword">Şifre</label>
+<input class="field" id="loginPassword" type="password" placeholder="Şifren">
+<button class="btn" onclick="login()">Giriş Yap</button>
+<p id="loginMessage" class="account-message"></p>
+</div>
+
+<div class="account-box">
+<h3>Üye Ol</h3>
+<label for="registerName">Kullanıcı adı</label>
+<input class="field" id="registerName" maxlength="30" placeholder="Kullanıcı adın">
+<label for="registerEmail">E-posta</label>
+<input class="field" id="registerEmail" type="email" placeholder="E-posta adresin">
+<label for="registerPassword">Şifre</label>
+<input class="field" id="registerPassword" type="password" minlength="6" placeholder="En az 6 karakter">
+<button class="btn" onclick="register()">Üye Ol</button>
+<p id="registerMessage" class="account-message"></p>
+</div>
+
+</div>
+</div>
+
+<div id="loggedIn" class="account-panel hidden">
+<div class="profile-row">
+<div>
+<div class="meta">Hoş geldin</div>
+<div class="profile-name" id="profileName">Kullanıcı</div>
+<div class="meta" id="profileEmail"></div>
+</div>
+<button class="btn secondary" onclick="logout()">Çıkış Yap</button>
+</div>
+
+<div style="max-width:450px;margin-top:20px">
+<label for="newDisplayName">Kullanıcı adını değiştir</label>
+<input class="field" id="newDisplayName" maxlength="30" placeholder="Yeni kullanıcı adı">
+<button class="btn small" onclick="updateProfile()">Profili Güncelle</button>
+<p id="profileMessage" class="account-message"></p>
+</div>
+</div>
+</section>
 
 <section id="latest">
 <h2 class="section-title">✦ Son Eklenenler</h2>
@@ -214,21 +204,16 @@ footer{
 <h2 class="section-title">📚 Manga Kütüphanesi</h2>
 
 <div class="toolbar">
-<input id="searchInput" type="search"
-placeholder="Manga adı ara..."
-oninput="filterMangas()">
-
+<input id="searchInput" type="search" placeholder="Manga adı ara..." oninput="filterMangas()">
 <select id="genreFilter" onchange="filterMangas()">
 <option value="">Bütün türler</option>
 </select>
-
 <select id="sortFilter" onchange="filterMangas()">
 <option value="new">En yeni</option>
 <option value="old">En eski</option>
 <option value="az">A - Z</option>
 <option value="za">Z - A</option>
 </select>
-
 <button class="btn secondary" onclick="clearFilters()">Temizle</button>
 </div>
 
@@ -236,58 +221,335 @@ oninput="filterMangas()">
 <div class="grid" id="libraryGrid"></div>
 </section>
 
+<!-- FAVORİLER -->
+<section id="favorites">
+<h2 class="section-title">❤️ Favori Mangalarım</h2>
+<p id="favoriteStatus" class="meta">Favorilerini görmek için giriş yap.</p>
+<div class="grid" id="favoritesGrid"></div>
+</section>
+
 <section class="reader" id="reader">
 <div class="reader-top">
 <h2 class="section-title" id="readerTitle">Manga</h2>
 <button class="btn secondary" onclick="showLibrary()">← Geri dön</button>
 </div>
-
 <h3 class="section-title">Bölümler</h3>
 <div class="chapter-list" id="chapterList"></div>
-
 <div id="pageArea"></div>
 </section>
 
 <p class="notice">
 OTAKU WORLD • Yalnızca yayınlama iznin bulunan eserleri paylaş.
 </p>
-
 </main>
 
-<footer>
-© <span id="year"></span> OTAKU WORLD
-</footer>
+<footer>© <span id="year"></span> OTAKU WORLD</footer>
 
 <script>
 const SUPABASE_URL="https://jbcmvzzuxijvxvxtscdf.supabase.co";
-const SUPABASE_KEY="sb_publishable_8L2q32oYL-M9j4X3cwMIDA_V_9V-zzA";
+const SUPABASE_KEY="BURAYA_PUBLISHABLE_KEY";
 
 let mangas=[];
 let selectedManga=null;
+let session=null;
+let currentUser=null;
+let favoriteIds=new Set();
 
-document.getElementById("year").textContent=
-new Date().getFullYear();
+document.getElementById("year").textContent=new Date().getFullYear();
 
+/* OTURUM */
+function saveSession(data){
+ session=data;
+ currentUser=data?.user||null;
+
+ if(data){
+  localStorage.setItem("otaku_session",JSON.stringify(data));
+ }else{
+  localStorage.removeItem("otaku_session");
+ }
+ updateAccountUI();
+}
+
+function loadSession(){
+ try{
+  const saved=localStorage.getItem("otaku_session");
+  if(saved){
+   const data=JSON.parse(saved);
+   if(data.access_token && data.user){
+    session=data;
+    currentUser=data.user;
+   }
+  }
+ }catch(e){
+  localStorage.removeItem("otaku_session");
+ }
+ updateAccountUI();
+}
+
+/* İSTEK BAŞLIKLARI */
 function headers(){
  return {
   "apikey":SUPABASE_KEY,
-  "Authorization":"Bearer "+SUPABASE_KEY
+  "Authorization":"Bearer "+(session?.access_token||SUPABASE_KEY),
+  "Content-Type":"application/json"
  };
 }
 
-async function api(path){
+async function api(path,options={}){
  const response=await fetch(
   SUPABASE_URL+"/rest/v1/"+path,
-  {headers:headers()}
+  {
+   ...options,
+   headers:{
+    ...headers(),
+    ...(options.headers||{})
+   }
+  }
  );
 
  if(!response.ok){
-  throw new Error("Veri alınamadı: "+response.status);
+  const message=await response.text();
+  throw new Error(message||"İstek başarısız: "+response.status);
  }
 
- return await response.json();
+ if(response.status===204)return null;
+ const text=await response.text();
+ return text?JSON.parse(text):null;
 }
 
+async function authRequest(path,body){
+ const response=await fetch(SUPABASE_URL+"/auth/v1/"+path,{
+  method:"POST",
+  headers:{
+   "apikey":SUPABASE_KEY,
+   "Content-Type":"application/json"
+  },
+  body:JSON.stringify(body)
+ });
+
+ const data=await response.json();
+ if(!response.ok)throw new Error(data.msg||data.message||data.error_description||"İşlem başarısız.");
+ return data;
+}
+
+/* ÜYE OL */
+async function register(){
+ const name=document.getElementById("registerName").value.trim();
+ const email=document.getElementById("registerEmail").value.trim();
+ const password=document.getElementById("registerPassword").value;
+ const message=document.getElementById("registerMessage");
+
+ message.textContent="Hesap oluşturuluyor...";
+
+ if(!name||!email||!password){
+  message.textContent="Lütfen bütün alanları doldur.";
+  return;
+ }
+ if(password.length<6){
+  message.textContent="Şifre en az 6 karakter olmalı.";
+  return;
+ }
+
+ try{
+  const data=await authRequest("signup",{
+   email,password,
+   data:{display_name:name}
+  });
+
+  if(data.access_token){
+   saveSession(data);
+   await ensureProfile(name);
+   await loadFavorites();
+   message.textContent="Hesabın oluşturuldu!";
+  }else{
+   message.textContent="Kayıt oluşturuldu. E-posta doğrulaması gerekiyorsa gelen kutunu kontrol et. Ardından giriş yap.";
+  }
+ }catch(error){
+  message.textContent="Hata: "+error.message;
+ }
+}
+
+/* GİRİŞ */
+async function login(){
+ const email=document.getElementById("loginEmail").value.trim();
+ const password=document.getElementById("loginPassword").value;
+ const message=document.getElementById("loginMessage");
+
+ message.textContent="Giriş yapılıyor...";
+
+ if(!email||!password){
+  message.textContent="E-posta ve şifreni gir.";
+  return;
+ }
+
+ try{
+  const data=await authRequest("token?grant_type=password",{email,password});
+  saveSession(data);
+  await ensureProfile(data.user?.user_metadata?.display_name||"Kullanıcı");
+  await loadFavorites();
+  message.textContent="Giriş başarılı!";
+ }catch(error){
+  message.textContent="Giriş hatası: "+error.message;
+ }
+}
+
+/* PROFİLİ İLK KEZ OLUŞTUR */
+async function ensureProfile(defaultName){
+ if(!currentUser)return;
+
+ const name=(currentUser.user_metadata?.display_name||defaultName||"Kullanıcı").slice(0,30);
+
+ await api("profiles?on_conflict=user_id",{
+  method:"POST",
+  headers:{"Prefer":"resolution=merge-duplicates,return=minimal"},
+  body:JSON.stringify({
+   user_id:currentUser.id,
+   display_name:name
+  })
+ });
+
+ await loadProfile();
+}
+
+/* PROFİL BİLGİLERİNİ GÖSTER */
+async function loadProfile(){
+ if(!currentUser)return;
+
+ try{
+  const rows=await api(
+   "profiles?select=display_name&user_id=eq."+encodeURIComponent(currentUser.id)
+  );
+
+  const name=rows?.[0]?.display_name||"Kullanıcı";
+  document.getElementById("profileName").textContent=name;
+  document.getElementById("profileEmail").textContent=currentUser.email||"";
+  document.getElementById("newDisplayName").value=name;
+ }catch(error){
+  document.getElementById("profileMessage").textContent="Profil yüklenemedi: "+error.message;
+ }
+}
+
+/* PROFİLİ GÜNCELLE */
+async function updateProfile(){
+ if(!currentUser)return;
+
+ const name=document.getElementById("newDisplayName").value.trim();
+ const message=document.getElementById("profileMessage");
+
+ if(!name){
+  message.textContent="Kullanıcı adı boş olamaz.";
+  return;
+ }
+
+ try{
+  await api("profiles?user_id=eq."+encodeURIComponent(currentUser.id),{
+   method:"PATCH",
+   headers:{"Prefer":"return=minimal"},
+   body:JSON.stringify({display_name:name})
+  });
+
+  document.getElementById("profileName").textContent=name;
+  message.textContent="Profil güncellendi!";
+ }catch(error){
+  message.textContent="Hata: "+error.message;
+ }
+}
+
+/* ÇIKIŞ */
+async function logout(){
+ try{
+  if(session?.access_token){
+   await fetch(SUPABASE_URL+"/auth/v1/logout",{
+    method:"POST",
+    headers:{
+     "apikey":SUPABASE_KEY,
+     "Authorization":"Bearer "+session.access_token
+    }
+   });
+  }
+ }catch(e){}
+
+ saveSession(null);
+ favoriteIds.clear();
+ renderFavorites();
+}
+
+/* HESAP EKRANI */
+function updateAccountUI(){
+ const loggedIn=!!(session?.access_token&&currentUser);
+
+ document.getElementById("loggedOut").classList.toggle("hidden",loggedIn);
+ document.getElementById("loggedIn").classList.toggle("hidden",!loggedIn);
+
+ if(loggedIn){
+  document.getElementById("profileEmail").textContent=currentUser.email||"";
+  loadProfile();
+ }else{
+  document.getElementById("favoriteStatus").textContent="Favorilerini görmek için giriş yap.";
+  renderFavorites();
+ }
+}
+
+/* FAVORİLERİ YÜKLE */
+async function loadFavorites(){
+ if(!currentUser){
+  favoriteIds.clear();
+  renderFavorites();
+  return;
+ }
+
+ try{
+  const rows=await api(
+   "favorites?select=manga_id&user_id=eq."+encodeURIComponent(currentUser.id)
+  );
+
+  favoriteIds=new Set(rows.map(row=>String(row.manga_id)));
+  renderFavorites();
+  renderLibrary();
+ }catch(error){
+  document.getElementById("favoriteStatus").textContent="Favoriler yüklenemedi: "+error.message;
+ }
+}
+
+/* FAVORİ EKLE / ÇIKAR */
+async function toggleFavorite(manga){
+ if(!currentUser){
+  document.getElementById("favoriteStatus").textContent="Favori eklemek için önce giriş yapmalısın.";
+  document.getElementById("account").scrollIntoView({behavior:"smooth"});
+  return;
+ }
+
+ const id=String(manga.id);
+ const exists=favoriteIds.has(id);
+
+ try{
+  if(exists){
+   await api(
+    "favorites?user_id=eq."+encodeURIComponent(currentUser.id)+
+    "&manga_id=eq."+encodeURIComponent(manga.id),
+    {method:"DELETE"}
+   );
+   favoriteIds.delete(id);
+  }else{
+   await api("favorites",{
+    method:"POST",
+    headers:{"Prefer":"return=minimal"},
+    body:JSON.stringify({
+     user_id:currentUser.id,
+     manga_id:manga.id
+    })
+   });
+   favoriteIds.add(id);
+  }
+
+  renderLibrary();
+  renderFavorites();
+ }catch(error){
+  alert("Favori işlemi başarısız: "+error.message);
+ }
+}
+
+/* KAPAK */
 function imageUrl(path){
  if(!path)return "";
  return path.startsWith("http")
@@ -318,10 +580,10 @@ function makeCover(m){
  return div;
 }
 
+/* MANGA KARTI */
 function makeCard(m){
  const article=document.createElement("article");
  article.className="card";
-
  article.appendChild(makeCover(m));
 
  const body=document.createElement("div");
@@ -334,14 +596,20 @@ function makeCard(m){
  genre.className="meta";
  genre.textContent=m.genre||"Tür belirtilmemiş";
 
- const button=document.createElement("button");
- button.className="btn";
- button.textContent="Oku";
- button.onclick=()=>openManga(m);
+ const readButton=document.createElement("button");
+ readButton.className="btn";
+ readButton.textContent="Oku";
+ readButton.onclick=()=>openManga(m);
 
- body.append(title,genre,button);
+ const favoriteButton=document.createElement("button");
+ favoriteButton.className="btn secondary";
+ favoriteButton.textContent=favoriteIds.has(String(m.id))
+  ?"♥ Favorilerden çıkar"
+  :"♡ Favorilere ekle";
+ favoriteButton.onclick=()=>toggleFavorite(m);
+
+ body.append(title,genre,readButton,favoriteButton);
  article.appendChild(body);
-
  return article;
 }
 
@@ -360,6 +628,41 @@ function renderGrid(elementId,list,message){
  list.forEach(m=>grid.appendChild(makeCard(m)));
 }
 
+function renderLibrary(){
+ const query=document.getElementById("searchInput").value.trim().toLocaleLowerCase("tr");
+ const genre=document.getElementById("genreFilter").value;
+ const sort=document.getElementById("sortFilter").value;
+
+ let filtered=mangas.filter(m=>{
+  const title=(m.title||"").toLocaleLowerCase("tr");
+  const genres=(m.genre||"").split(",").map(x=>x.trim().toLocaleLowerCase("tr"));
+  return title.includes(query)&&(!genre||genres.includes(genre));
+ });
+
+ if(sort==="az")filtered.sort((a,b)=>a.title.localeCompare(b.title,"tr"));
+ if(sort==="za")filtered.sort((a,b)=>b.title.localeCompare(a.title,"tr"));
+ if(sort==="old")filtered.reverse();
+
+ document.getElementById("status").textContent=filtered.length+" manga bulundu.";
+ renderGrid("libraryGrid",filtered,"Aramana uygun manga bulunamadı.");
+}
+
+function filterMangas(){renderLibrary()}
+
+function renderFavorites(){
+ const status=document.getElementById("favoriteStatus");
+
+ if(!currentUser){
+  status.textContent="Favorilerini görmek için giriş yap.";
+  renderGrid("favoritesGrid",[],"Giriş yaptığında favorilerin burada görünecek.");
+  return;
+ }
+
+ const list=mangas.filter(m=>favoriteIds.has(String(m.id)));
+ status.textContent=list.length+" favori manga.";
+ renderGrid("favoritesGrid",list,"Henüz favori manga eklemedin.");
+}
+
 function setupGenres(){
  const select=document.getElementById("genreFilter");
  select.replaceChildren();
@@ -370,8 +673,7 @@ function setupGenres(){
  select.appendChild(all);
 
  const genres=[...new Set(
-  mangas.map(m=>m.genre)
-   .filter(Boolean)
+  mangas.map(m=>m.genre).filter(Boolean)
    .flatMap(g=>g.split(",").map(x=>x.trim()))
  )].sort((a,b)=>a.localeCompare(b,"tr"));
 
@@ -383,61 +685,30 @@ function setupGenres(){
  });
 }
 
-function filterMangas(){
- const query=document.getElementById("searchInput")
-  .value.trim().toLocaleLowerCase("tr");
-
- const genre=document.getElementById("genreFilter").value;
- const sort=document.getElementById("sortFilter").value;
-
- let filtered=mangas.filter(m=>{
-  const title=(m.title||"").toLocaleLowerCase("tr");
-  const genres=(m.genre||"")
-   .split(",").map(x=>x.trim().toLocaleLowerCase("tr"));
-
-  return title.includes(query)&&
-   (!genre||genres.includes(genre));
- });
-
- if(sort==="az")filtered.sort((a,b)=>a.title.localeCompare(b.title,"tr"));
- if(sort==="za")filtered.sort((a,b)=>b.title.localeCompare(a.title,"tr"));
- if(sort==="old")filtered.reverse();
-
- document.getElementById("status").textContent=
-  filtered.length+" manga bulundu.";
-
- renderGrid("libraryGrid",filtered,"Aramana uygun manga bulunamadı.");
-}
-
 function clearFilters(){
  document.getElementById("searchInput").value="";
  document.getElementById("genreFilter").value="";
  document.getElementById("sortFilter").value="new";
- filterMangas();
+ renderLibrary();
 }
 
+/* MANGALARI YÜKLE */
 async function loadMangas(){
  const status=document.getElementById("status");
 
  try{
   mangas=await api("mangas?select=*&order=created_at.desc");
-
   setupGenres();
-
-  status.textContent=mangas.length+" manga bulundu.";
-
-  renderGrid("libraryGrid",mangas,"Henüz manga eklenmemiş.");
+  renderLibrary();
   renderGrid("latestGrid",mangas.slice(0,4),"Henüz manga eklenmemiş.");
-
-  // Popülerlik verisi henüz olmadığı için
-  // öne çıkanlar en yeni eklenenlerden gösterilir.
   renderGrid("popularGrid",mangas.slice(0,4),"Henüz manga eklenmemiş.");
-
+  renderFavorites();
  }catch(error){
   status.textContent="Bağlantı hatası: "+error.message;
  }
 }
 
+/* BÖLÜMLER */
 async function openManga(m){
  selectedManga=m;
 
@@ -471,12 +742,12 @@ async function openManga(m){
    button.onclick=()=>loadPages(chapter);
    list.appendChild(button);
   });
-
  }catch(error){
   list.textContent="Bölümler yüklenemedi: "+error.message;
  }
 }
 
+/* SAYFALAR */
 async function loadPages(chapter){
  const area=document.getElementById("pageArea");
  area.replaceChildren();
@@ -512,7 +783,6 @@ async function loadPages(chapter){
   });
 
   area.scrollIntoView({behavior:"smooth"});
-
  }catch(error){
   pages.textContent="Sayfalar yüklenemedi: "+error.message;
  }
@@ -532,7 +802,19 @@ function showHome(){
  window.scrollTo({top:0,behavior:"smooth"});
 }
 
-loadMangas();
+/* BAŞLANGIÇ */
+async function start(){
+ loadSession();
+ await loadMangas();
+
+ if(currentUser){
+  try{
+   await loadFavorites();
+  }catch(e){}
+ }
+}
+
+start();
 </script>
 </body>
 </html>
