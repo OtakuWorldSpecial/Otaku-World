@@ -373,6 +373,7 @@ padding:7px;border-right:0;border-bottom:1px solid var(--border)
 <div class="field"><label>Manga seç</label><select id="mangaSelect"></select></div>
 <div class="field"><label>Bölüm adı</label><input id="chapterTitle" placeholder="Bölüm adı"></div>
 <div class="field"><label>Bölüm numarası</label><input id="chapterNumber" type="number" min="1" step="any"></div>
+<div class="field"><label>Jeton bedeli (Varsayılan: 40)</label><input id="chapterCoinCost" type="number" min="0" step="1" value="40"></div>
 <button class="btn btn-full" onclick="saveChapter()">BÖLÜMÜ KAYDET</button>
 <button class="btn btn-secondary btn-full hidden" id="cancelChapterEdit" onclick="resetChapterForm()">İptal</button>
 <div id="chapterStatus" class="status"></div>
@@ -875,11 +876,17 @@ return;
 }
 filtered.forEach(c=>{
 const manga=mangas.find(m=>String(m.id)===String(c.manga_id));
+const cost=Number(c.coin_cost ?? 40);
 const item=document.createElement("div");
 item.className="item";
 item.innerHTML=`
+<div class="item-top">
+<div>
 <div class="item-title">${escapeHtml(c.title)} · Bölüm ${escapeHtml(c.chapter_number)}</div>
-<div class="item-sub">${escapeHtml(manga?.title||"Manga bulunamadı")}</div>
+<div class="item-sub">${escapeHtml(manga?.title||"Manga bulunamadı")} · <b>${cost} 🪙</b></div>
+</div>
+<span class="tag">${cost>0 ? cost+" JETON" : "ÜCRETSİZ"}</span>
+</div>
 <div class="item-actions">
 <button class="btn btn-small" onclick="editChapter('${c.id}')">✏️ Düzenle</button>
 <button class="btn btn-small btn-danger" onclick="deleteChapter('${c.id}')">🗑️ Sil</button>
@@ -892,6 +899,7 @@ function resetChapterForm(){
 $("editChapterId").value="";
 $("chapterTitle").value="";
 $("chapterNumber").value="";
+if($("chapterCoinCost"))$("chapterCoinCost").value="40";
 $("chapterFormHeading").textContent="＋ Yeni Bölüm";
 $("cancelChapterEdit").classList.add("hidden");
 status("chapterStatus","");
@@ -904,6 +912,7 @@ $("editChapterId").value=c.id;
 $("mangaSelect").value=c.manga_id;
 $("chapterTitle").value=c.title;
 $("chapterNumber").value=c.chapter_number;
+if($("chapterCoinCost"))$("chapterCoinCost").value=Number(c.coin_cost ?? 40);
 $("chapterFormHeading").textContent="✏️ Bölüm Düzenle";
 $("cancelChapterEdit").classList.remove("hidden");
 showPage("chapters");
@@ -916,17 +925,23 @@ const id=$("editChapterId").value;
 const manga_id=$("mangaSelect").value;
 const title=$("chapterTitle").value.trim();
 const chapter_number=Number($("chapterNumber").value);
+const rawCost=$("chapterCoinCost")?$("chapterCoinCost").value:"40";
+const coin_cost=rawCost===""?40:Math.max(0,parseInt(rawCost,10));
 if(!manga_id||!title||!Number.isFinite(chapter_number)||chapter_number<1){
 status("chapterStatus","Manga, bölüm adı ve geçerli numara gerekli.");
 return;
 }
-const values={manga_id,title,chapter_number};
+if(!Number.isInteger(coin_cost)||coin_cost<0){
+status("chapterStatus","Geçerli jeton bedeli gir.");
+return;
+}
+const values={manga_id,title,chapter_number,coin_cost};
 const result=id?
 await db.from("chapters").update(values).eq("id",id):
 await db.from("chapters").insert(values);
 if(result.error)throw result.error;
-status("chapterStatus",id?"Bölüm güncellendi!":"Bölüm oluşturuldu!");
-logActivity(id?"Bölüm düzenlendi: "+title:"Yeni bölüm oluşturuldu: "+title);
+status("chapterStatus",id?"Bölüm güncellendi!":"Bölüm oluşturuldu ("+coin_cost+" 🪙)!");
+logActivity(id?"Bölüm düzenlendi: "+title:"Yeni bölüm oluşturuldu: "+title+" ("+coin_cost+" 🪙)");
 resetChapterForm();
 await loadChapters();
 await refreshDashboard();
