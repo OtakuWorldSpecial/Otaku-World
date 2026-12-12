@@ -134,7 +134,9 @@ margin:3px 2px;
 .btn:disabled{opacity:.5;cursor:not-allowed}
 .btn-secondary{background:#29213b;border:1px solid #594078}
 .btn-danger{background:#9f1239}
+.btn-warn{background:#b45309}
 .btn-blue{background:#075985}
+.btn-green{background:#15803d}
 .btn-small{padding:8px 11px;font-size:11px}
 .btn-full{width:100%}
 .status{
@@ -159,7 +161,16 @@ margin-top:6px;overflow-wrap:anywhere
 .tag{
 display:inline-block;padding:5px 9px;
 background:#54247a55;color:#d8b4fe;
-border-radius:20px;font-size:10px
+border-radius:20px;font-size:10px;font-weight:bold
+}
+.tag-role{
+background:#07598555;color:#7dd3fc;border:1px solid #0284c766
+}
+.tag-ban{
+background:#9f123955;color:#fda4af;border:1px solid #e11d4866
+}
+.tag-tempban{
+background:#b4530955;color:#fde68a;border:1px solid #d9770666
 }
 .avatar{
 width:42px;height:42px;border-radius:50%;
@@ -400,17 +411,78 @@ padding:7px;border-right:0;border-bottom:1px solid var(--border)
 </section>
 
 <section id="users" class="page">
-<div class="page-heading"><h2>👥 Kullanıcı Yönetimi</h2><p>Kayıtlı üyeleri yönet ve bildirim gönder.</p></div>
+<div class="page-heading"><h2>👥 Kullanıcı Yönetimi</h2><p>Kayıtlı üyeleri yönet, görev/ünvan ata, at veya süreli/kalıcı banla.</p></div>
 <div class="grid">
 <div class="stat"><div class="icon">👥</div><div class="number" id="userTotal">—</div><div class="label">Kayıtlı Üye</div></div>
-<div class="stat"><div class="icon">🔔</div><div class="number">Aktif</div><div class="label">Bildirim Merkezi</div></div>
+<div class="stat"><div class="icon">⛔</div><div class="number" id="bannedTotal">—</div><div class="label">Aktif Banlı</div></div>
+<div class="stat"><div class="icon">🎖️</div><div class="number" id="staffTotal">—</div><div class="label">Görevli Kadro</div></div>
+<div class="stat"><div class="icon">🔔</div><div class="number">Aktif</div><div class="label">Moderasyon Merkezi</div></div>
 </div>
+
+<div class="two-col">
+<div class="panel">
+<h3>🎖️ Görev & Ünvan Atama</h3>
+<div class="field">
+<label>Hedef Kullanıcı</label>
+<select id="roleTargetUser" onchange="syncRoleSelectFromUser()"></select>
+</div>
+<div class="field">
+<label>Görev / Ünvan Seç</label>
+<select id="roleSelect">
+<option value="Üye">Üye (Standart)</option>
+<option value="Çevirmen">Çevirmen</option>
+<option value="Manga Senaristi">Manga Senaristi</option>
+<option value="Yardımcı Admin">Yardımcı Admin</option>
+<option value="Editör">Editör</option>
+</select>
+</div>
+<button class="btn btn-full btn-blue" id="assignRoleBtn" onclick="assignUserRole()">🎖️ GÖREVİ / ÜNVANI KAYDET</button>
+<div id="roleStatus" class="status"></div>
+</div>
+
+<div class="panel">
+<h3>🔨 Kullanıcı Atma & Süreli / Kalıcı Ban</h3>
+<div class="field">
+<label>Hedef Kullanıcı</label>
+<select id="modTargetUser"></select>
+</div>
+<div class="field">
+<label>Süreli Ban Süresi</label>
+<select id="tempBanDuration">
+<option value="1h">1 Saat</option>
+<option value="6h">6 Saat</option>
+<option value="24h" selected>24 Saat (1 Gün)</option>
+<option value="3d">3 Gün</option>
+<option value="7d">7 Gün</option>
+<option value="30d">30 Gün</option>
+<option value="custom">Özel Süre (Saat)</option>
+</select>
+</div>
+<div id="customBanHoursBox" class="field hidden">
+<label>Özel Ban Süresi (Saat)</label>
+<input id="customBanHours" type="number" min="1" max="8760" value="12">
+</div>
+<div class="field">
+<label>Sebep (Opsiyonel)</label>
+<input id="modReasonInput" maxlength="250" placeholder="Örn: Kural ihlali">
+</div>
+<div class="item-actions" style="margin-top:8px">
+<button class="btn btn-small btn-warn" onclick="kickSelectedUser()">👢 Kullanıcıyı At</button>
+<button class="btn btn-small btn-warn" onclick="applyTempBan()">⏳ Süreli Banla</button>
+<button class="btn btn-small btn-danger" onclick="applyPermBan()">⛔ Kalıcı Banla</button>
+<button class="btn btn-small btn-green" onclick="liftUserBan()">✅ Banı Kaldır</button>
+</div>
+<div id="modStatus" class="status"></div>
+</div>
+</div>
+
 <div class="panel">
 <h3>Üye listesi</h3>
 <button class="btn btn-secondary btn-full" onclick="loadUsers()">↻ Yenile</button>
-<input class="search" id="userSearch" placeholder="İsim veya UUID ara..." oninput="renderUsers()">
+<input class="search" id="userSearch" placeholder="İsim, görev veya UUID ara..." oninput="renderUsers()">
 <div id="userList">Kullanıcılar yükleniyor...</div>
 </div>
+
 <div class="panel">
 <h3>👤 Seçili kullanıcıya bildirim</h3>
 <p class="info" id="selectedUserInfo">Listeden bir kullanıcı seç.</p>
@@ -542,6 +614,7 @@ const UUID_REGEX=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$
 const MAX_COVER_BYTES=8*1024*1024;
 const MAX_PAGE_BYTES=12*1024*1024;
 const ALLOWED_IMAGE_TYPES=["image/jpeg","image/png","image/webp","image/gif"];
+const ASSIGNABLE_ROLES=["Üye","Çevirmen","Manga Senaristi","Yardımcı Admin","Editör"];
 
 let db=null;
 let mangas=[];
@@ -1233,6 +1306,95 @@ status("backupStatus","Yedekleme hatası: "+e.message);
 }
 }
 
+/* =========================================================
+   USERS, ROLES & MODERATION (KICK, TEMP BAN, PERM BAN, UNBAN)
+   ========================================================= */
+function getBanState(u){
+if(!u)return{type:"none",label:"Aktif",until:null};
+if(u.is_banned){
+return{type:"perm",label:"Kalıcı Banlı",until:null};
+}
+if(u.banned_until){
+const exp=new Date(u.banned_until).getTime();
+if(Number.isFinite(exp)&&exp>Date.now()){
+return{
+type:"temp",
+label:"Süreli Banlı ("+new Date(u.banned_until).toLocaleString("tr-TR")+")",
+until:u.banned_until
+};
+}
+}
+return{type:"none",label:"Aktif",until:null};
+}
+
+function populateUserSelectors(){
+const roleSel=$("roleTargetUser");
+const modSel=$("modTargetUser");
+if(!roleSel||!modSel)return;
+const prevRole=roleSel.value;
+const prevMod=modSel.value;
+
+roleSel.innerHTML="";
+modSel.innerHTML="";
+
+users.forEach(u=>{
+if(!isValidUuid(u.user_id))return;
+const label=(u.display_name||"İsimsiz kullanıcı")+" · "+(u.role_title||"Üye")+" ("+String(u.user_id).slice(0,8)+")";
+
+const o1=document.createElement("option");
+o1.value=u.user_id;
+o1.textContent=label;
+roleSel.appendChild(o1);
+
+const o2=document.createElement("option");
+o2.value=u.user_id;
+o2.textContent=label;
+modSel.appendChild(o2);
+});
+
+if(prevRole&&isValidUuid(prevRole)&&users.some(x=>x.user_id===prevRole))roleSel.value=prevRole;
+if(prevMod&&isValidUuid(prevMod)&&users.some(x=>x.user_id===prevMod))modSel.value=prevMod;
+syncRoleSelectFromUser();
+}
+
+function syncRoleSelectFromUser(){
+const uid=$("roleTargetUser")?.value;
+const u=users.find(x=>String(x.user_id)===String(uid));
+if(u&&$("roleSelect")){
+$("roleSelect").value=ASSIGNABLE_ROLES.includes(u.role_title)?u.role_title:"Üye";
+}
+}
+
+$("tempBanDuration").addEventListener("change",()=>{
+$("customBanHoursBox").classList.toggle("hidden",$("tempBanDuration").value!=="custom");
+});
+
+function getSelectedBanUntilIso(){
+const mode=$("tempBanDuration").value;
+let ms=0;
+let label="";
+if(mode==="1h"){ms=1*3600*1000;label="1 Saat"}
+else if(mode==="6h"){ms=6*3600*1000;label="6 Saat"}
+else if(mode==="24h"){ms=24*3600*1000;label="24 Saat"}
+else if(mode==="3d"){ms=3*24*3600*1000;label="3 Gün"}
+else if(mode==="7d"){ms=7*24*3600*1000;label="7 Gün"}
+else if(mode==="30d"){ms=30*24*3600*1000;label="30 Gün"}
+else if(mode==="custom"){
+const hrs=parseInt($("customBanHours").value,10);
+if(!Number.isInteger(hrs)||hrs<1||hrs>8760){
+throw new Error("Özel ban süresi 1 ile 8760 saat arasında olmalıdır.");
+}
+ms=hrs*3600*1000;
+label=hrs+" Saat";
+}else{
+throw new Error("Geçersiz ban süresi.");
+}
+return{
+untilIso:new Date(Date.now()+ms).toISOString(),
+label
+};
+}
+
 async function loadUsers(){
 try{
 await assertAdminAccess();
@@ -1240,9 +1402,17 @@ $("userList").textContent="Kullanıcılar yükleniyor...";
 const {data,error}=await db.rpc("admin_list_users");
 if(error)throw error;
 users=data||[];
-renderUsers();
+
+const bannedCount=users.filter(u=>getBanState(u).type!=="none").length;
+const staffCount=users.filter(u=>u.role_title&&u.role_title!=="Üye").length;
+
 $("statUsers").textContent=users.length;
 $("userTotal").textContent=users.length;
+if($("bannedTotal"))$("bannedTotal").textContent=bannedCount;
+if($("staffTotal"))$("staffTotal").textContent=staffCount;
+
+populateUserSelectors();
+renderUsers();
 }catch(e){
 $("userList").textContent="Kullanıcı hatası: "+e.message;
 }
@@ -1254,6 +1424,7 @@ const q=($("userSearch").value||"").toLocaleLowerCase("tr");
 list.innerHTML="";
 const filtered=users.filter(u=>
 (u.display_name||"").toLocaleLowerCase("tr").includes(q)||
+(u.role_title||"").toLocaleLowerCase("tr").includes(q)||
 String(u.user_id||"").toLowerCase().includes(q)
 );
 if(!filtered.length){
@@ -1264,24 +1435,249 @@ filtered.forEach(u=>{
 const item=document.createElement("div");
 item.className="item";
 const name=u.display_name||"İsimsiz kullanıcı";
+const roleTitle=u.role_title||"Üye";
+const ban=getBanState(u);
 const date=u.created_at?
 new Date(u.created_at).toLocaleDateString("tr-TR"):"Bilinmiyor";
 const avatar=u.avatar_url?
 `<img class="avatar" src="${escapeHtml(u.avatar_url)}" alt="">`:
 `<div class="avatar"></div>`;
+
+const banTag=ban.type==="perm"
+?`<span class="tag tag-ban">⛔ KALICI BAN</span>`
+:ban.type==="temp"
+?`<span class="tag tag-tempban">⏳ SÜRELİ BAN</span>`
+:`<span class="tag">AKTİF</span>`;
+
+const reasonLine=u.ban_reason
+?`<div class="item-sub" style="color:#fca5a5">Sebep: ${escapeHtml(u.ban_reason)}</div>`
+:"";
+
 item.innerHTML=`
+<div class="item-top">
 <div class="user-row">${avatar}
 <div>
 <div class="item-title">${escapeHtml(name)}</div>
 <div class="item-sub">Kayıt: ${escapeHtml(date)}</div>
 </div></div>
+<div style="display:flex;gap:6px;flex-wrap:wrap;align-items:center">
+<span class="tag tag-role">🎖️ ${escapeHtml(roleTitle)}</span>
+${banTag}
+</div>
+</div>
+${reasonLine}
 <div class="item-sub">UUID: ${escapeHtml(u.user_id)}</div>
 <div class="item-actions">
+<button class="btn btn-small btn-blue" onclick="prepareRoleForUser('${escapeHtml(u.user_id)}')">🎖️ Görev Ver</button>
+<button class="btn btn-small btn-warn" onclick="quickKickUser('${escapeHtml(u.user_id)}')">👢 At</button>
+<button class="btn btn-small btn-warn" onclick="prepareModForUser('${escapeHtml(u.user_id)}')">🔨 Ban / Süre</button>
+${ban.type!=="none"?`<button class="btn btn-small btn-green" onclick="quickUnbanUser('${escapeHtml(u.user_id)}')">✅ Ban Kaldır</button>`:""}
 <button class="btn btn-small" onclick="chooseUser('${escapeHtml(u.user_id)}')">🔔 Bildirim</button>
 <button class="btn btn-small btn-secondary" onclick="copyUserId('${escapeHtml(u.user_id)}')">UUID Kopyala</button>
 </div>`;
 list.appendChild(item);
 });
+}
+
+function prepareRoleForUser(id){
+if(!isValidUuid(id))return;
+$("roleTargetUser").value=id;
+syncRoleSelectFromUser();
+$("roleSelect").focus();
+status("roleStatus","Seçili kullanıcı görev atama kutusuna alındı.");
+}
+
+function prepareModForUser(id){
+if(!isValidUuid(id))return;
+$("modTargetUser").value=id;
+$("modReasonInput").focus();
+status("modStatus","Seçili kullanıcı moderasyon kutusuna alındı.");
+}
+
+async function assignUserRole(){
+const btn=$("assignRoleBtn");
+try{
+const adminUser=await assertAdminAccess();
+const targetId=$("roleTargetUser").value.trim();
+const roleTitle=$("roleSelect").value.trim();
+
+if(!isValidUuid(targetId))throw new Error("Geçerli kullanıcı seçilmedi.");
+if(!ASSIGNABLE_ROLES.includes(roleTitle))throw new Error("Geçersiz görev/ünvan seçimi.");
+if(targetId===adminUser.id&&roleTitle!=="Yardımcı Admin"){
+throw new Error("Kendi yönetici yetkini buradan düşüremezsin.");
+}
+
+setButton(btn,true);
+status("roleStatus","Görev / ünvan kaydediliyor...");
+
+const {error:profErr}=await db.from("profiles")
+.update({role_title:roleTitle})
+.eq("user_id",targetId);
+if(profErr)throw profErr;
+
+if(roleTitle==="Yardımcı Admin"){
+const {error:admErr}=await db.from("admins")
+.upsert({user_id:targetId},{onConflict:"user_id"});
+if(admErr)throw admErr;
+}else{
+const {error:delAdmErr}=await db.from("admins")
+.delete()
+.eq("user_id",targetId);
+if(delAdmErr)throw delAdmErr;
+}
+
+status("roleStatus",`Görev güncellendi: ${roleTitle}`);
+logActivity(`Görev atandı (${roleTitle}) -> ${targetId.slice(0,8)}`);
+await loadUsers();
+}catch(e){
+status("roleStatus","Görev hatası: "+e.message);
+}finally{
+setButton(btn,false);
+}
+}
+
+async function executeModeration(targetId,action,banUntil=null,reason=""){
+const adminUser=await assertAdminAccess();
+if(!isValidUuid(targetId))throw new Error("Geçerli hedef kullanıcı seçilmedi.");
+if(targetId===adminUser.id){
+throw new Error("Kendi hesabına atma veya ban işlemi uygulayamazsın.");
+}
+
+if(action==="kick"){
+const {error}=await db.rpc("admin_kick_user",{
+p_user_id:targetId,
+p_reason:reason||"Yönetici tarafından sistemden atıldı"
+});
+if(error)throw error;
+return;
+}
+
+if(action==="temp_ban"){
+const {error}=await db.from("profiles").update({
+is_banned:false,
+banned_until:banUntil,
+ban_reason:reason||"Süreli ban uygulandı"
+}).eq("user_id",targetId);
+if(error)throw error;
+return;
+}
+
+if(action==="perm_ban"){
+const {error}=await db.from("profiles").update({
+is_banned:true,
+banned_until:null,
+ban_reason:reason||"Kalıcı ban uygulandı"
+}).eq("user_id",targetId);
+if(error)throw error;
+return;
+}
+
+if(action==="unban"){
+const {error}=await db.from("profiles").update({
+is_banned:false,
+banned_until:null,
+ban_reason:null
+}).eq("user_id",targetId);
+if(error)throw error;
+return;
+}
+
+throw new Error("Geçersiz moderasyon aksiyonu.");
+}
+
+async function kickSelectedUser(){
+try{
+const targetId=$("modTargetUser").value.trim();
+const reason=$("modReasonInput").value.trim().slice(0,250);
+if(!isValidUuid(targetId))throw new Error("Kullanıcı seçilmedi.");
+if(!confirm("Seçili kullanıcıyı sistemden atmak istiyor musun?"))return;
+status("modStatus","Kullanıcı atılıyor...");
+await executeModeration(targetId,"kick",null,reason);
+status("modStatus","Kullanıcı sistemden atıldı.");
+logActivity("Kullanıcı atıldı -> "+targetId.slice(0,8)+(reason?" ("+reason+")":""));
+$("modReasonInput").value="";
+await loadUsers();
+}catch(e){
+status("modStatus","Atma hatası: "+e.message);
+}
+}
+
+async function quickKickUser(id){
+try{
+if(!isValidUuid(id))throw new Error("Geçersiz kullanıcı.");
+if(!confirm("Bu kullanıcıyı sistemden atmak istiyor musun?"))return;
+status("globalStatus","Kullanıcı atılıyor...");
+await executeModeration(id,"kick",null,"Hızlı atma");
+status("globalStatus","Kullanıcı atıldı.");
+logActivity("Kullanıcı atıldı -> "+id.slice(0,8));
+await loadUsers();
+}catch(e){
+status("globalStatus","Atma hatası: "+e.message);
+}
+}
+
+async function applyTempBan(){
+try{
+const targetId=$("modTargetUser").value.trim();
+const reason=$("modReasonInput").value.trim().slice(0,250);
+if(!isValidUuid(targetId))throw new Error("Kullanıcı seçilmedi.");
+const {untilIso,label}=getSelectedBanUntilIso();
+if(!confirm(`Seçili kullanıcıyı "${label}" süreyle banlamak istiyor musun?`))return;
+status("modStatus","Süreli ban uygulanıyor...");
+await executeModeration(targetId,"temp_ban",untilIso,reason);
+status("modStatus",`Süreli ban uygulandı (${label}).`);
+logActivity(`Süreli ban (${label}) -> ${targetId.slice(0,8)}`);
+$("modReasonInput").value="";
+await loadUsers();
+}catch(e){
+status("modStatus","Süreli ban hatası: "+e.message);
+}
+}
+
+async function applyPermBan(){
+try{
+const targetId=$("modTargetUser").value.trim();
+const reason=$("modReasonInput").value.trim().slice(0,250);
+if(!isValidUuid(targetId))throw new Error("Kullanıcı seçilmedi.");
+if(!confirm("Seçili kullanıcıyı KALICI olarak banlamak istiyor musun?"))return;
+status("modStatus","Kalıcı ban uygulanıyor...");
+await executeModeration(targetId,"perm_ban",null,reason);
+status("modStatus","Kullanıcı kalıcı olarak banlandı.");
+logActivity(`Kalıcı ban -> ${targetId.slice(0,8)}`);
+$("modReasonInput").value="";
+await loadUsers();
+}catch(e){
+status("modStatus","Kalıcı ban hatası: "+e.message);
+}
+}
+
+async function liftUserBan(){
+try{
+const targetId=$("modTargetUser").value.trim();
+if(!isValidUuid(targetId))throw new Error("Kullanıcı seçilmedi.");
+if(!confirm("Seçili kullanıcının banını kaldırmak istiyor musun?"))return;
+status("modStatus","Ban kaldırılıyor...");
+await executeModeration(targetId,"unban",null,"");
+status("modStatus","Ban kaldırıldı.");
+logActivity(`Ban kaldırıldı -> ${targetId.slice(0,8)}`);
+await loadUsers();
+}catch(e){
+status("modStatus","Ban kaldırma hatası: "+e.message);
+}
+}
+
+async function quickUnbanUser(id){
+try{
+if(!isValidUuid(id))throw new Error("Geçersiz kullanıcı.");
+if(!confirm("Bu kullanıcının banını kaldırmak istiyor musun?"))return;
+status("globalStatus","Ban kaldırılıyor...");
+await executeModeration(id,"unban",null,"");
+status("globalStatus","Ban kaldırıldı.");
+logActivity(`Ban kaldırıldı -> ${id.slice(0,8)}`);
+await loadUsers();
+}catch(e){
+status("globalStatus","Ban kaldırma hatası: "+e.message);
+}
 }
 
 function chooseUser(id){
@@ -1290,7 +1686,7 @@ const u=users.find(x=>x.user_id===id);
 if(!u)return;
 selectedUserId=id;
 $("selectedUserInfo").textContent=
-(u.display_name||"İsimsiz kullanıcı")+" · "+id;
+(u.display_name||"İsimsiz kullanıcı")+" · "+(u.role_title||"Üye")+" · "+id;
 $("userNotificationMessage").focus();
 showPage("users");
 }
