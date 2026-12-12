@@ -75,7 +75,7 @@ margin-bottom:25px;
 }
 .topbar h1{font-size:24px;margin:0}
 .topbar p{font-size:12px;color:var(--muted)}
-.top-actions{display:flex;gap:8px;flex-wrap:wrap}
+.top-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
 .online{
 padding:10px 14px;border:1px solid #276b50;
 border-radius:30px;color:var(--green);
@@ -239,11 +239,11 @@ padding:7px;border-right:0;border-bottom:1px solid var(--border)
 <p>GOD MODE · ADMIN ACCESS</p>
 <div class="field">
 <label>E-posta</label>
-<input id="email" type="email" placeholder="Admin e-postası">
+<input id="email" type="email" autocomplete="username" placeholder="Admin e-postası">
 </div>
 <div class="field">
 <label>Şifre</label>
-<input id="password" type="password" placeholder="Şifren">
+<input id="password" type="password" autocomplete="current-password" placeholder="Şifren">
 </div>
 <button class="btn btn-full" id="loginButton" onclick="login()">GOD MODE GİRİŞ</button>
 <div id="loginStatus" class="status"></div>
@@ -280,11 +280,12 @@ padding:7px;border-right:0;border-bottom:1px solid var(--border)
 <header class="topbar">
 <div>
 <h1>GOD MODE CONTROL</h1>
-<p>OTAKU WORLD · Ultimate Administration</p>
+<p id="adminSessionBadge">OTAKU WORLD · Ultimate Administration</p>
 </div>
 <div class="top-actions">
 <button class="btn btn-secondary btn-small" onclick="refreshAll()">↻ Yenile</button>
-<div class="online">● ADMIN ONLINE</div>
+<button class="btn btn-danger btn-small" onclick="logout()">Çıkış</button>
+<div class="online">● ADMIN VERIFIED</div>
 </div>
 </header>
 
@@ -350,10 +351,10 @@ padding:7px;border-right:0;border-bottom:1px solid var(--border)
 <div class="panel">
 <h3 id="mangaFormHeading">＋ Yeni Manga Ekle</h3>
 <input type="hidden" id="editMangaId">
-<div class="field"><label>Manga adı</label><input id="mangaTitle" placeholder="Manga adı"></div>
-<div class="field"><label>Açıklama</label><textarea id="description" placeholder="Manga açıklaması"></textarea></div>
-<div class="field"><label>Tür / Kategori</label><input id="genre" placeholder="Aksiyon, Fantastik..."></div>
-<div class="field"><label>Kapak görseli</label><input id="cover" type="file" accept="image/*"></div>
+<div class="field"><label>Manga adı</label><input id="mangaTitle" maxlength="200" placeholder="Manga adı"></div>
+<div class="field"><label>Açıklama</label><textarea id="description" maxlength="4000" placeholder="Manga açıklaması"></textarea></div>
+<div class="field"><label>Tür / Kategori</label><input id="genre" maxlength="120" placeholder="Aksiyon, Fantastik..."></div>
+<div class="field"><label>Kapak görseli (Maks. 8 MB)</label><input id="cover" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></div>
 <button class="btn btn-full" id="saveMangaButton" onclick="saveManga()">MANGAYI YAYINLA</button>
 <button class="btn btn-secondary btn-full hidden" id="cancelMangaEdit" onclick="resetMangaForm()">İptal</button>
 <div id="mangaStatus" class="status"></div>
@@ -371,10 +372,10 @@ padding:7px;border-right:0;border-bottom:1px solid var(--border)
 <h3 id="chapterFormHeading">＋ Yeni Bölüm</h3>
 <input type="hidden" id="editChapterId">
 <div class="field"><label>Manga seç</label><select id="mangaSelect"></select></div>
-<div class="field"><label>Bölüm adı</label><input id="chapterTitle" placeholder="Bölüm adı"></div>
+<div class="field"><label>Bölüm adı</label><input id="chapterTitle" maxlength="200" placeholder="Bölüm adı"></div>
 <div class="field"><label>Bölüm numarası</label><input id="chapterNumber" type="number" min="1" step="any"></div>
 <div class="field"><label>Jeton bedeli (Varsayılan: 40)</label><input id="chapterCoinCost" type="number" min="0" step="1" value="40"></div>
-<button class="btn btn-full" onclick="saveChapter()">BÖLÜMÜ KAYDET</button>
+<button class="btn btn-full" id="saveChapterButton" onclick="saveChapter()">BÖLÜMÜ KAYDET</button>
 <button class="btn btn-secondary btn-full hidden" id="cancelChapterEdit" onclick="resetChapterForm()">İptal</button>
 <div id="chapterStatus" class="status"></div>
 </div>
@@ -390,7 +391,7 @@ padding:7px;border-right:0;border-bottom:1px solid var(--border)
 <div class="panel">
 <h3>Görsel yükleme merkezi</h3>
 <div class="field"><label>Bölüm seç</label><select id="chapterSelect"></select></div>
-<div class="field"><label>Sayfa görselleri</label><input id="pagesInput" type="file" accept="image/*" multiple></div>
+<div class="field"><label>Sayfa görselleri (Her biri maks. 12 MB)</label><input id="pagesInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple></div>
 <div class="info">Dosyaları doğru sırada seç. Yükleme sırasında ilerleme gösterilir.</div>
 <div class="progress"><div id="uploadProgress"></div></div>
 <button class="btn btn-full" id="uploadButton" onclick="uploadPages()">SAYFALARI YÜKLE</button>
@@ -414,7 +415,7 @@ padding:7px;border-right:0;border-bottom:1px solid var(--border)
 <h3>👤 Seçili kullanıcıya bildirim</h3>
 <p class="info" id="selectedUserInfo">Listeden bir kullanıcı seç.</p>
 <textarea id="userNotificationMessage" maxlength="1000" placeholder="Bildirim mesajı..."></textarea>
-<button class="btn btn-full" onclick="sendUserNotification()">BİLDİRİM GÖNDER</button>
+<button class="btn btn-full" id="sendUserNotifButton" onclick="sendUserNotification()">BİLDİRİM GÖNDER</button>
 <div id="userNotificationStatus" class="status"></div>
 </div>
 </section>
@@ -445,7 +446,7 @@ padding:7px;border-right:0;border-bottom:1px solid var(--border)
 </div>
 <div class="field">
 <label>İşlem Notu</label>
-<input id="coinNoteInput" placeholder="Örn: Admin jeton tanımlama">
+<input id="coinNoteInput" maxlength="250" placeholder="Örn: Admin jeton tanımlama">
 </div>
 <button class="btn btn-full" id="grantCoinBtn" onclick="grantCoins()">🪙 JETONU TANIMLA</button>
 <div id="coinGrantStatus" class="status"></div>
@@ -515,7 +516,7 @@ padding:7px;border-right:0;border-bottom:1px solid var(--border)
 <div class="page-heading"><h2>⚙️ Sistem Ayarları</h2><p>Panel ve bağlantı yönetimi.</p></div>
 <div class="panel">
 <h3>🛡️ Güvenlik</h3>
-<p class="info">Yönetim işlemleri Supabase oturumu ve admins tablosundaki yönetici kaydıyla doğrulanır. Publishable Key kullanılır. Secret veya service_role anahtarını bu dosyaya koyma.</p>
+<p class="info">Yönetim işlemleri Supabase oturumu ve admins tablosundaki yönetici kaydıyla her işlemde yeniden doğrulanır. Publishable Key kullanılır. Secret veya service_role anahtarını bu dosyaya koyma.</p>
 </div>
 <div class="panel">
 <h3>🔄 Sistem yenileme</h3>
@@ -537,16 +538,22 @@ padding:7px;border-right:0;border-bottom:1px solid var(--border)
 <script>
 const SUPABASE_URL="https://jbcmvzzuxijvxvxtscdf.supabase.co";
 const SUPABASE_KEY="sb_publishable_8L2q32oYL-M9j4X3cwMIDA_V_9V-zzA";
+const UUID_REGEX=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const MAX_COVER_BYTES=8*1024*1024;
+const MAX_PAGE_BYTES=12*1024*1024;
+const ALLOWED_IMAGE_TYPES=["image/jpeg","image/png","image/webp","image/gif"];
 
 let db=null;
 let mangas=[];
 let chapters=[];
 let users=[];
 let selectedUserId=null;
+let verifiedAdminUser=null;
+let isOpeningPanel=false;
 
 const $=id=>document.getElementById(id);
 
-function status(id,msg){$(id).textContent=msg}
+function status(id,msg){if($(id))$(id).textContent=msg}
 function setButton(button,disabled){if(button)button.disabled=disabled}
 
 function escapeHtml(value){
@@ -556,13 +563,41 @@ return String(value??"").replace(/[&<>"']/g,c=>({
 }
 
 function safeFileName(name){
-return name.replace(/[^a-zA-Z0-9._-]/g,"_");
+return String(name||"file").replace(/[^a-zA-Z0-9._-]/g,"_").slice(0,100);
+}
+
+function isValidUuid(id){
+return typeof id==="string"&&UUID_REGEX.test(id.trim());
+}
+
+function validateImageFile(file,maxBytes,label){
+if(!file)throw new Error(label+" seçilmedi.");
+if(!ALLOWED_IMAGE_TYPES.includes(file.type)){
+throw new Error(label+" için yalnızca JPG, PNG, WEBP veya GIF desteklenir.");
+}
+if(file.size<=0||file.size>maxBytes){
+const mb=Math.round(maxBytes/(1024*1024));
+throw new Error(label+" boyutu 0 ile "+mb+" MB arasında olmalıdır.");
+}
+}
+
+function lockToLogin(reasonMessage=""){
+verifiedAdminUser=null;
+selectedUserId=null;
+mangas=[];
+chapters=[];
+users=[];
+if($("app"))$("app").classList.add("hidden");
+if($("loginScreen"))$("loginScreen").classList.remove("hidden");
+if(reasonMessage)status("loginStatus",reasonMessage);
 }
 
 function logActivity(message){
+if(!verifiedAdminUser)return;
 try{
 let logs=JSON.parse(localStorage.getItem("ow_activity")||"[]");
 logs.unshift({
+actor:verifiedAdminUser.email||verifiedAdminUser.id.slice(0,8),
 message,
 date:new Date().toLocaleString("tr-TR")
 });
@@ -575,6 +610,7 @@ function renderActivity(){
 let logs=[];
 try{logs=JSON.parse(localStorage.getItem("ow_activity")||"[]")}catch(e){}
 const list=$("activityList");
+if(!list)return;
 list.innerHTML="";
 if(!logs.length){
 list.textContent="Henüz işlem geçmişi bulunmuyor.";
@@ -583,7 +619,8 @@ return;
 logs.forEach(log=>{
 const d=document.createElement("div");
 d.className="log";
-d.textContent=log.message;
+const actorPrefix=log.actor?`[${log.actor}] `:"";
+d.textContent=actorPrefix+log.message;
 const small=document.createElement("small");
 small.textContent=log.date;
 d.appendChild(small);
@@ -592,12 +629,15 @@ list.appendChild(d);
 }
 
 function clearActivity(){
+if(!verifiedAdminUser)return;
 if(!confirm("İşlem geçmişini temizlemek istiyor musun?"))return;
 localStorage.removeItem("ow_activity");
 renderActivity();
 }
 
-function showPage(page,button){
+async function showPage(page,button){
+try{
+await assertAdminAccess();
 document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
 $(page).classList.add("active");
 document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));
@@ -607,12 +647,15 @@ const names=["dashboard","analytics","mangas","chapters","pages","users","coins"
 const i=names.indexOf(page);
 if(i>=0)document.querySelectorAll(".nav-btn")[i].classList.add("active");
 }
-if(page==="users")loadUsers();
-if(page==="chapters")loadChapters();
-if(page==="coins")loadCoinsCenter();
+if(page==="users")await loadUsers();
+if(page==="chapters")await loadChapters();
+if(page==="coins")await loadCoinsCenter();
 if(page==="analytics")renderAnalytics();
 if(page==="activity")renderActivity();
 if(page==="backup")renderBackupSummary();
+}catch(e){
+status("globalStatus","Yetki doğrulama hatası: "+e.message);
+}
 }
 
 function initialize(){
@@ -621,14 +664,45 @@ status("loginStatus","Supabase kütüphanesi yüklenemedi.");
 return;
 }
 db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+db.auth.onAuthStateChange((_event,session)=>{
+if(!session?.user){
+lockToLogin();
+return;
+}
+if(verifiedAdminUser&&session.user.id!==verifiedAdminUser.id){
+lockToLogin("Oturum değişti, lütfen tekrar giriş yap.");
+}
+});
 checkSession();
 }
 
 async function verifyAdmin(userId){
+if(!isValidUuid(userId))return false;
 const {data,error}=await db.from("admins")
 .select("user_id").eq("user_id",userId).maybeSingle();
 if(error)throw error;
-return !!data;
+return Boolean(data&&String(data.user_id)===String(userId));
+}
+
+async function assertAdminAccess(){
+if(!db)throw new Error("Supabase bağlantısı hazır değil.");
+const {data:userData,error:userError}=await db.auth.getUser();
+if(userError||!userData?.user){
+lockToLogin("Oturum süresi doldu veya bulunamadı.");
+throw new Error("Geçerli yönetici oturumu bulunamadı.");
+}
+const activeUser=userData.user;
+const isAdmin=await verifyAdmin(activeUser.id);
+if(!isAdmin){
+await db.auth.signOut({scope:"local"});
+lockToLogin("Bu hesap yönetici yetkisine sahip değil.");
+throw new Error("Yetkisiz erişim engellendi: Admin kaydı doğrulanamadı.");
+}
+verifiedAdminUser=activeUser;
+if($("adminSessionBadge")){
+$("adminSessionBadge").textContent="OTAKU WORLD · Admin: "+(activeUser.email||activeUser.id.slice(0,8));
+}
+return activeUser;
 }
 
 async function login(){
@@ -642,46 +716,60 @@ status("loginStatus","E-posta ve şifre gerekli.");
 return;
 }
 setButton(button,true);
-status("loginStatus","Giriş yapılıyor...");
+status("loginStatus","Kimlik ve yönetici yetkisi doğrulanıyor...");
 const {data,error}=await db.auth.signInWithPassword({email,password});
 if(error)throw error;
-if(!await verifyAdmin(data.user.id)){
-await db.auth.signOut();
+if(!data?.user||!await verifyAdmin(data.user.id)){
+await db.auth.signOut({scope:"local"});
 throw new Error("Bu hesap yönetici olarak kayıtlı değil.");
 }
-logActivity("Yönetici oturum açtı.");
+verifiedAdminUser=data.user;
 await openPanel();
+logActivity("Yönetici oturum açtı.");
 }catch(e){
-status("loginStatus","Giriş hatası: "+e.message);
+lockToLogin("Giriş hatası: "+e.message);
 }
 finally{setButton(button,false)}
 }
 
 async function checkSession(){
 try{
+if(!db)return;
 const {data,error}=await db.auth.getSession();
 if(error)throw error;
-if(!data.session)return;
+if(!data.session?.user){
+lockToLogin();
+return;
+}
 if(await verifyAdmin(data.session.user.id)){
+verifiedAdminUser=data.session.user;
 await openPanel();
 }else{
-await db.auth.signOut();
-status("loginStatus","Bu hesap yönetici değil.");
+await db.auth.signOut({scope:"local"});
+lockToLogin("Bu hesap yönetici değil.");
 }
 }catch(e){
-status("loginStatus","Oturum hatası: "+e.message);
+lockToLogin("Oturum hatası: "+e.message);
 }
 }
 
 async function openPanel(){
+if(isOpeningPanel)return;
+isOpeningPanel=true;
+try{
+await assertAdminAccess();
 $("loginScreen").classList.add("hidden");
 $("app").classList.remove("hidden");
 await loadMangas();
 await refreshDashboard();
+}finally{
+isOpeningPanel=false;
+}
 }
 
 async function loadMangas(){
 try{
+await assertAdminAccess();
 const {data,error}=await db.from("mangas")
 .select("*").order("created_at",{ascending:false});
 if(error)throw error;
@@ -726,8 +814,8 @@ item.innerHTML=`
 </div>
 <div class="item-sub">${escapeHtml(m.description||"Açıklama yok")}</div>
 <div class="item-actions">
-<button class="btn btn-small" onclick="editManga('${m.id}')">✏️ Düzenle</button>
-<button class="btn btn-small btn-danger" onclick="deleteManga('${m.id}')">🗑️ Sil</button>
+<button class="btn btn-small" onclick="editManga('${escapeHtml(m.id)}')">✏️ Düzenle</button>
+<button class="btn btn-small btn-danger" onclick="deleteManga('${escapeHtml(m.id)}')">🗑️ Sil</button>
 </div>`;
 list.appendChild(item);
 });
@@ -761,6 +849,7 @@ window.scrollTo({top:0,behavior:"smooth"});
 }
 
 async function uploadCover(file){
+validateImageFile(file,MAX_COVER_BYTES,"Kapak görseli");
 const path="covers/"+Date.now()+"_"+safeFileName(file.name);
 const {error}=await db.storage.from("manga-images").upload(path,file);
 if(error)throw error;
@@ -768,8 +857,10 @@ return db.storage.from("manga-images").getPublicUrl(path).data.publicUrl;
 }
 
 async function saveManga(){
+const btn=$("saveMangaButton");
 try{
-const id=$("editMangaId").value;
+await assertAdminAccess();
+const id=$("editMangaId").value.trim();
 const title=$("mangaTitle").value.trim();
 const description=$("description").value.trim();
 const genre=$("genre").value.trim();
@@ -778,7 +869,9 @@ if(!title){
 status("mangaStatus","Manga adı gerekli.");
 return;
 }
-status("mangaStatus","Kaydediliyor...");
+if(id&&!isValidUuid(id))throw new Error("Geçersiz manga kimliği.");
+setButton(btn,true);
+status("mangaStatus","Yetki ve veriler doğrulanıyor...");
 const values={title,description,genre};
 if(file)values.cover_url=await uploadCover(file);
 let result;
@@ -796,6 +889,8 @@ await loadMangas();
 await refreshDashboard();
 }catch(e){
 status("mangaStatus","Kaydetme hatası: "+e.message);
+}finally{
+setButton(btn,false);
 }
 }
 
@@ -809,10 +904,12 @@ catch{return url.slice(i+marker.length)}
 }
 
 async function deleteManga(id){
+try{
+await assertAdminAccess();
+if(!isValidUuid(id))throw new Error("Geçersiz manga kimliği.");
 const m=mangas.find(x=>String(x.id)===String(id));
 if(!m)return;
 if(!confirm('"'+m.title+'" mangasını ve bağlı bölümlerini silmek istediğine emin misin?'))return;
-try{
 status("globalStatus","Manga siliniyor...");
 const {data:chapterRows,error:chapterError}=await db.from("chapters").select("id").eq("manga_id",id);
 if(chapterError)throw chapterError;
@@ -843,6 +940,7 @@ status("globalStatus","Silme hatası: "+e.message);
 
 async function loadChapters(){
 try{
+await assertAdminAccess();
 const {data,error}=await db.from("chapters").select("*").order("chapter_number");
 if(error)throw error;
 chapters=data||[];
@@ -888,8 +986,8 @@ item.innerHTML=`
 <span class="tag">${cost>0 ? cost+" JETON" : "ÜCRETSİZ"}</span>
 </div>
 <div class="item-actions">
-<button class="btn btn-small" onclick="editChapter('${c.id}')">✏️ Düzenle</button>
-<button class="btn btn-small btn-danger" onclick="deleteChapter('${c.id}')">🗑️ Sil</button>
+<button class="btn btn-small" onclick="editChapter('${escapeHtml(c.id)}')">✏️ Düzenle</button>
+<button class="btn btn-small btn-danger" onclick="deleteChapter('${escapeHtml(c.id)}')">🗑️ Sil</button>
 </div>`;
 list.appendChild(item);
 });
@@ -920,21 +1018,25 @@ window.scrollTo({top:0,behavior:"smooth"});
 }
 
 async function saveChapter(){
+const btn=$("saveChapterButton");
 try{
-const id=$("editChapterId").value;
-const manga_id=$("mangaSelect").value;
+await assertAdminAccess();
+const id=$("editChapterId").value.trim();
+const manga_id=$("mangaSelect").value.trim();
 const title=$("chapterTitle").value.trim();
 const chapter_number=Number($("chapterNumber").value);
 const rawCost=$("chapterCoinCost")?$("chapterCoinCost").value:"40";
 const coin_cost=rawCost===""?40:Math.max(0,parseInt(rawCost,10));
-if(!manga_id||!title||!Number.isFinite(chapter_number)||chapter_number<1){
-status("chapterStatus","Manga, bölüm adı ve geçerli numara gerekli.");
+if(id&&!isValidUuid(id))throw new Error("Geçersiz bölüm kimliği.");
+if(!isValidUuid(manga_id)||!title||!Number.isFinite(chapter_number)||chapter_number<1){
+status("chapterStatus","Geçerli manga, bölüm adı ve bölüm numarası gerekli.");
 return;
 }
 if(!Number.isInteger(coin_cost)||coin_cost<0){
 status("chapterStatus","Geçerli jeton bedeli gir.");
 return;
 }
+setButton(btn,true);
 const values={manga_id,title,chapter_number,coin_cost};
 const result=id?
 await db.from("chapters").update(values).eq("id",id):
@@ -947,14 +1049,18 @@ await loadChapters();
 await refreshDashboard();
 }catch(e){
 status("chapterStatus","Bölüm hatası: "+e.message);
+}finally{
+setButton(btn,false);
 }
 }
 
 async function deleteChapter(id){
+try{
+await assertAdminAccess();
+if(!isValidUuid(id))throw new Error("Geçersiz bölüm kimliği.");
 const c=chapters.find(x=>String(x.id)===String(id));
 if(!c)return;
 if(!confirm('"'+c.title+'" bölümünü ve sayfalarını silmek istiyor musun?'))return;
-try{
 const {data:pagesData,error:readError}=await db.from("pages").select("image_url").eq("chapter_id",id);
 if(readError)throw readError;
 const paths=(pagesData||[]).map(p=>storagePathFromUrl(p.image_url)).filter(Boolean);
@@ -975,16 +1081,19 @@ status("globalStatus","Bölüm silinemedi: "+e.message);
 async function uploadPages(){
 const button=$("uploadButton");
 try{
-const chapter_id=$("chapterSelect").value;
+await assertAdminAccess();
+const chapter_id=$("chapterSelect").value.trim();
 const files=Array.from($("pagesInput").files);
-if(!chapter_id||!files.length){
-status("uploadStatus","Bölüm ve görseller seçmelisin.");
+if(!isValidUuid(chapter_id)||!files.length){
+status("uploadStatus","Geçerli bölüm ve görseller seçmelisin.");
 return;
 }
+files.forEach((f,idx)=>validateImageFile(f,MAX_PAGE_BYTES,"Sayfa "+(idx+1)));
 setButton(button,true);
 $("uploadProgress").style.width="0%";
 let completed=0;
 for(let i=0;i<files.length;i++){
+await assertAdminAccess();
 const file=files[i];
 const path="pages/"+chapter_id+"/"+Date.now()+"_"+i+"_"+safeFileName(file.name);
 const {error:uploadError}=await db.storage.from("manga-images").upload(path,file);
@@ -1011,7 +1120,8 @@ finally{setButton(button,false)}
 
 async function refreshDashboard(){
 try{
-$("systemStatus").textContent="Veriler kontrol ediliyor...";
+await assertAdminAccess();
+$("systemStatus").textContent="Yetki ve veriler kontrol ediliyor...";
 const results=await Promise.all([
 db.from("mangas").select("*",{count:"exact",head:true}),
 db.from("chapters").select("*",{count:"exact",head:true}),
@@ -1028,12 +1138,12 @@ $("statChapters").textContent=c;
 $("statPages").textContent=p;
 $("statUsers").textContent=u;
 $("systemStatus").textContent=
-"● Supabase bağlantısı aktif.\n"+
+"● Admin yetkisi ve Supabase oturumu doğrulandı.\n"+
 "● Manga veritabanı erişilebilir.\n"+
 "● Bölüm ve sayfa kayıtları erişilebilir.\n"+
 "● Kullanıcı listesi erişilebilir.";
 $("healthBar").style.width="100%";
-$("healthText").textContent="Temel bağlantı kontrolleri başarılı.";
+$("healthText").textContent="Güvenlik ve bağlantı kontrolleri başarılı.";
 const recent=$("recentMangas");
 recent.innerHTML="";
 mangas.slice(0,5).forEach(manga=>{
@@ -1097,10 +1207,12 @@ $("backupSummary").textContent=
 "\nGörsel dosyaları ayrı Storage alanında tutulur.";
 }
 
-function exportBackup(){
+async function exportBackup(){
 try{
+await assertAdminAccess();
 const data={
 platform:"OTAKU WORLD",
+exported_by:verifiedAdminUser?.id||null,
 exported_at:new Date().toISOString(),
 mangas,
 chapters
@@ -1123,6 +1235,7 @@ status("backupStatus","Yedekleme hatası: "+e.message);
 
 async function loadUsers(){
 try{
+await assertAdminAccess();
 $("userList").textContent="Kullanıcılar yükleniyor...";
 const {data,error}=await db.rpc("admin_list_users");
 if(error)throw error;
@@ -1164,14 +1277,15 @@ item.innerHTML=`
 </div></div>
 <div class="item-sub">UUID: ${escapeHtml(u.user_id)}</div>
 <div class="item-actions">
-<button class="btn btn-small" onclick="chooseUser('${u.user_id}')">🔔 Bildirim</button>
-<button class="btn btn-small btn-secondary" onclick="copyUserId('${u.user_id}')">UUID Kopyala</button>
+<button class="btn btn-small" onclick="chooseUser('${escapeHtml(u.user_id)}')">🔔 Bildirim</button>
+<button class="btn btn-small btn-secondary" onclick="copyUserId('${escapeHtml(u.user_id)}')">UUID Kopyala</button>
 </div>`;
 list.appendChild(item);
 });
 }
 
 function chooseUser(id){
+if(!isValidUuid(id))return;
 const u=users.find(x=>x.user_id===id);
 if(!u)return;
 selectedUserId=id;
@@ -1183,6 +1297,7 @@ showPage("users");
 
 async function copyUserId(id){
 try{
+if(!isValidUuid(id))throw new Error("Geçersiz UUID.");
 await navigator.clipboard.writeText(id);
 status("globalStatus","UUID kopyalandı.");
 }catch(e){
@@ -1192,12 +1307,13 @@ status("globalStatus","Kopyalama başarısız.");
 
 async function loadCoinsCenter(){
 try{
+const adminUser=await assertAdminAccess();
 if(!users.length){
-const {data:uData}=await db.rpc("admin_list_users");
+const {data:uData,error:uErr}=await db.rpc("admin_list_users");
+if(uErr)throw uErr;
 users=uData||[];
 }
-const {data:sessionData}=await db.auth.getSession();
-const myId=sessionData?.session?.user?.id||"";
+const myId=adminUser.id;
 
 const sel=$("coinTargetUser");
 sel.innerHTML="";
@@ -1207,7 +1323,7 @@ meOpt.textContent="👑 Kendi Hesabım (Admin)";
 sel.appendChild(meOpt);
 
 users.forEach(u=>{
-if(u.user_id===myId)return;
+if(!isValidUuid(u.user_id)||u.user_id===myId)return;
 const o=document.createElement("option");
 o.value=u.user_id;
 o.textContent=(u.display_name||"İsimsiz")+" ("+String(u.user_id).slice(0,8)+")";
@@ -1219,6 +1335,10 @@ db.from("coin_orders").select("*").order("created_at",{ascending:false}).limit(1
 db.from("unlocked_chapters").select("*").order("created_at",{ascending:false}).limit(100),
 db.from("profiles").select("user_id,display_name,coins")
 ]);
+
+if(ordersRes.error)throw ordersRes.error;
+if(unlockedRes.error)throw unlockedRes.error;
+if(profilesRes.error)throw profilesRes.error;
 
 const orders=ordersRes.data||[];
 const unlocked=unlockedRes.data||[];
@@ -1261,8 +1381,8 @@ return `
 </div>
 ${o.status==="pending"?`
 <div class="item-actions" style="margin-top:0">
-<button class="btn btn-small" onclick="decideOrder('${o.id}','approved')">Onayla</button>
-<button class="btn btn-small btn-danger" onclick="decideOrder('${o.id}','rejected')">Reddet</button>
+<button class="btn btn-small" onclick="decideOrder('${escapeHtml(o.id)}','approved')">Onayla</button>
+<button class="btn btn-small btn-danger" onclick="decideOrder('${escapeHtml(o.id)}','rejected')">Reddet</button>
 </div>`:""}
 </div>
 </div>`;
@@ -1307,14 +1427,15 @@ status("coinGrantStatus","Jeton merkezi hatası: "+e.message);
 async function grantCoins(){
 const btn=$("grantCoinBtn");
 try{
-const {data:sessionData}=await db.auth.getSession();
-const myId=sessionData?.session?.user?.id;
-const targetId=$("coinTargetUser").value||myId;
+const adminUser=await assertAdminAccess();
+const targetId=($("coinTargetUser").value||adminUser.id).trim();
 const delta=parseInt($("coinAmountInput").value,10);
-const note=$("coinNoteInput").value.trim()||"GOD MODE Jeton İşlemi";
+const note=$("coinNoteInput").value.trim().slice(0,250)||"GOD MODE Jeton İşlemi";
 
-if(!targetId)throw new Error("Hedef kullanıcı bulunamadı.");
-if(!Number.isInteger(delta)||delta===0)throw new Error("0'dan farklı tam sayı jeton gir.");
+if(!isValidUuid(targetId))throw new Error("Geçerli hedef kullanıcı seçilmedi.");
+if(!Number.isInteger(delta)||delta===0||Math.abs(delta)>10000000){
+throw new Error("Geçerli ve makul bir tam sayı jeton gir.");
+}
 
 setButton(btn,true);
 status("coinGrantStatus","Jeton işleniyor...");
@@ -1338,6 +1459,10 @@ setButton(btn,false);
 
 async function decideOrder(orderId,newStatus){
 try{
+await assertAdminAccess();
+if(!isValidUuid(orderId))throw new Error("Geçersiz sipariş kimliği.");
+if(!["approved","rejected"].includes(newStatus))throw new Error("Geçersiz sipariş durumu.");
+if(!confirm(`Siparişi "${newStatus==="approved"?"Onaylandı":"Reddedildi"}" olarak işaretlemek istiyor musun?`))return;
 const {error}=await db.from("coin_orders").update({status:newStatus}).eq("id",orderId);
 if(error)throw error;
 logActivity(`Sipariş ${orderId.slice(0,8)} -> ${newStatus}`);
@@ -1348,25 +1473,30 @@ status("globalStatus","Sipariş güncelleme hatası: "+e.message);
 }
 
 async function sendUserNotification(){
-if(!selectedUserId){
-status("userNotificationStatus","Önce kullanıcı seç.");
+const btn=$("sendUserNotifButton");
+try{
+await assertAdminAccess();
+if(!isValidUuid(selectedUserId)){
+status("userNotificationStatus","Önce geçerli bir kullanıcı seç.");
 return;
 }
 const message=$("userNotificationMessage").value.trim();
-if(!message){
-status("userNotificationStatus","Mesaj boş olamaz.");
+if(!message||message.length>1000){
+status("userNotificationStatus","Mesaj 1-1000 karakter arasında olmalıdır.");
 return;
 }
-try{
+setButton(btn,true);
 const {data,error}=await db.rpc("admin_send_notification",{
 p_message:message,p_user_id:selectedUserId
 });
 if(error)throw error;
 status("userNotificationStatus","Başarılı! "+data+" bildirim gönderildi.");
 $("userNotificationMessage").value="";
-logActivity("Kullanıcıya bildirim gönderildi.");
+logActivity("Kullanıcıya bildirim gönderildi: "+selectedUserId.slice(0,8));
 }catch(e){
 status("userNotificationStatus","Gönderilemedi: "+e.message);
+}finally{
+setButton(btn,false);
 }
 }
 
@@ -1381,17 +1511,19 @@ const button=$("sendNotificationButton");
 const message=$("notificationMessage").value.trim();
 const target=$("notificationTarget").value;
 const userId=$("targetUserId").value.trim();
-if(!message){
-status("notificationStatus","Mesaj boş olamaz.");
+if(!message||message.length>1000){
+status("notificationStatus","Mesaj 1-1000 karakter arasında olmalıdır.");
 return;
 }
-if(target==="user"&&!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(userId)){
+if(target==="user"&&!isValidUuid(userId)){
 status("notificationStatus","Geçerli UUID gir.");
 return;
 }
 setButton(button,true);
-status("notificationStatus","Gönderiliyor...");
+status("notificationStatus","Yetki ve duyuru doğrulanıyor...");
 try{
+await assertAdminAccess();
+if(target==="all"&&!confirm("Tüm kullanıcılara duyuru göndermek istediğine emin misin?"))return;
 const {data,error}=await db.rpc("admin_send_notification",{
 p_message:message,
 p_user_id:target==="all"?null:userId
@@ -1399,7 +1531,7 @@ p_user_id:target==="all"?null:userId
 if(error)throw error;
 status("notificationStatus","Başarılı! "+data+" bildirim gönderildi.");
 $("notificationMessage").value="";
-logActivity("Duyuru gönderildi.");
+logActivity("Duyuru gönderildi ("+target+").");
 }catch(e){
 status("notificationStatus","Gönderilemedi: "+e.message);
 }
@@ -1407,19 +1539,25 @@ finally{setButton(button,false)}
 }
 
 async function refreshAll(){
+try{
+await assertAdminAccess();
 status("globalStatus","Bütün veriler yenileniyor...");
 await loadMangas();
 await loadUsers();
 await refreshDashboard();
 status("globalStatus","Yenileme tamamlandı.");
+}catch(e){
+status("globalStatus","Yenileme hatası: "+e.message);
+}
 }
 
 async function logout(){
 try{
-await db.auth.signOut();
-location.reload();
+if(db)await db.auth.signOut({scope:"local"});
 }catch(e){
 status("globalStatus","Çıkış hatası: "+e.message);
+}finally{
+lockToLogin("Güvenli çıkış yapıldı.");
 }
 }
 
