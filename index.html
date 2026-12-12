@@ -177,6 +177,8 @@ body.compact .cover-wrap{border-radius:11px}
 
 .modal{position:fixed;inset:0;background:#05040be0;backdrop-filter:blur(12px);z-index:100;display:none;align-items:center;justify-content:center;padding:16px}
 .modal.show{display:flex}
+#unlockModal{z-index:200}
+#coinModal{z-index:210}
 .modal-box{width:min(520px,100%);max-height:92vh;overflow:auto;background:#151220;border:1px solid #44365c;border-radius:20px;padding:22px;box-shadow:var(--shadow);position:relative}
 .modal-box h2{font:900 21px Manrope;margin:0 0 8px}
 .modal-box>p{color:var(--muted);font-size:12px;line-height:1.6}
@@ -262,7 +264,7 @@ body.compact .cover-wrap{border-radius:11px}
 .settings-row{display:flex;justify-content:space-between;align-items:center;gap:15px;padding:13px 0;border-bottom:1px solid var(--line);font-size:13px}
 .settings-row small{display:block;color:var(--muted);margin-top:3px}
 .switch{accent-color:var(--purple);width:18px;height:18px;cursor:pointer}
-.toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#211833;border:1px solid #7042a0;color:white;padding:11px 18px;border-radius:12px;z-index:200;font-size:12px;transition:.25s;box-shadow:var(--shadow)}
+.toast{position:fixed;bottom:24px;left:50%;transform:translate(-50%,20px);opacity:0;pointer-events:none;background:#211833;border:1px solid #7042a0;color:white;padding:11px 18px;border-radius:12px;z-index:220;font-size:12px;transition:.25s;box-shadow:var(--shadow)}
 .toast.show{opacity:1;transform:translate(-50%,0)}
 .bottomnav{display:none}
 .footer{border-top:1px solid var(--line);margin-top:46px;padding-top:20px;color:#716984;font-size:11px;display:flex;justify-content:space-between;gap:10px}
@@ -740,6 +742,7 @@ body.light .continue-card{background:linear-gradient(135deg,#f3e8ff,#fff)}
       <b id="readerTitle">Seri Adı</b>
       <small id="readerSubTitle">Bölüm 1</small>
     </div>
+    <button type="button" class="coin-pill" data-coin-trigger onclick="openCoinStore(true)" title="Jeton Ekranını Aç">🪙 <span id="readerCoinBalance">0</span></button>
     <button type="button" class="ghost" onclick="toggleReaderDrawer()" title="Bölüm Yorumları">💬</button>
     <button type="button" class="ghost" onclick="toggleReaderSettings()" title="Okuyucu Ayarları">⚙ Görünüm</button>
   </div>
@@ -1011,6 +1014,7 @@ async function updateOrderStatus(orderId,newStatus){
    ========================================================= */
 function updateCoinUI(){
   $('topCoinBalance').textContent=userCoins;
+  if($('readerCoinBalance'))$('readerCoinBalance').textContent=userCoins;
   $('statCoins').textContent=userCoins+' 🪙';
   $('profileCoins').textContent=userCoins+' Jeton';
 }
@@ -1018,6 +1022,7 @@ function updateCoinUI(){
 function openCoinStore(fromButton=false){
   if(!fromButton)return;
   if(!user){openAuth();toast('Jeton yüklemek için önce giriş yapmalısın.');return}
+  $('readerSettingsPop')?.classList.remove('show');
   $('orderRefCode').textContent='OW-'+user.id.slice(0,6).toUpperCase();
   $('coinModal').classList.add('show');
 }
