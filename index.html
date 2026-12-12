@@ -339,13 +339,13 @@ body.light .continue-card{background:linear-gradient(135deg,#f3e8ff,#fff)}
  </nav>
  <div class="navlabel">HESAP & CÜZDAN</div>
  <nav class="nav">
-  <button onclick="openCoinStore()"><span class="ico">🪙</span>Jeton Yükle</button>
+  <button type="button" data-coin-trigger onclick="openCoinStore(true)"><span class="ico">🪙</span>Jeton Yükle</button>
   <button data-page="profile"><span class="ico">◉</span>Profilim</button>
   <button data-page="settings"><span class="ico">⚙</span>Ayarlar</button>
   <button onclick="openAdminStudio()" style="color:#d8b4fe"><span class="ico">✦</span>İçerik Stüdyosu</button>
  </nav>
  <div class="sidebar-bottom">
-  <div class="side-card"><b>🪙 JETON MAĞAZASI</b><p>Özel ve erken erişim bölümleri açmak için hesabına jeton yükle.</p><button onclick="openCoinStore()">Jeton Satın Al</button></div>
+  <div class="side-card"><b>🪙 JETON MAĞAZASI</b><p>Özel ve erken erişim bölümleri açmak için hesabına jeton yükle.</p><button type="button" data-coin-trigger onclick="openCoinStore(true)">Jeton Satın Al</button></div>
   <div class="user-mini" onclick="user?setPage('profile'):openAuth()"><div class="avatar" id="sideAvatar">O</div><div><b id="sideName">Misafir kullanıcı</b><small id="sideStatus">Giriş yapılmadı</small></div></div>
  </div>
 </aside>
@@ -359,7 +359,7 @@ body.light .continue-card{background:linear-gradient(135deg,#f3e8ff,#fff)}
     <button class="clear-search" id="clearSearchBtn" onclick="clearSearch()">×</button>
   </div>
   <div class="top-actions">
-    <button class="coin-pill" onclick="openCoinStore()" title="Jeton Yükle">🪙 <span id="topCoinBalance">0</span></button>
+    <button type="button" class="coin-pill" data-coin-trigger onclick="openCoinStore(true)" title="Jeton Ekranını Aç">🪙 <span id="topCoinBalance">0</span></button>
     <button class="ghost" onclick="setPage('notifications')" title="Bildirimler">♧<span class="notif-dot" id="topNotifDot"></span></button>
     <button class="iconbtn" onclick="toggleTheme()" title="Tema Değiştir">◐</button>
     <button class="primary" id="authButton" onclick="user?setPage('profile'):openAuth()">Giriş Yap</button>
@@ -379,7 +379,7 @@ body.light .continue-card{background:linear-gradient(135deg,#f3e8ff,#fff)}
           <p>En sevdiğin manga ve manhwa serilerini keşfet. Kütüphaneni oluştur, kaldığın yerden devam et.</p>
           <div style="display:flex;gap:9px;flex-wrap:wrap">
             <button class="primary" onclick="setPage('explore')">Serileri Keşfet →</button>
-            <button class="gold-btn" onclick="openCoinStore()">🪙 Jeton Yükle</button>
+            <button type="button" class="gold-btn" data-coin-trigger onclick="openCoinStore(true)">🪙 Jeton Yükle</button>
           </div>
         </div>
       </div>
@@ -497,7 +497,7 @@ body.light .continue-card{background:linear-gradient(135deg,#f3e8ff,#fff)}
         <small style="color:var(--muted);display:block">Mevcut Bakiye</small>
         <b style="font-size:20px;color:#fbbf24" id="profileCoins">0 Jeton</b>
       </div>
-      <button class="gold-btn" style="width:100%;margin-bottom:8px" onclick="openCoinStore()">🪙 Jeton Yükle</button>
+      <button type="button" class="gold-btn" style="width:100%;margin-bottom:8px" data-coin-trigger onclick="openCoinStore(true)">🪙 Jeton Yükle</button>
       <button class="primary" style="width:100%" id="profileAuthBtn" onclick="openAuth()">Giriş / Kayıt</button>
     </div>
     <div class="panel">
@@ -550,7 +550,7 @@ body.light .continue-card{background:linear-gradient(135deg,#f3e8ff,#fff)}
 <nav class="bottomnav">
   <button onclick="setPage('home')"><span>⌂</span>Ana Sayfa</button>
   <button onclick="setPage('explore')"><span>⌕</span>Keşfet</button>
-  <button onclick="openCoinStore()"><span>🪙</span>Jeton</button>
+  <button type="button" data-coin-trigger onclick="openCoinStore(true)"><span>🪙</span>Jeton</button>
   <button onclick="setPage('favorites')"><span>♡</span>Favoriler</button>
   <button onclick="setPage('profile')"><span>◉</span>Profil</button>
 </nav>
@@ -591,7 +591,7 @@ body.light .continue-card{background:linear-gradient(135deg,#f3e8ff,#fff)}
       <label>Seri Seçin *<select id="admChapterManga"></select></label>
       <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
         <label>Bölüm No *<input id="admChapterNum" type="number" step="0.1" placeholder="1"></label>
-        <label>Jeton Ücreti (0=Ücretsiz)<input id="admChapterCost" type="number" value="0" min="0"></label>
+        <label>Jeton Ücreti (Varsayılan: 40)<input id="admChapterCost" type="number" value="40" min="0"></label>
         <label>Bölüm Başlığı<input id="admChapterTitle" placeholder="Opsiyonel"></label>
       </div>
       <label>Sayfa Görsel Linkleri (Her satıra 1 URL yapıştırın) *
@@ -670,7 +670,7 @@ body.light .continue-card{background:linear-gradient(135deg,#f3e8ff,#fff)}
     <h2 id="unlockTitle">Kilitli Bölüm</h2>
     <p id="unlockDesc">Bu bölümü okumak için jeton kullanman gerekiyor.</p>
     <div style="margin:16px 0;padding:12px;border-radius:12px;background:#0d0b16;border:1px solid var(--line);font-size:13px">
-      <div>Gerekli Jeton: <b style="color:#fbbf24" id="unlockCostText">50 Jeton</b></div>
+      <div>Gerekli Jeton: <b style="color:#fbbf24" id="unlockCostText">40 Jeton</b></div>
       <div style="margin-top:4px">Mevcut Bakiyen: <b id="unlockBalanceText">0 Jeton</b></div>
     </div>
     <div style="display:flex;gap:10px;justify-content:center">
@@ -735,13 +735,13 @@ body.light .continue-card{background:linear-gradient(135deg,#f3e8ff,#fff)}
 <div class="reader" id="reader">
   <div class="reader-progress" id="readerProgress"></div>
   <div class="reader-top" id="readerTopBar">
-    <button class="ghost" onclick="closeReader()">← Çık</button>
+    <button type="button" class="ghost" onclick="closeReader()">← Çık</button>
     <div class="reader-top-info">
       <b id="readerTitle">Seri Adı</b>
       <small id="readerSubTitle">Bölüm 1</small>
     </div>
-    <button class="ghost" onclick="toggleReaderDrawer()" title="Bölüm Yorumları">💬</button>
-    <button class="ghost" onclick="toggleReaderSettings()" title="Okuyucu Ayarları">⚙ Görünüm</button>
+    <button type="button" class="ghost" onclick="toggleReaderDrawer()" title="Bölüm Yorumları">💬</button>
+    <button type="button" class="ghost" onclick="toggleReaderSettings()" title="Okuyucu Ayarları">⚙ Görünüm</button>
   </div>
 
   <div class="reader-settings-pop" id="readerSettingsPop">
@@ -781,9 +781,9 @@ body.light .continue-card{background:linear-gradient(135deg,#f3e8ff,#fff)}
       <div class="eyebrow">BÖLÜM TAMAMLANDI</div>
       <h3 style="margin:8px 0 16px;font:900 20px Manrope" id="endCardTitle">Bölüm Bitti</h3>
       <div style="display:flex;gap:10px;justify-content:center;flex-wrap:wrap">
-        <button class="ghost" onclick="stepChapter(-1)">← Önceki Bölüm</button>
-        <button class="ghost" onclick="toggleReaderDrawer()">💬 Yorumları Gör</button>
-        <button class="primary" onclick="stepChapter(1)">Sonraki Bölüme Geç →</button>
+        <button type="button" class="ghost" onclick="stepChapter(-1)">← Önceki Bölüm</button>
+        <button type="button" class="ghost" onclick="toggleReaderDrawer()">💬 Yorumları Gör</button>
+        <button type="button" class="primary" onclick="stepChapter(1)">Sonraki Bölüme Geç →</button>
       </div>
     </div>
   </div>
@@ -796,9 +796,9 @@ body.light .continue-card{background:linear-gradient(135deg,#f3e8ff,#fff)}
         <span id="pctIndicator">0%</span>
       </div>
       <div class="reader-nav-row">
-        <button class="ghost" onclick="stepChapter(-1)">‹ Önceki</button>
+        <button type="button" class="ghost" onclick="stepChapter(-1)">‹ Önceki</button>
         <select class="reader-select" id="readerChapterSelect" onchange="handleChapterSelect(this.value)"></select>
-        <button class="primary" onclick="stepChapter(1)">Sonraki ›</button>
+        <button type="button" class="primary" onclick="stepChapter(1)">Sonraki ›</button>
       </div>
     </div>
   </div>
@@ -806,11 +806,11 @@ body.light .continue-card{background:linear-gradient(135deg,#f3e8ff,#fff)}
   <div class="reader-drawer" id="readerDrawer">
     <div style="display:flex;justify-content:space-between;align-items:center">
       <b>Seri Yorumları</b>
-      <button class="ghost" style="padding:5px 10px" onclick="toggleReaderDrawer()">×</button>
+      <button type="button" class="ghost" style="padding:5px 10px" onclick="toggleReaderDrawer()">×</button>
     </div>
     <div class="formgrid" style="margin-top:12px">
       <textarea id="readerCommentBody" style="min-height:64px" placeholder="Bölüm hakkında düşünceni paylaş..."></textarea>
-      <button class="primary" onclick="postReaderComment()">Gönder</button>
+      <button type="button" class="primary" onclick="postReaderComment()">Gönder</button>
     </div>
     <div class="reader-drawer-list" id="readerCommentList"></div>
   </div>
@@ -938,7 +938,8 @@ async function adminCreateManga(){
 async function adminCreateChapter(){
   const mangaId=$('admChapterManga').value;
   const chNum=Number($('admChapterNum').value);
-  const coinCost=Number($('admChapterCost').value||0);
+  const rawCost=$('admChapterCost').value;
+  const coinCost=rawCost===''?40:Math.max(0,Number(rawCost));
   const title=$('admChapterTitle').value.trim();
   const rawPages=$('admChapterPages').value.split('\n').map(s=>s.trim()).filter(Boolean);
 
@@ -964,9 +965,10 @@ async function adminCreateChapter(){
     if(pgErr)throw pgErr;
 
     $('admChapterNum').value=chNum+1;
+    $('admChapterCost').value='40';
     $('admChapterTitle').value='';
     $('admChapterPages').value='';
-    toast(`Bölüm ${chNum} ve ${pageRows.length} sayfa başarıyla eklendi!`);
+    toast(`Bölüm ${chNum} (${coinCost} 🪙) ve ${pageRows.length} sayfa başarıyla eklendi!`);
     await loadMangas();
   }catch(e){toast('Hata: '+(e.message||'Bölüm eklenemedi.'))}
   finally{btn.disabled=false;btn.textContent='Bölümü ve Sayfaları Kaydet'}
@@ -1005,7 +1007,7 @@ async function updateOrderStatus(orderId,newStatus){
 }
 
 /* =========================================================
-   COIN STORE & WALLET SYSTEM
+   COIN STORE & WALLET SYSTEM (SADECE JETON BUTONUYLA AÇILIR)
    ========================================================= */
 function updateCoinUI(){
   $('topCoinBalance').textContent=userCoins;
@@ -1013,7 +1015,8 @@ function updateCoinUI(){
   $('profileCoins').textContent=userCoins+' Jeton';
 }
 
-function openCoinStore(){
+function openCoinStore(fromButton=false){
+  if(!fromButton)return;
   if(!user){openAuth();toast('Jeton yüklemek için önce giriş yapmalısın.');return}
   $('orderRefCode').textContent='OW-'+user.id.slice(0,6).toUpperCase();
   $('coinModal').classList.add('show');
@@ -1338,8 +1341,7 @@ async function confirmUnlockChapter(){
   const cost=Number(pendingUnlockChapter.coin_cost||0);
   if(userCoins<cost){
     closeModal('unlockModal');
-    toast('Yetersiz jeton bakiyesi! Jeton yükleme ekranına yönlendirildin.');
-    openCoinStore();
+    toast(`Bu bölüm için ${cost} jeton gerekiyor. Sağ üstteki 🪙 jeton butonuna basarak yükleme yapabilirsin.`);
     return;
   }
 
@@ -1530,7 +1532,13 @@ function stepChapter(dir){
 }
 function toggleAutoScroll(on){if(on){if(readMode!=='webtoon')setReadMode('webtoon');autoScrollTimer=setInterval(()=>{$('reader').scrollBy(0,2)},16)}else stopAutoScroll()}
 function stopAutoScroll(){if(autoScrollTimer){clearInterval(autoScrollTimer);autoScrollTimer=null}if($('autoScrollSwitch'))$('autoScrollSwitch').checked=false}
-function closeReader(){stopAutoScroll();$('readerDrawer').classList.remove('open');$('readerSettingsPop').classList.remove('show');$('reader').classList.remove('show');document.body.style.overflow=''}
+function closeReader(){
+  stopAutoScroll();
+  $('readerDrawer').classList.remove('open');
+  $('readerSettingsPop').classList.remove('show');
+  $('reader').classList.remove('show');
+  document.body.style.overflow='';
+}
 
 async function loadComments(id,targetId='commentList'){
   const {data}=await db.from('comments').select('*,profiles(display_name,avatar_url)').eq('manga_id',id).order('created_at',{ascending:false}).limit(40);
