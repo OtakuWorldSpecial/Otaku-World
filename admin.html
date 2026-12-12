@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="tr">
 <head>
@@ -18,6 +17,7 @@
 --blue:#38bdf8;
 --green:#4ade80;
 --red:#fb7185;
+--gold:#fbbf24;
 --text:#f4efff;
 --muted:#a99cbd;
 --border:#392750;
@@ -263,6 +263,7 @@ padding:7px;border-right:0;border-bottom:1px solid var(--border)
 <button class="nav-btn" onclick="showPage('chapters',this)">📖 Bölümler</button>
 <button class="nav-btn" onclick="showPage('pages',this)">🖼️ Sayfa Yükleme</button>
 <button class="nav-btn" onclick="showPage('users',this)">👥 Kullanıcılar</button>
+<button class="nav-btn" onclick="showPage('coins',this)">🪙 Jeton & Gelir</button>
 <button class="nav-btn" onclick="showPage('notifications',this)">🔔 Bildirimler</button>
 </div>
 
@@ -303,10 +304,10 @@ padding:7px;border-right:0;border-bottom:1px solid var(--border)
 <div class="two-col">
 <div class="panel">
 <h3>🚀 Hızlı Kontrol</h3>
-<button class="btn btn-full" onclick="showPage('mangas')">＋ Manga Oluştur</button>
+<button class="btn btn-full" onclick="showPage('coins')">🪙 Jeton & Gelir Merkezi</button>
+<button class="btn btn-full btn-secondary" onclick="showPage('mangas')">＋ Manga Oluştur</button>
 <button class="btn btn-full btn-secondary" onclick="showPage('chapters')">＋ Bölüm Oluştur</button>
 <button class="btn btn-full btn-secondary" onclick="showPage('pages')">🖼️ Sayfa Yükle</button>
-<button class="btn btn-full btn-secondary" onclick="showPage('notifications')">🔔 Duyuru Gönder</button>
 </div>
 <div class="panel">
 <h3>🛡️ Sistem Sağlığı</h3>
@@ -414,6 +415,51 @@ padding:7px;border-right:0;border-bottom:1px solid var(--border)
 <textarea id="userNotificationMessage" maxlength="1000" placeholder="Bildirim mesajı..."></textarea>
 <button class="btn btn-full" onclick="sendUserNotification()">BİLDİRİM GÖNDER</button>
 <div id="userNotificationStatus" class="status"></div>
+</div>
+</section>
+
+<section id="coins" class="page">
+<div class="page-heading">
+<h2>🪙 Jeton & Gelir Merkezi</h2>
+<p>Yatırılan toplam parayı takip et, jeton akışını incele ve kendine/üye hesaplarına jeton tanımla.</p>
+</div>
+
+<div class="grid">
+<div class="stat"><div class="icon">💵</div><div class="number" id="cTotalTl" style="color:var(--green)">0 TL</div><div class="label">Onaylanan Yatırım</div></div>
+<div class="stat"><div class="icon">⏳</div><div class="number" id="cPendingTl" style="color:var(--gold)">0 TL</div><div class="label">Bekleyen Ödeme</div></div>
+<div class="stat"><div class="icon">🪙</div><div class="number" id="cMintedCoins" style="color:#d8b4fe">0</div><div class="label">Yatırılan Toplam Jeton</div></div>
+<div class="stat"><div class="icon">🔓</div><div class="number" id="cSpentCoins" style="color:var(--blue)">0</div><div class="label">Harcanan Bölüm Jetonu</div></div>
+</div>
+
+<div class="two-col">
+<div class="panel">
+<h3>⚡ Jeton Tanımla (Kendine veya Üyeye)</h3>
+<div class="field">
+<label>Hedef Kullanıcı</label>
+<select id="coinTargetUser"></select>
+</div>
+<div class="field">
+<label>Jeton Miktarı (Negatif girersen düşer, örn: 500 veya -100)</label>
+<input id="coinAmountInput" type="number" step="1" value="500">
+</div>
+<div class="field">
+<label>İşlem Notu</label>
+<input id="coinNoteInput" placeholder="Örn: Admin jeton tanımlama">
+</div>
+<button class="btn btn-full" id="grantCoinBtn" onclick="grantCoins()">🪙 JETONU TANIMLA</button>
+<div id="coinGrantStatus" class="status"></div>
+</div>
+
+<div class="panel">
+<h3>💳 Ödeme Siparişleri (Onay / Red)</h3>
+<button class="btn btn-secondary btn-small" onclick="loadCoinsCenter()">↻ Akışı Yenile</button>
+<div id="coinOrdersAdminList" style="max-height:360px;overflow-y:auto;margin-top:10px">Yükleniyor...</div>
+</div>
+</div>
+
+<div class="panel">
+<h3>🔄 Jeton Akışı (Gelen Siparişler, Admin Yüklemeleri & Bölüm Harcamaları)</h3>
+<div id="coinFlowList" style="max-height:420px;overflow-y:auto">Yükleniyor...</div>
 </div>
 </section>
 
@@ -556,12 +602,13 @@ $(page).classList.add("active");
 document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));
 if(button)button.classList.add("active");
 else{
-const names=["dashboard","analytics","mangas","chapters","pages","users","notifications","activity","backup","system"];
+const names=["dashboard","analytics","mangas","chapters","pages","users","coins","notifications","activity","backup","system"];
 const i=names.indexOf(page);
 if(i>=0)document.querySelectorAll(".nav-btn")[i].classList.add("active");
 }
 if(page==="users")loadUsers();
 if(page==="chapters")loadChapters();
+if(page==="coins")loadCoinsCenter();
 if(page==="analytics")renderAnalytics();
 if(page==="activity")renderActivity();
 if(page==="backup")renderBackupSummary();
@@ -1125,6 +1172,163 @@ await navigator.clipboard.writeText(id);
 status("globalStatus","UUID kopyalandı.");
 }catch(e){
 status("globalStatus","Kopyalama başarısız.");
+}
+}
+
+async function loadCoinsCenter(){
+try{
+if(!users.length){
+const {data:uData}=await db.rpc("admin_list_users");
+users=uData||[];
+}
+const {data:sessionData}=await db.auth.getSession();
+const myId=sessionData?.session?.user?.id||"";
+
+const sel=$("coinTargetUser");
+sel.innerHTML="";
+const meOpt=document.createElement("option");
+meOpt.value=myId;
+meOpt.textContent="👑 Kendi Hesabım (Admin)";
+sel.appendChild(meOpt);
+
+users.forEach(u=>{
+if(u.user_id===myId)return;
+const o=document.createElement("option");
+o.value=u.user_id;
+o.textContent=(u.display_name||"İsimsiz")+" ("+String(u.user_id).slice(0,8)+")";
+sel.appendChild(o);
+});
+
+const [ordersRes, unlockedRes, profilesRes]=await Promise.all([
+db.from("coin_orders").select("*").order("created_at",{ascending:false}).limit(100),
+db.from("unlocked_chapters").select("*").order("created_at",{ascending:false}).limit(100),
+db.from("profiles").select("user_id,display_name,coins")
+]);
+
+const orders=ordersRes.data||[];
+const unlocked=unlockedRes.data||[];
+const profMap={};
+(profilesRes.data||[]).forEach(p=>{profMap[p.user_id]=p});
+
+const approvedOrders=orders.filter(o=>o.status==="approved");
+const pendingOrders=orders.filter(o=>o.status==="pending");
+
+const totalTl=approvedOrders.reduce((s,o)=>s+Number(o.amount_tl||0),0);
+const pendingTl=pendingOrders.reduce((s,o)=>s+Number(o.amount_tl||0),0);
+const mintedCoins=approvedOrders.reduce((s,o)=>s+Number(o.coins||0),0);
+const spentCoins=unlocked.reduce((s,u)=>s+Number(u.coins_spent||0),0);
+
+$("cTotalTl").textContent=totalTl+" TL";
+$("cPendingTl").textContent=pendingTl+" TL";
+$("cMintedCoins").textContent=mintedCoins+" 🪙";
+$("cSpentCoins").textContent=spentCoins+" 🪙";
+
+const ordBox=$("coinOrdersAdminList");
+if(!orders.length){
+ordBox.textContent="Henüz ödeme siparişi yok.";
+}else{
+ordBox.innerHTML=orders.map(o=>{
+const p=profMap[o.user_id]||{};
+const uName=p.display_name||String(o.user_id).slice(0,8);
+const bal=Number(p.coins??0);
+const stLabel=o.status==="approved"
+?`<span style="color:var(--green)">✓ Onaylandı (Bakiye: ${bal} 🪙)</span>`
+:o.status==="rejected"
+?`<span style="color:var(--red)">✕ Reddedildi</span>`
+:`<span style="color:var(--gold)">⏳ Bekliyor</span>`;
+return `
+<div class="item">
+<div class="item-top">
+<div>
+<div class="item-title">${escapeHtml(uName)} · ${Number(o.coins)} 🪙 (${Number(o.amount_tl)} TL)</div>
+<div class="item-sub">${escapeHtml(o.payment_method||"")} · Not: ${escapeHtml(o.sender_note||"-")}</div>
+<div class="item-sub">${stLabel} · ${new Date(o.created_at).toLocaleString("tr-TR")}</div>
+</div>
+${o.status==="pending"?`
+<div class="item-actions" style="margin-top:0">
+<button class="btn btn-small" onclick="decideOrder('${o.id}','approved')">Onayla</button>
+<button class="btn btn-small btn-danger" onclick="decideOrder('${o.id}','rejected')">Reddet</button>
+</div>`:""}
+</div>
+</div>`;
+}).join("");
+}
+
+const flow=[];
+orders.forEach(o=>{
+const p=profMap[o.user_id]||{};
+const uName=p.display_name||String(o.user_id).slice(0,8);
+flow.push({
+ts:new Date(o.created_at).getTime(),
+date:o.created_at,
+text:`${o.status==="approved"?"+":"("}${Number(o.coins)} 🪙) ${uName} — Ödeme: ${Number(o.amount_tl)} TL [${String(o.status||"").toUpperCase()}]`
+});
+});
+unlocked.forEach(u=>{
+const p=profMap[u.user_id]||{};
+const uName=p.display_name||String(u.user_id).slice(0,8);
+flow.push({
+ts:new Date(u.created_at||0).getTime(),
+date:u.created_at,
+text:`-${Number(u.coins_spent||0)} 🪙 ${uName} — Bölüm Kilidi Açıldı (Bölüm #${escapeHtml(u.chapter_id)})`
+});
+});
+flow.sort((a,b)=>b.ts-a.ts);
+
+const flowBox=$("coinFlowList");
+flowBox.innerHTML=flow.length
+?flow.slice(0,50).map(f=>`
+<div class="log">
+${escapeHtml(f.text)}
+<small>${f.date?new Date(f.date).toLocaleString("tr-TR"):""}</small>
+</div>`).join("")
+:"Henüz jeton hareketi bulunmuyor.";
+
+}catch(e){
+status("coinGrantStatus","Jeton merkezi hatası: "+e.message);
+}
+}
+
+async function grantCoins(){
+const btn=$("grantCoinBtn");
+try{
+const {data:sessionData}=await db.auth.getSession();
+const myId=sessionData?.session?.user?.id;
+const targetId=$("coinTargetUser").value||myId;
+const delta=parseInt($("coinAmountInput").value,10);
+const note=$("coinNoteInput").value.trim()||"GOD MODE Jeton İşlemi";
+
+if(!targetId)throw new Error("Hedef kullanıcı bulunamadı.");
+if(!Number.isInteger(delta)||delta===0)throw new Error("0'dan farklı tam sayı jeton gir.");
+
+setButton(btn,true);
+status("coinGrantStatus","Jeton işleniyor...");
+const {data:newBal,error}=await db.rpc("admin_adjust_coins",{
+p_user_id:targetId,
+p_coins_delta:delta,
+p_note:note
+});
+if(error)throw error;
+
+status("coinGrantStatus",`Tamamlandı! Güncel bakiye: ${newBal} 🪙`);
+logActivity(`Jeton tanımlandı (${delta} 🪙) -> ${targetId.slice(0,8)}`);
+$("coinNoteInput").value="";
+await loadCoinsCenter();
+}catch(e){
+status("coinGrantStatus","Hata: "+e.message);
+}finally{
+setButton(btn,false);
+}
+}
+
+async function decideOrder(orderId,newStatus){
+try{
+const {error}=await db.from("coin_orders").update({status:newStatus}).eq("id",orderId);
+if(error)throw error;
+logActivity(`Sipariş ${orderId.slice(0,8)} -> ${newStatus}`);
+await loadCoinsCenter();
+}catch(e){
+status("globalStatus","Sipariş güncelleme hatası: "+e.message);
 }
 }
 
