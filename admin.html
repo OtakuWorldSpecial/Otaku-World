@@ -5,203 +5,484 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#090914">
-<title>OTAKU WORLD | Ultimate Control</title>
+<title>OTAKU WORLD | GOD MODE</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
 <style>
-:root{--bg:#090914;--panel:#171326;--panel2:#211833;--purple:#a855f7;--pink:#ec4899;--text:#f4efff;--muted:#a99cbd;--border:#392750;--green:#4ade80}
+:root{
+--bg:#080711;
+--panel:#151123;
+--panel2:#201832;
+--purple:#a855f7;
+--pink:#ec4899;
+--blue:#38bdf8;
+--green:#4ade80;
+--red:#fb7185;
+--text:#f4efff;
+--muted:#a99cbd;
+--border:#392750;
+}
 *{box-sizing:border-box}
-body{margin:0;background:radial-gradient(circle at 80% 0%,#28133e 0%,transparent 35%),var(--bg);color:var(--text);font-family:Arial,sans-serif}
+body{
+margin:0;
+background:radial-gradient(ellipse at 80% 0%,#35134f 0%,transparent 35%),var(--bg);
+color:var(--text);
+font-family:Arial,sans-serif;
+}
 button,input,textarea,select{font:inherit}
 button{cursor:pointer}
 .hidden{display:none!important}
 .app{display:flex;min-height:100vh}
-.sidebar{width:245px;background:#0e0b19;border-right:1px solid var(--border);padding:22px 15px;position:fixed;inset:0 auto 0 0;overflow-y:auto;z-index:5}
-.brand{text-align:center;font-size:21px;font-weight:900;color:#d8b4fe;letter-spacing:1px;padding:12px 0 24px;text-shadow:0 0 18px #a855f7}
-.brand small{display:block;font-size:10px;color:var(--muted);letter-spacing:4px;margin-top:7px}
-.nav-title{color:#806d9d;font-size:10px;letter-spacing:2px;margin:22px 10px 9px}
-.nav-btn{display:block;width:100%;text-align:left;padding:13px;margin:5px 0;border:1px solid transparent;border-radius:10px;color:#c7b9df;background:transparent}
-.nav-btn:hover,.nav-btn.active{background:linear-gradient(100deg,#57248a66,#a855f722);border-color:#7541a1;color:white}
-.main{width:calc(100% - 245px);margin-left:245px;padding:25px;max-width:1600px}
-.topbar{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:25px;flex-wrap:wrap}
-.topbar h1{font-size:23px;margin:0}
-.topbar p{color:var(--muted);font-size:12px;margin:6px 0}
-.online{padding:9px 13px;border:1px solid #276b50;border-radius:30px;color:var(--green);font-size:12px;background:#12332655}
-.page{display:none}.page.active{display:block}
-.page-heading{margin-bottom:20px}.page-heading h2{margin:0 0 7px;font-size:23px}.page-heading p{color:var(--muted);font-size:13px}
-.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:15px;margin-bottom:22px}
-.stat{padding:19px;background:linear-gradient(145deg,#211633,#131021);border:1px solid var(--border);border-radius:15px;min-width:0}
-.stat .icon{font-size:24px}.stat .number{font-size:27px;font-weight:900;margin:13px 0 5px;overflow-wrap:anywhere}.stat .label{font-size:12px;color:var(--muted)}
-.panel{background:linear-gradient(145deg,#19142a,#11101e);border:1px solid var(--border);border-radius:15px;padding:20px;margin-bottom:18px}
+.sidebar{
+width:255px;background:#0d0a17;
+border-right:1px solid var(--border);
+position:fixed;inset:0 auto 0 0;
+padding:20px 14px;overflow-y:auto;z-index:10;
+}
+.brand{
+text-align:center;font-size:22px;font-weight:900;
+color:#d8b4fe;letter-spacing:2px;padding:15px 0 25px;
+text-shadow:0 0 20px var(--purple);
+}
+.brand small{
+display:block;font-size:10px;color:var(--muted);
+letter-spacing:5px;margin-top:8px
+}
+.nav-title{
+font-size:10px;letter-spacing:2px;color:#806d9d;
+margin:20px 10px 8px
+}
+.nav-btn{
+display:block;width:100%;text-align:left;
+padding:13px;margin:5px 0;
+border:1px solid transparent;border-radius:10px;
+color:#c7b9df;background:transparent;
+transition:.2s;
+}
+.nav-btn:hover,.nav-btn.active{
+background:linear-gradient(100deg,#57248a88,#a855f722);
+border-color:#7541a1;color:white;
+box-shadow:0 0 15px #a855f722;
+}
+.main{
+width:calc(100% - 255px);margin-left:255px;
+padding:25px;max-width:1800px;
+}
+.topbar{
+display:flex;justify-content:space-between;
+align-items:center;gap:12px;flex-wrap:wrap;
+margin-bottom:25px;
+}
+.topbar h1{font-size:24px;margin:0}
+.topbar p{font-size:12px;color:var(--muted)}
+.top-actions{display:flex;gap:8px;flex-wrap:wrap}
+.online{
+padding:10px 14px;border:1px solid #276b50;
+border-radius:30px;color:var(--green);
+background:#12332655;font-size:12px;
+}
+.page{display:none}
+.page.active{display:block}
+.page-heading{margin-bottom:20px}
+.page-heading h2{margin:0 0 8px;font-size:24px}
+.page-heading p{color:var(--muted);font-size:13px}
+.grid{
+display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
+gap:15px;margin-bottom:20px;
+}
+.stat{
+padding:20px;background:linear-gradient(145deg,#251839,#12101e);
+border:1px solid var(--border);border-radius:15px;
+transition:.2s;min-width:0;
+}
+.stat:hover{transform:translateY(-3px);border-color:var(--purple)}
+.stat .icon{font-size:25px}
+.stat .number{font-size:29px;font-weight:900;margin:12px 0 5px}
+.stat .label{font-size:12px;color:var(--muted)}
+.panel{
+background:linear-gradient(145deg,#19142a,#11101e);
+border:1px solid var(--border);
+border-radius:15px;padding:20px;margin-bottom:18px;
+}
 .panel h3{margin:0 0 15px;font-size:16px}
-.field{margin:13px 0}.field label{display:block;color:#c9b8e2;font-size:12px;margin-bottom:7px}
-input,textarea,select{width:100%;padding:13px;border-radius:9px;border:1px solid #493361;background:#0c0a16;color:white;outline:none}
-input:focus,textarea:focus,select:focus{border-color:var(--purple);box-shadow:0 0 0 2px #a855f722}
-textarea{min-height:90px;resize:vertical}input[type=file]{padding:10px}
-.btn{border:0;border-radius:9px;padding:12px 17px;color:white;font-weight:bold;background:linear-gradient(100deg,#7c3aed,#c026d3);margin:3px 2px}
-.btn:hover{filter:brightness(1.15)}.btn:disabled{opacity:.5;cursor:not-allowed}
-.btn-secondary{background:#29213b;border:1px solid #594078}.btn-danger{background:#9f1239}.btn-small{padding:8px 11px;font-size:11px}
+.two-col{
+display:grid;grid-template-columns:1fr 1fr;gap:16px
+}
+.field{margin:13px 0}
+.field label{
+display:block;color:#c9b8e2;font-size:12px;
+margin-bottom:7px
+}
+input,textarea,select{
+width:100%;padding:13px;border-radius:9px;
+border:1px solid #493361;background:#0c0a16;
+color:white;outline:none;
+}
+input:focus,textarea:focus,select:focus{
+border-color:var(--purple);
+box-shadow:0 0 0 2px #a855f722
+}
+textarea{min-height:90px;resize:vertical}
+input[type=file]{padding:10px}
+.btn{
+border:0;border-radius:9px;padding:12px 17px;
+color:white;font-weight:bold;
+background:linear-gradient(100deg,#7c3aed,#c026d3);
+margin:3px 2px;
+}
+.btn:hover{filter:brightness(1.2)}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.btn-secondary{background:#29213b;border:1px solid #594078}
+.btn-danger{background:#9f1239}
+.btn-blue{background:#075985}
+.btn-small{padding:8px 11px;font-size:11px}
 .btn-full{width:100%}
-.status{color:#c4b5fd;white-space:pre-wrap;overflow-wrap:anywhere;font-size:13px;margin-top:12px}
+.status{
+color:#c4b5fd;white-space:pre-wrap;
+overflow-wrap:anywhere;font-size:13px;margin-top:12px
+}
 .info{color:var(--muted);font-size:12px;line-height:1.7}
-.two-col{display:grid;grid-template-columns:1fr 1fr;gap:16px}
-.login-wrap{min-height:100vh;display:grid;place-items:center;padding:20px}
-.login-card{width:100%;max-width:410px;background:#171326;border:1px solid #67418d;border-radius:18px;padding:27px;box-shadow:0 0 60px #7c3aed22}
-.login-card h1{text-align:center;color:#d8b4fe;text-shadow:0 0 20px #a855f7}.login-card p{text-align:center;color:var(--muted);font-size:12px}
-.item{padding:14px;border:1px solid #38284c;border-radius:11px;margin:9px 0;background:#100d1c}
-.item-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;flex-wrap:wrap}
-.item-title{font-weight:bold;overflow-wrap:anywhere}.item-sub{color:var(--muted);font-size:12px;margin-top:6px;overflow-wrap:anywhere}
+.item{
+padding:14px;border:1px solid #38284c;
+border-radius:11px;margin:9px 0;background:#100d1c;
+}
+.item-top{
+display:flex;justify-content:space-between;
+gap:10px;align-items:flex-start;flex-wrap:wrap
+}
+.item-title{font-weight:bold;overflow-wrap:anywhere}
+.item-sub{
+color:var(--muted);font-size:12px;
+margin-top:6px;overflow-wrap:anywhere
+}
 .item-actions{display:flex;gap:5px;flex-wrap:wrap;margin-top:12px}
-.tag{display:inline-block;padding:5px 9px;background:#54247a55;color:#d8b4fe;border-radius:20px;font-size:10px}
-.search{margin-bottom:12px}
-.avatar{width:42px;height:42px;border-radius:50%;object-fit:cover;background:#38284c}
+.tag{
+display:inline-block;padding:5px 9px;
+background:#54247a55;color:#d8b4fe;
+border-radius:20px;font-size:10px
+}
+.avatar{
+width:42px;height:42px;border-radius:50%;
+object-fit:cover;background:#38284c
+}
 .user-row{display:flex;gap:12px;align-items:center}
-footer{color:#786b8b;text-align:center;font-size:11px;padding:25px 0}
-@media(max-width:1000px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.search{margin-bottom:12px}
+.login-wrap{
+min-height:100vh;display:grid;place-items:center;padding:20px
+}
+.login-card{
+width:100%;max-width:410px;background:#171326;
+border:1px solid #67418d;border-radius:18px;
+padding:27px;box-shadow:0 0 60px #7c3aed33;
+}
+.login-card h1{text-align:center;color:#d8b4fe}
+.login-card p{text-align:center;color:var(--muted);font-size:12px}
+.progress{
+height:9px;background:#30233e;border-radius:20px;
+overflow:hidden;margin:12px 0
+}
+.progress div{
+height:100%;width:0%;
+background:linear-gradient(90deg,#7c3aed,#ec4899);
+transition:width .3s
+}
+.chart{
+display:flex;align-items:flex-end;gap:10px;
+height:140px;padding:15px 5px 0;
+}
+.chart-bar{
+flex:1;min-width:0;border-radius:6px 6px 0 0;
+background:linear-gradient(0deg,#7c3aed,#ec4899);
+position:relative;
+}
+.chart-label{
+font-size:10px;color:var(--muted);
+text-align:center;margin-top:7px
+}
+.log{
+padding:11px;border-bottom:1px solid #38284c;
+font-size:12px;color:#cfc1e4;
+}
+.log small{display:block;color:var(--muted);margin-top:5px}
+footer{text-align:center;color:#786b8b;font-size:11px;padding:25px}
+@media(max-width:1000px){
+.grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
 @media(max-width:700px){
-.sidebar{position:sticky;top:0;width:100%;height:auto;padding:8px;border-right:0;border-bottom:1px solid var(--border)}
-.brand{padding:8px;font-size:17px}.brand small{font-size:9px}.nav-title{display:none}
-.nav-list{display:flex;overflow-x:auto;gap:5px;padding-bottom:4px}
-.nav-btn{width:auto;white-space:nowrap;padding:10px 12px;font-size:11px;margin:0}
-.app{display:block}.main{width:100%;margin:0;padding:16px 12px}
-.topbar h1{font-size:19px}.grid{gap:9px}.stat{padding:13px}.stat .number{font-size:23px}.stat .label{font-size:10px}
-.two-col{grid-template-columns:1fr}.panel{padding:15px}
+.sidebar{
+position:sticky;top:0;width:100%;height:auto;
+padding:7px;border-right:0;border-bottom:1px solid var(--border)
+}
+.brand{padding:8px;font-size:17px}
+.brand small{font-size:9px}
+.nav-title{display:none}
+.nav-list{display:flex;overflow-x:auto;gap:5px;padding-bottom:5px}
+.nav-btn{width:auto;white-space:nowrap;padding:10px;font-size:11px;margin:0}
+.app{display:block}
+.main{width:100%;margin:0;padding:15px 11px}
+.topbar h1{font-size:19px}
+.grid{gap:9px}
+.stat{padding:13px}
+.stat .number{font-size:23px}
+.stat .label{font-size:10px}
+.two-col{grid-template-columns:1fr}
+.panel{padding:15px}
 }
 </style>
 </head>
+
 <body>
 
 <div id="loginScreen" class="login-wrap">
-  <div class="login-card">
-    <h1>OTAKU WORLD</h1>
-    <p>ULTIMATE CONTROL SYSTEM</p>
-    <div class="field"><label>E-posta</label><input id="email" type="email" placeholder="Admin e-postası"></div>
-    <div class="field"><label>Şifre</label><input id="password" type="password" placeholder="Şifren"></div>
-    <button class="btn btn-full" id="loginButton" onclick="login()">Yönetim Paneline Giriş</button>
-    <div id="loginStatus" class="status"></div>
-  </div>
+<div class="login-card">
+<h1>OTAKU WORLD</h1>
+<p>GOD MODE · ADMIN ACCESS</p>
+<div class="field">
+<label>E-posta</label>
+<input id="email" type="email" placeholder="Admin e-postası">
+</div>
+<div class="field">
+<label>Şifre</label>
+<input id="password" type="password" placeholder="Şifren">
+</div>
+<button class="btn btn-full" id="loginButton" onclick="login()">GOD MODE GİRİŞ</button>
+<div id="loginStatus" class="status"></div>
+</div>
 </div>
 
 <div id="app" class="app hidden">
+
 <aside class="sidebar">
-  <div class="brand">OTAKU WORLD<small>ULTIMATE CONTROL</small></div>
-  <div class="nav-title">YÖNETİM</div>
-  <div class="nav-list">
-    <button class="nav-btn active" onclick="showPage('dashboard',this)">🏠 Kontrol Merkezi</button>
-    <button class="nav-btn" onclick="showPage('mangas',this)">📚 Manga Studio</button>
-    <button class="nav-btn" onclick="showPage('chapters',this)">📖 Bölümler</button>
-    <button class="nav-btn" onclick="showPage('pages',this)">🖼️ Sayfa Yükleme</button>
-    <button class="nav-btn" onclick="showPage('users',this)">👥 Kullanıcılar</button>
-    <button class="nav-btn" onclick="showPage('notifications',this)">🔔 Bildirimler</button>
-    <button class="nav-btn" onclick="showPage('system',this)">⚙️ Sistem</button>
-  </div>
+<div class="brand">OTAKU WORLD<small>GOD MODE</small></div>
+
+<div class="nav-title">ANA YÖNETİM</div>
+<div class="nav-list">
+<button class="nav-btn active" onclick="showPage('dashboard',this)">🏠 Kontrol Merkezi</button>
+<button class="nav-btn" onclick="showPage('analytics',this)">📊 Analiz Merkezi</button>
+<button class="nav-btn" onclick="showPage('mangas',this)">📚 Manga Studio</button>
+<button class="nav-btn" onclick="showPage('chapters',this)">📖 Bölümler</button>
+<button class="nav-btn" onclick="showPage('pages',this)">🖼️ Sayfa Yükleme</button>
+<button class="nav-btn" onclick="showPage('users',this)">👥 Kullanıcılar</button>
+<button class="nav-btn" onclick="showPage('notifications',this)">🔔 Bildirimler</button>
+</div>
+
+<div class="nav-title">SİSTEM</div>
+<div class="nav-list">
+<button class="nav-btn" onclick="showPage('activity',this)">⚡ Aktivite Merkezi</button>
+<button class="nav-btn" onclick="showPage('backup',this)">💾 Veri Merkezi</button>
+<button class="nav-btn" onclick="showPage('system',this)">⚙️ Sistem Ayarları</button>
+</div>
 </aside>
 
 <main class="main">
+
 <header class="topbar">
-  <div><h1>Ultimate Control</h1><p>OTAKU WORLD yönetim merkezi</p></div>
-  <div class="online">● Yönetici oturumu açık</div>
+<div>
+<h1>GOD MODE CONTROL</h1>
+<p>OTAKU WORLD · Ultimate Administration</p>
+</div>
+<div class="top-actions">
+<button class="btn btn-secondary btn-small" onclick="refreshAll()">↻ Yenile</button>
+<div class="online">● ADMIN ONLINE</div>
+</div>
 </header>
 
 <section id="dashboard" class="page active">
-  <div class="page-heading"><h2>🏠 Kontrol Merkezi</h2><p>Platformunun genel durumu.</p></div>
-  <div class="grid">
-    <div class="stat"><div class="icon">📚</div><div class="number" id="statMangas">—</div><div class="label">Toplam Manga</div></div>
-    <div class="stat"><div class="icon">📖</div><div class="number" id="statChapters">—</div><div class="label">Toplam Bölüm</div></div>
-    <div class="stat"><div class="icon">🖼️</div><div class="number" id="statPages">—</div><div class="label">Toplam Sayfa</div></div>
-    <div class="stat"><div class="icon">👥</div><div class="number" id="statUsers">—</div><div class="label">Kullanıcı Sayısı</div></div>
-  </div>
-  <div class="two-col">
-    <div class="panel"><h3>⚡ Hızlı İşlemler</h3>
-      <button class="btn btn-full" onclick="showPage('mangas')">＋ Yeni Manga Ekle</button>
-      <button class="btn btn-full btn-secondary" onclick="showPage('chapters')">＋ Bölüm Oluştur</button>
-      <button class="btn btn-full btn-secondary" onclick="showPage('users')">👥 Kullanıcıları Gör</button>
-    </div>
-    <div class="panel"><h3>🛡️ Sistem Durumu</h3><p class="info" id="systemStatus">Bağlantı kontrol ediliyor...</p>
-      <button class="btn btn-secondary btn-full" onclick="refreshDashboard()">↻ Yenile</button>
-    </div>
-  </div>
-  <div class="panel"><h3>🆕 Son Eklenen Mangalar</h3><div id="recentMangas">Yükleniyor...</div></div>
+<div class="page-heading">
+<h2>⚡ GOD MODE</h2>
+<p>Platformunun bütün temel yönetim araçları tek merkezde.</p>
+</div>
+
+<div class="grid">
+<div class="stat"><div class="icon">📚</div><div class="number" id="statMangas">—</div><div class="label">Toplam Manga</div></div>
+<div class="stat"><div class="icon">📖</div><div class="number" id="statChapters">—</div><div class="label">Toplam Bölüm</div></div>
+<div class="stat"><div class="icon">🖼️</div><div class="number" id="statPages">—</div><div class="label">Toplam Sayfa</div></div>
+<div class="stat"><div class="icon">👥</div><div class="number" id="statUsers">—</div><div class="label">Toplam Kullanıcı</div></div>
+</div>
+
+<div class="two-col">
+<div class="panel">
+<h3>🚀 Hızlı Kontrol</h3>
+<button class="btn btn-full" onclick="showPage('mangas')">＋ Manga Oluştur</button>
+<button class="btn btn-full btn-secondary" onclick="showPage('chapters')">＋ Bölüm Oluştur</button>
+<button class="btn btn-full btn-secondary" onclick="showPage('pages')">🖼️ Sayfa Yükle</button>
+<button class="btn btn-full btn-secondary" onclick="showPage('notifications')">🔔 Duyuru Gönder</button>
+</div>
+<div class="panel">
+<h3>🛡️ Sistem Sağlığı</h3>
+<p class="info" id="systemStatus">Bağlantı kontrol ediliyor...</p>
+<div class="progress"><div id="healthBar"></div></div>
+<p class="info" id="healthText">Kontrol bekleniyor.</p>
+</div>
+</div>
+
+<div class="panel">
+<h3>🆕 Son Eklenen Mangalar</h3>
+<div id="recentMangas">Yükleniyor...</div>
+</div>
+</section>
+
+<section id="analytics" class="page">
+<div class="page-heading">
+<h2>📊 Analiz Merkezi</h2>
+<p>Veritabanındaki mevcut içerik istatistikleri.</p>
+</div>
+<div class="grid">
+<div class="stat"><div class="icon">📚</div><div class="number" id="aMangas">—</div><div class="label">Manga</div></div>
+<div class="stat"><div class="icon">📖</div><div class="number" id="aChapters">—</div><div class="label">Bölüm</div></div>
+<div class="stat"><div class="icon">🖼️</div><div class="number" id="aPages">—</div><div class="label">Sayfa</div></div>
+<div class="stat"><div class="icon">👤</div><div class="number" id="aUsers">—</div><div class="label">Üye</div></div>
+</div>
+<div class="panel">
+<h3>📈 İçerik Dağılımı</h3>
+<div id="analyticsChart" class="chart"></div>
+<p class="info">Grafik, manga, bölüm ve sayfa sayılarını karşılaştırır.</p>
+</div>
+<div class="panel">
+<h3>📋 Veri Özeti</h3>
+<div id="analyticsSummary" class="info">Veriler bekleniyor...</div>
+</div>
 </section>
 
 <section id="mangas" class="page">
-  <div class="page-heading"><h2>📚 Manga Studio</h2><p>Manga oluştur, düzenle ve yönet.</p></div>
-  <div class="panel">
-    <h3 id="mangaFormHeading">＋ Yeni Manga Ekle</h3>
-    <input type="hidden" id="editMangaId">
-    <div class="field"><label>Manga adı</label><input id="mangaTitle" placeholder="Manga adı"></div>
-    <div class="field"><label>Açıklama</label><textarea id="description" placeholder="Manga açıklaması"></textarea></div>
-    <div class="field"><label>Tür / Kategori</label><input id="genre" placeholder="Aksiyon, Fantastik..."></div>
-    <div class="field"><label>Kapak görseli</label><input id="cover" type="file" accept="image/*"><p class="info">Düzenleme sırasında yeni görsel seçmezsen mevcut kapak korunur.</p></div>
-    <button class="btn btn-full" id="saveMangaButton" onclick="saveManga()">MANGAYI YAYINLA</button>
-    <button class="btn btn-secondary btn-full hidden" id="cancelMangaEdit" onclick="resetMangaForm()">Düzenlemeyi İptal Et</button>
-    <div id="mangaStatus" class="status"></div>
-  </div>
-  <div class="panel"><h3>📚 Manga Listesi</h3><input class="search" id="mangaSearch" placeholder="Manga ara..." oninput="renderMangas()"><div id="mangaList">Yükleniyor...</div></div>
+<div class="page-heading"><h2>📚 Manga Studio</h2><p>Manga oluştur, düzenle ve yönet.</p></div>
+<div class="panel">
+<h3 id="mangaFormHeading">＋ Yeni Manga Ekle</h3>
+<input type="hidden" id="editMangaId">
+<div class="field"><label>Manga adı</label><input id="mangaTitle" placeholder="Manga adı"></div>
+<div class="field"><label>Açıklama</label><textarea id="description" placeholder="Manga açıklaması"></textarea></div>
+<div class="field"><label>Tür / Kategori</label><input id="genre" placeholder="Aksiyon, Fantastik..."></div>
+<div class="field"><label>Kapak görseli</label><input id="cover" type="file" accept="image/*"></div>
+<button class="btn btn-full" id="saveMangaButton" onclick="saveManga()">MANGAYI YAYINLA</button>
+<button class="btn btn-secondary btn-full hidden" id="cancelMangaEdit" onclick="resetMangaForm()">İptal</button>
+<div id="mangaStatus" class="status"></div>
+</div>
+<div class="panel">
+<h3>📚 Manga Kütüphanesi</h3>
+<input class="search" id="mangaSearch" placeholder="Manga ara..." oninput="renderMangas()">
+<div id="mangaList">Yükleniyor...</div>
+</div>
 </section>
 
 <section id="chapters" class="page">
-  <div class="page-heading"><h2>📖 Bölüm Yönetimi</h2><p>Bölümleri oluştur, düzenle ve sil.</p></div>
-  <div class="panel">
-    <h3 id="chapterFormHeading">＋ Bölüm Oluştur</h3>
-    <input type="hidden" id="editChapterId">
-    <div class="field"><label>Manga seç</label><select id="mangaSelect"></select></div>
-    <div class="field"><label>Bölüm adı</label><input id="chapterTitle" placeholder="Bölüm adı"></div>
-    <div class="field"><label>Bölüm numarası</label><input id="chapterNumber" type="number" min="1" step="any" placeholder="1"></div>
-    <button class="btn btn-full" onclick="saveChapter()">BÖLÜMÜ KAYDET</button>
-    <button class="btn btn-secondary btn-full hidden" id="cancelChapterEdit" onclick="resetChapterForm()">Düzenlemeyi İptal Et</button>
-    <div id="chapterStatus" class="status"></div>
-  </div>
-  <div class="panel"><h3>📖 Mevcut Bölümler</h3><input class="search" id="chapterSearch" placeholder="Bölüm ara..." oninput="renderChapters()"><div id="chapterList">Yükleniyor...</div></div>
+<div class="page-heading"><h2>📖 Bölüm Yönetimi</h2><p>Bölümleri oluştur, düzenle ve sil.</p></div>
+<div class="panel">
+<h3 id="chapterFormHeading">＋ Yeni Bölüm</h3>
+<input type="hidden" id="editChapterId">
+<div class="field"><label>Manga seç</label><select id="mangaSelect"></select></div>
+<div class="field"><label>Bölüm adı</label><input id="chapterTitle" placeholder="Bölüm adı"></div>
+<div class="field"><label>Bölüm numarası</label><input id="chapterNumber" type="number" min="1" step="any"></div>
+<button class="btn btn-full" onclick="saveChapter()">BÖLÜMÜ KAYDET</button>
+<button class="btn btn-secondary btn-full hidden" id="cancelChapterEdit" onclick="resetChapterForm()">İptal</button>
+<div id="chapterStatus" class="status"></div>
+</div>
+<div class="panel">
+<h3>📖 Bölüm Kütüphanesi</h3>
+<input class="search" id="chapterSearch" placeholder="Bölüm ara..." oninput="renderChapters()">
+<div id="chapterList"></div>
+</div>
 </section>
 
 <section id="pages" class="page">
-  <div class="page-heading"><h2>🖼️ Sayfa Yükleme</h2><p>Bölüm sayfalarını dikey okuma sistemine ekle.</p></div>
-  <div class="panel">
-    <h3>Görsel yükleme</h3>
-    <div class="field"><label>Bölüm seç</label><select id="chapterSelect"></select></div>
-    <div class="field"><label>Sayfa görselleri</label><input id="pagesInput" type="file" accept="image/*" multiple><p class="info">Görselleri doğru sırayla seç. Seçim sırası sayfa sırasıdır.</p></div>
-    <button class="btn btn-full" id="uploadButton" onclick="uploadPages()">SAYFALARI YÜKLE</button>
-    <div id="uploadStatus" class="status"></div>
-  </div>
+<div class="page-heading"><h2>🖼️ Sayfa Yükleme</h2><p>Dikey manga okuma sistemi için görselleri yükle.</p></div>
+<div class="panel">
+<h3>Görsel yükleme merkezi</h3>
+<div class="field"><label>Bölüm seç</label><select id="chapterSelect"></select></div>
+<div class="field"><label>Sayfa görselleri</label><input id="pagesInput" type="file" accept="image/*" multiple></div>
+<div class="info">Dosyaları doğru sırada seç. Yükleme sırasında ilerleme gösterilir.</div>
+<div class="progress"><div id="uploadProgress"></div></div>
+<button class="btn btn-full" id="uploadButton" onclick="uploadPages()">SAYFALARI YÜKLE</button>
+<div id="uploadStatus" class="status"></div>
+</div>
 </section>
 
 <section id="users" class="page">
-  <div class="page-heading"><h2>👥 Kullanıcı Yönetimi</h2><p>Kayıtlı kullanıcıları görüntüle ve bildirim gönder.</p></div>
-  <div class="panel">
-    <h3>Üye listesi</h3>
-    <button class="btn btn-secondary btn-full" onclick="loadUsers()">↻ Kullanıcıları Yenile</button>
-    <input class="search" id="userSearch" placeholder="İsim veya UUID ile ara..." oninput="renderUsers()">
-    <div id="userList">Kullanıcılar yükleniyor...</div>
-  </div>
-  <div class="panel">
-    <h3>👤 Seçili kullanıcıya bildirim</h3>
-    <p class="info" id="selectedUserInfo">Listeden bir kullanıcı seç.</p>
-    <textarea id="userNotificationMessage" maxlength="1000" placeholder="Bildirim mesajı..."></textarea>
-    <button class="btn btn-full" onclick="sendUserNotification()">BİLDİRİM GÖNDER</button>
-    <div id="userNotificationStatus" class="status"></div>
-  </div>
+<div class="page-heading"><h2>👥 Kullanıcı Yönetimi</h2><p>Kayıtlı üyeleri yönet ve bildirim gönder.</p></div>
+<div class="grid">
+<div class="stat"><div class="icon">👥</div><div class="number" id="userTotal">—</div><div class="label">Kayıtlı Üye</div></div>
+<div class="stat"><div class="icon">🔔</div><div class="number">Aktif</div><div class="label">Bildirim Merkezi</div></div>
+</div>
+<div class="panel">
+<h3>Üye listesi</h3>
+<button class="btn btn-secondary btn-full" onclick="loadUsers()">↻ Yenile</button>
+<input class="search" id="userSearch" placeholder="İsim veya UUID ara..." oninput="renderUsers()">
+<div id="userList">Kullanıcılar yükleniyor...</div>
+</div>
+<div class="panel">
+<h3>👤 Seçili kullanıcıya bildirim</h3>
+<p class="info" id="selectedUserInfo">Listeden bir kullanıcı seç.</p>
+<textarea id="userNotificationMessage" maxlength="1000" placeholder="Bildirim mesajı..."></textarea>
+<button class="btn btn-full" onclick="sendUserNotification()">BİLDİRİM GÖNDER</button>
+<div id="userNotificationStatus" class="status"></div>
+</div>
 </section>
 
 <section id="notifications" class="page">
-  <div class="page-heading"><h2>🔔 Bildirim Merkezi</h2><p>Kullanıcılara duyuru gönder.</p></div>
-  <div class="panel">
-    <h3>Yeni bildirim oluştur</h3>
-    <div class="field"><label>Gönderim türü</label><select id="notificationTarget"><option value="all">🌐 Bütün kullanıcılara</option><option value="user">👤 Belirli bir kullanıcıya</option></select></div>
-    <div id="targetUserBox" class="field hidden"><label>Kullanıcı UUID</label><input id="targetUserId" placeholder="Kullanıcı UUID"></div>
-    <div class="field"><label>Bildirim mesajı</label><textarea id="notificationMessage" maxlength="1000" placeholder="Duyuru mesajını yaz..."></textarea></div>
-    <button class="btn btn-full" id="sendNotificationButton" onclick="sendNotification()">🔔 BİLDİRİMİ GÖNDER</button>
-    <div id="notificationStatus" class="status"></div>
-  </div>
+<div class="page-heading"><h2>🔔 Bildirim Merkezi</h2><p>Platform üyelerine duyuru gönder.</p></div>
+<div class="panel">
+<h3>Yeni duyuru</h3>
+<div class="field">
+<label>Gönderim türü</label>
+<select id="notificationTarget">
+<option value="all">🌐 Bütün kullanıcılar</option>
+<option value="user">👤 Belirli kullanıcı</option>
+</select>
+</div>
+<div id="targetUserBox" class="field hidden">
+<label>Kullanıcı UUID</label>
+<input id="targetUserId" placeholder="Kullanıcı UUID">
+</div>
+<div class="field">
+<label>Bildirim mesajı</label>
+<textarea id="notificationMessage" maxlength="1000" placeholder="Duyuru mesajı..."></textarea>
+</div>
+<button class="btn btn-full" id="sendNotificationButton" onclick="sendNotification()">🔔 DUYURU GÖNDER</button>
+<div id="notificationStatus" class="status"></div>
+</div>
+</section>
+
+<section id="activity" class="page">
+<div class="page-heading"><h2>⚡ Aktivite Merkezi</h2><p>Bu tarayıcıda gerçekleştirilen yönetim işlemleri.</p></div>
+<div class="panel">
+<h3>📋 İşlem geçmişi</h3>
+<button class="btn btn-secondary btn-small" onclick="clearActivity()">Geçmişi Temizle</button>
+<div id="activityList"></div>
+</div>
+</section>
+
+<section id="backup" class="page">
+<div class="page-heading"><h2>💾 Veri Merkezi</h2><p>İçerik verilerinin dışa aktarımı.</p></div>
+<div class="panel">
+<h3>📦 JSON Yedekleme</h3>
+<p class="info">Manga ve bölüm kayıtlarını JSON dosyası olarak cihazına indirebilirsin. Görsel dosyaları bu yedeğe dahil değildir.</p>
+<button class="btn btn-full" onclick="exportBackup()">⬇️ VERİLERİ YEDEKLE</button>
+<div id="backupStatus" class="status"></div>
+</div>
+<div class="panel">
+<h3>📊 Veri durumu</h3>
+<div id="backupSummary" class="info">Veriler bekleniyor...</div>
+</div>
 </section>
 
 <section id="system" class="page">
-  <div class="page-heading"><h2>⚙️ Sistem</h2><p>Yönetim paneli ve oturum bilgileri.</p></div>
-  <div class="panel"><h3>🛡️ Güvenlik</h3><p class="info">Yönetim işlemleri admin üyeliğiyle kontrol edilir. Gizli anahtarları bu dosyaya koyma. Yalnızca Publishable Key kullan.</p></div>
-  <div class="panel"><h3>🔄 Veri yenileme</h3><button class="btn btn-full btn-secondary" onclick="loadMangas()">Manga listesini yenile</button><button class="btn btn-full btn-secondary" onclick="loadUsers()">Kullanıcı listesini yenile</button><button class="btn btn-full btn-secondary" onclick="refreshDashboard()">İstatistikleri yenile</button></div>
-  <div class="panel"><h3>🚪 Yönetici oturumu</h3><button class="btn btn-danger btn-full" onclick="logout()">GÜVENLİ ÇIKIŞ YAP</button></div>
+<div class="page-heading"><h2>⚙️ Sistem Ayarları</h2><p>Panel ve bağlantı yönetimi.</p></div>
+<div class="panel">
+<h3>🛡️ Güvenlik</h3>
+<p class="info">Yönetim işlemleri Supabase oturumu ve admins tablosundaki yönetici kaydıyla doğrulanır. Publishable Key kullanılır. Secret veya service_role anahtarını bu dosyaya koyma.</p>
+</div>
+<div class="panel">
+<h3>🔄 Sistem yenileme</h3>
+<button class="btn btn-full btn-secondary" onclick="loadMangas()">Manga listesini yenile</button>
+<button class="btn btn-full btn-secondary" onclick="loadUsers()">Kullanıcıları yenile</button>
+<button class="btn btn-full btn-secondary" onclick="refreshDashboard()">İstatistikleri yenile</button>
+</div>
+<div class="panel">
+<h3>🚪 Yönetici oturumu</h3>
+<button class="btn btn-danger btn-full" onclick="logout()">GÜVENLİ ÇIKIŞ</button>
+</div>
 </section>
 
-<footer>OTAKU WORLD © 2026 · ULTIMATE CONTROL</footer>
+<footer>OTAKU WORLD © 2026 · GOD MODE SYSTEM</footer>
 <div id="globalStatus" class="status"></div>
 </main>
 </div>
@@ -220,396 +501,712 @@ const $=id=>document.getElementById(id);
 
 function status(id,msg){$(id).textContent=msg}
 function setButton(button,disabled){if(button)button.disabled=disabled}
-function safeFileName(name){return name.replace(/[^a-zA-Z0-9._-]/g,"_")}
+
 function escapeHtml(value){
-  return String(value??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+return String(value??"").replace(/[&<>"']/g,c=>({
+"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"
+}[c]));
 }
+
+function safeFileName(name){
+return name.replace(/[^a-zA-Z0-9._-]/g,"_");
+}
+
+function logActivity(message){
+try{
+let logs=JSON.parse(localStorage.getItem("ow_activity")||"[]");
+logs.unshift({
+message,
+date:new Date().toLocaleString("tr-TR")
+});
+localStorage.setItem("ow_activity",JSON.stringify(logs.slice(0,100)));
+renderActivity();
+}catch(e){}
+}
+
+function renderActivity(){
+let logs=[];
+try{logs=JSON.parse(localStorage.getItem("ow_activity")||"[]")}catch(e){}
+const list=$("activityList");
+list.innerHTML="";
+if(!logs.length){
+list.textContent="Henüz işlem geçmişi bulunmuyor.";
+return;
+}
+logs.forEach(log=>{
+const d=document.createElement("div");
+d.className="log";
+d.textContent=log.message;
+const small=document.createElement("small");
+small.textContent=log.date;
+d.appendChild(small);
+list.appendChild(d);
+});
+}
+
+function clearActivity(){
+if(!confirm("İşlem geçmişini temizlemek istiyor musun?"))return;
+localStorage.removeItem("ow_activity");
+renderActivity();
+}
+
 function showPage(page,button){
-  document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
-  $(page).classList.add("active");
-  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));
-  if(button)button.classList.add("active");
-  else{
-    const names=["dashboard","mangas","chapters","pages","users","notifications","system"];
-    const i=names.indexOf(page);
-    if(i>=0)document.querySelectorAll(".nav-btn")[i].classList.add("active");
-  }
-  if(page==="users")loadUsers();
-  if(page==="chapters")loadChapters();
+document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+$(page).classList.add("active");
+document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));
+if(button)button.classList.add("active");
+else{
+const names=["dashboard","analytics","mangas","chapters","pages","users","notifications","activity","backup","system"];
+const i=names.indexOf(page);
+if(i>=0)document.querySelectorAll(".nav-btn")[i].classList.add("active");
+}
+if(page==="users")loadUsers();
+if(page==="chapters")loadChapters();
+if(page==="analytics")renderAnalytics();
+if(page==="activity")renderActivity();
+if(page==="backup")renderBackupSummary();
 }
 
 function initialize(){
-  if(!window.supabase){status("loginStatus","Supabase kütüphanesi yüklenemedi.");return}
-  if(!SUPABASE_KEY.startsWith("sb_publishable_")){status("loginStatus","Publishable Key eksik veya hatalı.");return}
-  db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-  checkSession();
+if(!window.supabase){
+status("loginStatus","Supabase kütüphanesi yüklenemedi.");
+return;
+}
+db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+checkSession();
 }
 
 async function verifyAdmin(userId){
-  const {data,error}=await db.from("admins").select("user_id").eq("user_id",userId).maybeSingle();
-  if(error)throw error;
-  return !!data;
+const {data,error}=await db.from("admins")
+.select("user_id").eq("user_id",userId).maybeSingle();
+if(error)throw error;
+return !!data;
 }
 
 async function login(){
-  const button=$("loginButton");
-  try{
-    if(!db)throw new Error("Supabase bağlantısı hazır değil.");
-    const email=$("email").value.trim(),password=$("password").value;
-    if(!email||!password){status("loginStatus","E-posta ve şifre gerekli.");return}
-    setButton(button,true);status("loginStatus","Giriş yapılıyor...");
-    const {data,error}=await db.auth.signInWithPassword({email,password});
-    if(error)throw error;
-    if(!await verifyAdmin(data.user.id)){
-      await db.auth.signOut();
-      throw new Error("Bu hesap yönetici olarak kayıtlı değil.");
-    }
-    await openPanel();
-  }catch(e){status("loginStatus","Giriş hatası: "+e.message)}
-  finally{setButton(button,false)}
+const button=$("loginButton");
+try{
+if(!db)throw new Error("Supabase bağlantısı hazır değil.");
+const email=$("email").value.trim();
+const password=$("password").value;
+if(!email||!password){
+status("loginStatus","E-posta ve şifre gerekli.");
+return;
+}
+setButton(button,true);
+status("loginStatus","Giriş yapılıyor...");
+const {data,error}=await db.auth.signInWithPassword({email,password});
+if(error)throw error;
+if(!await verifyAdmin(data.user.id)){
+await db.auth.signOut();
+throw new Error("Bu hesap yönetici olarak kayıtlı değil.");
+}
+logActivity("Yönetici oturum açtı.");
+await openPanel();
+}catch(e){
+status("loginStatus","Giriş hatası: "+e.message);
+}
+finally{setButton(button,false)}
 }
 
 async function checkSession(){
-  try{
-    const {data,error}=await db.auth.getSession();
-    if(error)throw error;
-    if(!data.session)return;
-    if(await verifyAdmin(data.session.user.id))await openPanel();
-    else{await db.auth.signOut();status("loginStatus","Bu hesap yönetici değil.")}
-  }catch(e){status("loginStatus","Oturum hatası: "+e.message)}
+try{
+const {data,error}=await db.auth.getSession();
+if(error)throw error;
+if(!data.session)return;
+if(await verifyAdmin(data.session.user.id)){
+await openPanel();
+}else{
+await db.auth.signOut();
+status("loginStatus","Bu hesap yönetici değil.");
+}
+}catch(e){
+status("loginStatus","Oturum hatası: "+e.message);
+}
 }
 
 async function openPanel(){
-  $("loginScreen").classList.add("hidden");
-  $("app").classList.remove("hidden");
-  await loadMangas();
-  await refreshDashboard();
+$("loginScreen").classList.add("hidden");
+$("app").classList.remove("hidden");
+await loadMangas();
+await refreshDashboard();
 }
 
 async function loadMangas(){
-  try{
-    const {data,error}=await db.from("mangas").select("*").order("created_at",{ascending:false});
-    if(error)throw error;
-    mangas=data||[];
-    renderMangas();
-    const select=$("mangaSelect");
-    select.innerHTML="";
-    mangas.forEach(m=>{
-      const o=document.createElement("option");o.value=m.id;o.textContent=m.title;select.appendChild(o);
-    });
-    await loadChapters();
-  }catch(e){status("globalStatus","Manga listesi hatası: "+e.message)}
+try{
+const {data,error}=await db.from("mangas")
+.select("*").order("created_at",{ascending:false});
+if(error)throw error;
+mangas=data||[];
+renderMangas();
+const select=$("mangaSelect");
+select.innerHTML="";
+mangas.forEach(m=>{
+const o=document.createElement("option");
+o.value=m.id;
+o.textContent=m.title;
+select.appendChild(o);
+});
+await loadChapters();
+}catch(e){
+status("globalStatus","Manga listesi hatası: "+e.message);
+}
 }
 
 function renderMangas(){
-  const list=$("mangaList"),q=($("mangaSearch").value||"").toLocaleLowerCase("tr");
-  list.innerHTML="";
-  const filtered=mangas.filter(m=>(m.title||"").toLocaleLowerCase("tr").includes(q)||(m.genre||"").toLocaleLowerCase("tr").includes(q));
-  if(!filtered.length){list.textContent="Manga bulunamadı.";return}
-  filtered.forEach(m=>{
-    const item=document.createElement("div");item.className="item";
-    item.innerHTML=`<div class="item-top"><div><div class="item-title">${escapeHtml(m.title)}</div><div class="item-sub">${escapeHtml(m.genre||"Tür belirtilmemiş")}</div></div><span class="tag">MANGA</span></div>
-    <div class="item-sub">${escapeHtml(m.description||"Açıklama yok")}</div>
-    <div class="item-actions"><button class="btn btn-small" onclick="editManga('${m.id}')">✏️ Düzenle</button><button class="btn btn-small btn-danger" onclick="deleteManga('${m.id}')">🗑️ Sil</button></div>`;
-    list.appendChild(item);
-  });
+const list=$("mangaList");
+const q=($("mangaSearch").value||"").toLocaleLowerCase("tr");
+list.innerHTML="";
+const filtered=mangas.filter(m=>
+(m.title||"").toLocaleLowerCase("tr").includes(q)||
+(m.genre||"").toLocaleLowerCase("tr").includes(q)
+);
+if(!filtered.length){
+list.textContent="Manga bulunamadı.";
+return;
+}
+filtered.forEach(m=>{
+const item=document.createElement("div");
+item.className="item";
+item.innerHTML=`
+<div class="item-top">
+<div>
+<div class="item-title">${escapeHtml(m.title)}</div>
+<div class="item-sub">${escapeHtml(m.genre||"Tür belirtilmemiş")}</div>
+</div>
+<span class="tag">MANGA</span>
+</div>
+<div class="item-sub">${escapeHtml(m.description||"Açıklama yok")}</div>
+<div class="item-actions">
+<button class="btn btn-small" onclick="editManga('${m.id}')">✏️ Düzenle</button>
+<button class="btn btn-small btn-danger" onclick="deleteManga('${m.id}')">🗑️ Sil</button>
+</div>`;
+list.appendChild(item);
+});
 }
 
 function resetMangaForm(){
-  $("editMangaId").value="";$("mangaTitle").value="";$("description").value="";$("genre").value="";$("cover").value="";
-  $("mangaFormHeading").textContent="＋ Yeni Manga Ekle";
-  $("saveMangaButton").textContent="MANGAYI YAYINLA";
-  $("cancelMangaEdit").classList.add("hidden");
-  status("mangaStatus","");
+$("editMangaId").value="";
+$("mangaTitle").value="";
+$("description").value="";
+$("genre").value="";
+$("cover").value="";
+$("mangaFormHeading").textContent="＋ Yeni Manga Ekle";
+$("saveMangaButton").textContent="MANGAYI YAYINLA";
+$("cancelMangaEdit").classList.add("hidden");
+status("mangaStatus","");
 }
 
 function editManga(id){
-  const m=mangas.find(x=>String(x.id)===String(id));if(!m)return;
-  $("editMangaId").value=m.id;$("mangaTitle").value=m.title||"";
-  $("description").value=m.description||"";$("genre").value=m.genre||"";
-  $("cover").value="";
-  $("mangaFormHeading").textContent="✏️ Manga Düzenle";
-  $("saveMangaButton").textContent="DEĞİŞİKLİKLERİ KAYDET";
-  $("cancelMangaEdit").classList.remove("hidden");
-  showPage("mangas");
-  window.scrollTo({top:0,behavior:"smooth"});
+const m=mangas.find(x=>String(x.id)===String(id));
+if(!m)return;
+$("editMangaId").value=m.id;
+$("mangaTitle").value=m.title||"";
+$("description").value=m.description||"";
+$("genre").value=m.genre||"";
+$("cover").value="";
+$("mangaFormHeading").textContent="✏️ Manga Düzenle";
+$("saveMangaButton").textContent="DEĞİŞİKLİKLERİ KAYDET";
+$("cancelMangaEdit").classList.remove("hidden");
+showPage("mangas");
+window.scrollTo({top:0,behavior:"smooth"});
 }
 
 async function uploadCover(file){
-  const path="covers/"+Date.now()+"_"+safeFileName(file.name);
-  const {error}=await db.storage.from("manga-images").upload(path,file);
-  if(error)throw error;
-  return db.storage.from("manga-images").getPublicUrl(path).data.publicUrl;
+const path="covers/"+Date.now()+"_"+safeFileName(file.name);
+const {error}=await db.storage.from("manga-images").upload(path,file);
+if(error)throw error;
+return db.storage.from("manga-images").getPublicUrl(path).data.publicUrl;
 }
 
 async function saveManga(){
-  try{
-    const id=$("editMangaId").value;
-    const title=$("mangaTitle").value.trim();
-    const description=$("description").value.trim();
-    const genre=$("genre").value.trim();
-    const file=$("cover").files[0];
-    if(!title){status("mangaStatus","Manga adı gerekli.");return}
-    status("mangaStatus","Kaydediliyor...");
-    const values={title,description,genre};
-    if(file)values.cover_url=await uploadCover(file);
-    let result;
-    if(id)result=await db.from("mangas").update(values).eq("id",id);
-    else{
-      if(!file)throw new Error("Yeni manga için kapak görseli gerekli.");
-      result=await db.from("mangas").insert(values);
-    }
-    if(result.error)throw result.error;
-    status("mangaStatus",id?"Manga güncellendi!":"Manga başarıyla eklendi!");
-    resetMangaForm();await loadMangas();await refreshDashboard();
-  }catch(e){status("mangaStatus","Kaydetme hatası: "+e.message)}
+try{
+const id=$("editMangaId").value;
+const title=$("mangaTitle").value.trim();
+const description=$("description").value.trim();
+const genre=$("genre").value.trim();
+const file=$("cover").files[0];
+if(!title){
+status("mangaStatus","Manga adı gerekli.");
+return;
+}
+status("mangaStatus","Kaydediliyor...");
+const values={title,description,genre};
+if(file)values.cover_url=await uploadCover(file);
+let result;
+if(id){
+result=await db.from("mangas").update(values).eq("id",id);
+}else{
+if(!file)throw new Error("Yeni manga için kapak görseli gerekli.");
+result=await db.from("mangas").insert(values);
+}
+if(result.error)throw result.error;
+status("mangaStatus",id?"Manga güncellendi!":"Manga eklendi!");
+logActivity(id?"Manga düzenlendi: "+title:"Yeni manga eklendi: "+title);
+resetMangaForm();
+await loadMangas();
+await refreshDashboard();
+}catch(e){
+status("mangaStatus","Kaydetme hatası: "+e.message);
+}
 }
 
 function storagePathFromUrl(url){
-  if(!url)return null;
-  const marker="/storage/v1/object/public/manga-images/";
-  const i=url.indexOf(marker);
-  if(i<0)return null;
-  try{return decodeURIComponent(url.slice(i+marker.length))}catch{return url.slice(i+marker.length)}
+if(!url)return null;
+const marker="/storage/v1/object/public/manga-images/";
+const i=url.indexOf(marker);
+if(i<0)return null;
+try{return decodeURIComponent(url.slice(i+marker.length))}
+catch{return url.slice(i+marker.length)}
 }
 
 async function deleteManga(id){
-  const m=mangas.find(x=>String(x.id)===String(id));if(!m)return;
-  if(!confirm('"'+m.title+'" mangasını ve ona bağlı bölüm/sayfa kayıtlarını silmek istediğine emin misin? Bu işlem geri alınamaz.'))return;
-  try{
-    status("globalStatus","Manga siliniyor...");
-    const {data:chapterRows,error:chapterError}=await db.from("chapters").select("id").eq("manga_id",id);
-    if(chapterError)throw chapterError;
-    const ids=(chapterRows||[]).map(c=>c.id);
-    let pagePaths=[];
-    if(ids.length){
-      const {data:pageRows,error:pageError}=await db.from("pages").select("image_url").in("chapter_id",ids);
-      if(pageError)throw pageError;
-      pagePaths=(pageRows||[]).map(p=>storagePathFromUrl(p.image_url)).filter(Boolean);
-      const {error:delPagesError}=await db.from("pages").delete().in("chapter_id",ids);
-      if(delPagesError)throw delPagesError;
-      const {error:delChaptersError}=await db.from("chapters").delete().in("id",ids);
-      if(delChaptersError)throw delChaptersError;
-    }
-    const {error}=await db.from("mangas").delete().eq("id",id);
-    if(error)throw error;
-    const coverPath=storagePathFromUrl(m.cover_url);
-    const allPaths=[...pagePaths,...(coverPath?[coverPath]:[])];
-    if(allPaths.length)await db.storage.from("manga-images").remove(allPaths);
-    status("globalStatus","Manga ve bağlı bölüm/sayfa kayıtları silindi.");
-    await loadMangas();await refreshDashboard();
-  }catch(e){
-    status("globalStatus","Silme işlemi tamamlanamadı: "+e.message+"\nManga başka kayıtlarla ilişkili olabilir. Veriler korunmuş olabilir; hata ayrıntısını kontrol et.");
-  }
+const m=mangas.find(x=>String(x.id)===String(id));
+if(!m)return;
+if(!confirm('"'+m.title+'" mangasını ve bağlı bölümlerini silmek istediğine emin misin?'))return;
+try{
+status("globalStatus","Manga siliniyor...");
+const {data:chapterRows,error:chapterError}=await db.from("chapters").select("id").eq("manga_id",id);
+if(chapterError)throw chapterError;
+const ids=(chapterRows||[]).map(c=>c.id);
+let pagePaths=[];
+if(ids.length){
+const {data:pageRows,error:pageError}=await db.from("pages").select("image_url").in("chapter_id",ids);
+if(pageError)throw pageError;
+pagePaths=(pageRows||[]).map(p=>storagePathFromUrl(p.image_url)).filter(Boolean);
+const {error:delPagesError}=await db.from("pages").delete().in("chapter_id",ids);
+if(delPagesError)throw delPagesError;
+const {error:delChaptersError}=await db.from("chapters").delete().in("id",ids);
+if(delChaptersError)throw delChaptersError;
+}
+const {error}=await db.from("mangas").delete().eq("id",id);
+if(error)throw error;
+const coverPath=storagePathFromUrl(m.cover_url);
+const allPaths=[...pagePaths,...(coverPath?[coverPath]:[])];
+if(allPaths.length)await db.storage.from("manga-images").remove(allPaths);
+logActivity("Manga silindi: "+m.title);
+status("globalStatus","Manga ve bağlı kayıtlar silindi.");
+await loadMangas();
+await refreshDashboard();
+}catch(e){
+status("globalStatus","Silme hatası: "+e.message);
+}
 }
 
 async function loadChapters(){
-  try{
-    const {data,error}=await db.from("chapters").select("*").order("chapter_number");
-    if(error)throw error;
-    chapters=data||[];
-    const select=$("chapterSelect");select.innerHTML="";
-    chapters.forEach(c=>{
-      const manga=mangas.find(m=>String(m.id)===String(c.manga_id));
-      const o=document.createElement("option");o.value=c.id;
-      o.textContent=(manga?manga.title+" — ":"")+c.title+" / "+c.chapter_number;
-      select.appendChild(o);
-    });
-    renderChapters();
-  }catch(e){status("globalStatus","Bölüm listesi hatası: "+e.message)}
+try{
+const {data,error}=await db.from("chapters").select("*").order("chapter_number");
+if(error)throw error;
+chapters=data||[];
+const select=$("chapterSelect");
+select.innerHTML="";
+chapters.forEach(c=>{
+const manga=mangas.find(m=>String(m.id)===String(c.manga_id));
+const o=document.createElement("option");
+o.value=c.id;
+o.textContent=(manga?manga.title+" — ":"")+c.title+" / "+c.chapter_number;
+select.appendChild(o);
+});
+renderChapters();
+}catch(e){
+status("globalStatus","Bölüm listesi hatası: "+e.message);
+}
 }
 
 function renderChapters(){
-  const list=$("chapterList"),q=($("chapterSearch").value||"").toLocaleLowerCase("tr");
-  list.innerHTML="";
-  const filtered=chapters.filter(c=>{
-    const manga=mangas.find(m=>String(m.id)===String(c.manga_id));
-    return (c.title||"").toLocaleLowerCase("tr").includes(q)||(manga?.title||"").toLocaleLowerCase("tr").includes(q);
-  });
-  if(!filtered.length){list.textContent="Bölüm bulunamadı.";return}
-  filtered.forEach(c=>{
-    const manga=mangas.find(m=>String(m.id)===String(c.manga_id));
-    const item=document.createElement("div");item.className="item";
-    item.innerHTML=`<div class="item-title">${escapeHtml(c.title)} · Bölüm ${escapeHtml(c.chapter_number)}</div><div class="item-sub">${escapeHtml(manga?.title||"Manga bulunamadı")}</div>
-    <div class="item-actions"><button class="btn btn-small" onclick="editChapter('${c.id}')">✏️ Düzenle</button><button class="btn btn-small btn-danger" onclick="deleteChapter('${c.id}')">🗑️ Sil</button></div>`;
-    list.appendChild(item);
-  });
+const list=$("chapterList");
+const q=($("chapterSearch").value||"").toLocaleLowerCase("tr");
+list.innerHTML="";
+const filtered=chapters.filter(c=>{
+const manga=mangas.find(m=>String(m.id)===String(c.manga_id));
+return (c.title||"").toLocaleLowerCase("tr").includes(q)||
+(manga?.title||"").toLocaleLowerCase("tr").includes(q);
+});
+if(!filtered.length){
+list.textContent="Bölüm bulunamadı.";
+return;
+}
+filtered.forEach(c=>{
+const manga=mangas.find(m=>String(m.id)===String(c.manga_id));
+const item=document.createElement("div");
+item.className="item";
+item.innerHTML=`
+<div class="item-title">${escapeHtml(c.title)} · Bölüm ${escapeHtml(c.chapter_number)}</div>
+<div class="item-sub">${escapeHtml(manga?.title||"Manga bulunamadı")}</div>
+<div class="item-actions">
+<button class="btn btn-small" onclick="editChapter('${c.id}')">✏️ Düzenle</button>
+<button class="btn btn-small btn-danger" onclick="deleteChapter('${c.id}')">🗑️ Sil</button>
+</div>`;
+list.appendChild(item);
+});
 }
 
 function resetChapterForm(){
-  $("editChapterId").value="";$("chapterTitle").value="";$("chapterNumber").value="";
-  $("chapterFormHeading").textContent="＋ Bölüm Oluştur";$("cancelChapterEdit").classList.add("hidden");
-  status("chapterStatus","");
+$("editChapterId").value="";
+$("chapterTitle").value="";
+$("chapterNumber").value="";
+$("chapterFormHeading").textContent="＋ Yeni Bölüm";
+$("cancelChapterEdit").classList.add("hidden");
+status("chapterStatus","");
 }
 
 function editChapter(id){
-  const c=chapters.find(x=>String(x.id)===String(id));if(!c)return;
-  $("editChapterId").value=c.id;$("mangaSelect").value=c.manga_id;
-  $("chapterTitle").value=c.title;$("chapterNumber").value=c.chapter_number;
-  $("chapterFormHeading").textContent="✏️ Bölüm Düzenle";
-  $("cancelChapterEdit").classList.remove("hidden");
-  showPage("chapters");window.scrollTo({top:0,behavior:"smooth"});
+const c=chapters.find(x=>String(x.id)===String(id));
+if(!c)return;
+$("editChapterId").value=c.id;
+$("mangaSelect").value=c.manga_id;
+$("chapterTitle").value=c.title;
+$("chapterNumber").value=c.chapter_number;
+$("chapterFormHeading").textContent="✏️ Bölüm Düzenle";
+$("cancelChapterEdit").classList.remove("hidden");
+showPage("chapters");
+window.scrollTo({top:0,behavior:"smooth"});
 }
 
 async function saveChapter(){
-  try{
-    const id=$("editChapterId").value,manga_id=$("mangaSelect").value;
-    const title=$("chapterTitle").value.trim(),chapter_number=Number($("chapterNumber").value);
-    if(!manga_id||!title||!Number.isFinite(chapter_number)||chapter_number<1){status("chapterStatus","Manga, bölüm adı ve geçerli numara gerekli.");return}
-    const values={manga_id,title,chapter_number};
-    const result=id?await db.from("chapters").update(values).eq("id",id):await db.from("chapters").insert(values);
-    if(result.error)throw result.error;
-    status("chapterStatus",id?"Bölüm güncellendi!":"Bölüm oluşturuldu!");
-    resetChapterForm();await loadChapters();await refreshDashboard();
-  }catch(e){status("chapterStatus","Bölüm kaydetme hatası: "+e.message)}
+try{
+const id=$("editChapterId").value;
+const manga_id=$("mangaSelect").value;
+const title=$("chapterTitle").value.trim();
+const chapter_number=Number($("chapterNumber").value);
+if(!manga_id||!title||!Number.isFinite(chapter_number)||chapter_number<1){
+status("chapterStatus","Manga, bölüm adı ve geçerli numara gerekli.");
+return;
+}
+const values={manga_id,title,chapter_number};
+const result=id?
+await db.from("chapters").update(values).eq("id",id):
+await db.from("chapters").insert(values);
+if(result.error)throw result.error;
+status("chapterStatus",id?"Bölüm güncellendi!":"Bölüm oluşturuldu!");
+logActivity(id?"Bölüm düzenlendi: "+title:"Yeni bölüm oluşturuldu: "+title);
+resetChapterForm();
+await loadChapters();
+await refreshDashboard();
+}catch(e){
+status("chapterStatus","Bölüm hatası: "+e.message);
+}
 }
 
 async function deleteChapter(id){
-  const c=chapters.find(x=>String(x.id)===String(id));if(!c)return;
-  if(!confirm('"'+c.title+'" bölümünü ve içindeki sayfa kayıtlarını silmek istediğine emin misin?'))return;
-  try{
-    const {data:pagesData,error:readError}=await db.from("pages").select("image_url").eq("chapter_id",id);
-    if(readError)throw readError;
-    const paths=(pagesData||[]).map(p=>storagePathFromUrl(p.image_url)).filter(Boolean);
-    const {error:pageDeleteError}=await db.from("pages").delete().eq("chapter_id",id);
-    if(pageDeleteError)throw pageDeleteError;
-    const {error}=await db.from("chapters").delete().eq("id",id);
-    if(error)throw error;
-    if(paths.length)await db.storage.from("manga-images").remove(paths);
-    status("globalStatus","Bölüm silindi.");
-    await loadChapters();await refreshDashboard();
-  }catch(e){status("globalStatus","Bölüm silinemedi: "+e.message)}
+const c=chapters.find(x=>String(x.id)===String(id));
+if(!c)return;
+if(!confirm('"'+c.title+'" bölümünü ve sayfalarını silmek istiyor musun?'))return;
+try{
+const {data:pagesData,error:readError}=await db.from("pages").select("image_url").eq("chapter_id",id);
+if(readError)throw readError;
+const paths=(pagesData||[]).map(p=>storagePathFromUrl(p.image_url)).filter(Boolean);
+const {error:pageDeleteError}=await db.from("pages").delete().eq("chapter_id",id);
+if(pageDeleteError)throw pageDeleteError;
+const {error}=await db.from("chapters").delete().eq("id",id);
+if(error)throw error;
+if(paths.length)await db.storage.from("manga-images").remove(paths);
+logActivity("Bölüm silindi: "+c.title);
+status("globalStatus","Bölüm silindi.");
+await loadChapters();
+await refreshDashboard();
+}catch(e){
+status("globalStatus","Bölüm silinemedi: "+e.message);
+}
 }
 
 async function uploadPages(){
-  const button=$("uploadButton");
-  try{
-    const chapter_id=$("chapterSelect").value;
-    const files=Array.from($("pagesInput").files);
-    if(!chapter_id||!files.length){status("uploadStatus","Bölüm ve görseller seçmelisin.");return}
-    setButton(button,true);
-    for(let i=0;i<files.length;i++){
-      const file=files[i];
-      const path="pages/"+chapter_id+"/"+Date.now()+"_"+i+"_"+safeFileName(file.name);
-      const {error:uploadError}=await db.storage.from("manga-images").upload(path,file);
-      if(uploadError)throw uploadError;
-      const url=db.storage.from("manga-images").getPublicUrl(path).data.publicUrl;
-      const {error}=await db.from("pages").insert({chapter_id,image_url:url,page_number:i+1});
-      if(error)throw error;
-      status("uploadStatus",(i+1)+"/"+files.length+" sayfa yüklendi.");
-    }
-    $("pagesInput").value="";status("uploadStatus",files.length+" sayfa başarıyla yüklendi!");
-    await refreshDashboard();
-  }catch(e){status("uploadStatus","Sayfa yükleme hatası: "+e.message)}
-  finally{setButton(button,false)}
+const button=$("uploadButton");
+try{
+const chapter_id=$("chapterSelect").value;
+const files=Array.from($("pagesInput").files);
+if(!chapter_id||!files.length){
+status("uploadStatus","Bölüm ve görseller seçmelisin.");
+return;
+}
+setButton(button,true);
+$("uploadProgress").style.width="0%";
+let completed=0;
+for(let i=0;i<files.length;i++){
+const file=files[i];
+const path="pages/"+chapter_id+"/"+Date.now()+"_"+i+"_"+safeFileName(file.name);
+const {error:uploadError}=await db.storage.from("manga-images").upload(path,file);
+if(uploadError)throw uploadError;
+const url=db.storage.from("manga-images").getPublicUrl(path).data.publicUrl;
+const {error}=await db.from("pages").insert({
+chapter_id,image_url:url,page_number:i+1
+});
+if(error)throw error;
+completed++;
+const percent=Math.round(completed/files.length*100);
+$("uploadProgress").style.width=percent+"%";
+status("uploadStatus",completed+"/"+files.length+" sayfa yüklendi.");
+}
+$("pagesInput").value="";
+status("uploadStatus",completed+" sayfa başarıyla yüklendi!");
+logActivity(completed+" manga sayfası yüklendi.");
+await refreshDashboard();
+}catch(e){
+status("uploadStatus","Yükleme hatası: "+e.message);
+}
+finally{setButton(button,false)}
 }
 
 async function refreshDashboard(){
-  try{
-    $("systemStatus").textContent="Veriler yükleniyor...";
-    const results=await Promise.all([
-      db.from("mangas").select("*",{count:"exact",head:true}),
-      db.from("chapters").select("*",{count:"exact",head:true}),
-      db.from("pages").select("*",{count:"exact",head:true}),
-      db.rpc("admin_list_users")
-    ]);
-    results.forEach(r=>{if(r.error)throw r.error});
-    $("statMangas").textContent=results[0].count??0;
-    $("statChapters").textContent=results[1].count??0;
-    $("statPages").textContent=results[2].count??0;
-    $("statUsers").textContent=(results[3].data||[]).length;
-    $("systemStatus").textContent="● Supabase bağlantısı çalışıyor.\n● Manga, bölüm ve sayfa verileri erişilebilir.\n● Kullanıcı listesi erişilebilir.";
-    const recent=$("recentMangas");recent.innerHTML="";
-    mangas.slice(0,5).forEach(m=>{
-      const d=document.createElement("div");d.className="item";d.textContent=m.title;recent.appendChild(d);
-    });
-    if(!mangas.length)recent.textContent="Henüz manga bulunmuyor.";
-  }catch(e){$("systemStatus").textContent="İstatistik hatası: "+e.message}
+try{
+$("systemStatus").textContent="Veriler kontrol ediliyor...";
+const results=await Promise.all([
+db.from("mangas").select("*",{count:"exact",head:true}),
+db.from("chapters").select("*",{count:"exact",head:true}),
+db.from("pages").select("*",{count:"exact",head:true}),
+db.rpc("admin_list_users")
+]);
+results.forEach(r=>{if(r.error)throw r.error});
+const m=results[0].count??0;
+const c=results[1].count??0;
+const p=results[2].count??0;
+const u=(results[3].data||[]).length;
+$("statMangas").textContent=m;
+$("statChapters").textContent=c;
+$("statPages").textContent=p;
+$("statUsers").textContent=u;
+$("systemStatus").textContent=
+"● Supabase bağlantısı aktif.\n"+
+"● Manga veritabanı erişilebilir.\n"+
+"● Bölüm ve sayfa kayıtları erişilebilir.\n"+
+"● Kullanıcı listesi erişilebilir.";
+$("healthBar").style.width="100%";
+$("healthText").textContent="Temel bağlantı kontrolleri başarılı.";
+const recent=$("recentMangas");
+recent.innerHTML="";
+mangas.slice(0,5).forEach(manga=>{
+const d=document.createElement("div");
+d.className="item";
+d.textContent=manga.title;
+recent.appendChild(d);
+});
+if(!mangas.length)recent.textContent="Henüz manga bulunmuyor.";
+renderAnalytics();
+renderBackupSummary();
+}catch(e){
+$("systemStatus").textContent="Sistem hatası: "+e.message;
+$("healthBar").style.width="15%";
+$("healthText").textContent="Bazı kontroller başarısız.";
+}
+}
+
+function renderAnalytics(){
+const m=mangas.length;
+const c=chapters.length;
+$("aMangas").textContent=m;
+$("aChapters").textContent=c;
+$("aPages").textContent=$("statPages").textContent;
+$("aUsers").textContent=$("statUsers").textContent;
+const pageCount=Number($("statPages").textContent)||0;
+const max=Math.max(m,c,pageCount,1);
+const values=[
+{label:"Manga",value:m},
+{label:"Bölüm",value:c},
+{label:"Sayfa",value:pageCount}
+];
+const chart=$("analyticsChart");
+chart.innerHTML="";
+values.forEach(v=>{
+const wrap=document.createElement("div");
+wrap.style.flex="1";
+wrap.style.height="100%";
+wrap.style.display="flex";
+wrap.style.flexDirection="column";
+wrap.style.justifyContent="flex-end";
+const bar=document.createElement("div");
+bar.className="chart-bar";
+bar.style.height=Math.max(5,v.value/max*100)+"%";
+bar.title=v.label+": "+v.value;
+const label=document.createElement("div");
+label.className="chart-label";
+label.textContent=v.label;
+wrap.append(bar,label);
+chart.appendChild(wrap);
+});
+$("analyticsSummary").textContent=
+m+" manga, "+c+" bölüm, "+pageCount+" sayfa ve "+
+($("statUsers").textContent||"—")+" kullanıcı kayıtlı.";
+}
+
+function renderBackupSummary(){
+$("backupSummary").textContent=
+"Yedeklenebilir manga: "+mangas.length+
+"\nYedeklenebilir bölüm: "+chapters.length+
+"\nGörsel dosyaları ayrı Storage alanında tutulur.";
+}
+
+function exportBackup(){
+try{
+const data={
+platform:"OTAKU WORLD",
+exported_at:new Date().toISOString(),
+mangas,
+chapters
+};
+const blob=new Blob([JSON.stringify(data,null,2)],{
+type:"application/json"
+});
+const url=URL.createObjectURL(blob);
+const a=document.createElement("a");
+a.href=url;
+a.download="otaku-world-backup.json";
+a.click();
+URL.revokeObjectURL(url);
+status("backupStatus","JSON yedeği oluşturuldu.");
+logActivity("Veri yedeği dışa aktarıldı.");
+}catch(e){
+status("backupStatus","Yedekleme hatası: "+e.message);
+}
 }
 
 async function loadUsers(){
-  try{
-    $("userList").textContent="Kullanıcılar yükleniyor...";
-    const {data,error}=await db.rpc("admin_list_users");
-    if(error)throw error;
-    users=data||[];
-    renderUsers();
-    $("statUsers").textContent=users.length;
-  }catch(e){$("userList").textContent="Kullanıcı listesi hatası: "+e.message}
+try{
+$("userList").textContent="Kullanıcılar yükleniyor...";
+const {data,error}=await db.rpc("admin_list_users");
+if(error)throw error;
+users=data||[];
+renderUsers();
+$("statUsers").textContent=users.length;
+$("userTotal").textContent=users.length;
+}catch(e){
+$("userList").textContent="Kullanıcı hatası: "+e.message;
+}
 }
 
 function renderUsers(){
-  const list=$("userList"),q=($("userSearch").value||"").toLocaleLowerCase("tr");
-  list.innerHTML="";
-  const filtered=users.filter(u=>(u.display_name||"").toLocaleLowerCase("tr").includes(q)||u.user_id.toLowerCase().includes(q));
-  if(!filtered.length){list.textContent="Kullanıcı bulunamadı.";return}
-  filtered.forEach(u=>{
-    const item=document.createElement("div");item.className="item";
-    const name=u.display_name||"İsimsiz kullanıcı";
-    const date=u.created_at?new Date(u.created_at).toLocaleDateString("tr-TR"):"Bilinmiyor";
-    const avatar=u.avatar_url?`<img class="avatar" src="${escapeHtml(u.avatar_url)}" alt="">`:`<div class="avatar"></div>`;
-    item.innerHTML=`<div class="user-row">${avatar}<div><div class="item-title">${escapeHtml(name)}</div><div class="item-sub">Kayıt: ${escapeHtml(date)}</div></div></div>
-    <div class="item-sub">UUID: ${escapeHtml(u.user_id)}</div>
-    <div class="item-actions"><button class="btn btn-small" onclick="chooseUser('${u.user_id}')">🔔 Bildirim Gönder</button><button class="btn btn-small btn-secondary" onclick="copyUserId('${u.user_id}')">UUID Kopyala</button></div>`;
-    list.appendChild(item);
-  });
+const list=$("userList");
+const q=($("userSearch").value||"").toLocaleLowerCase("tr");
+list.innerHTML="";
+const filtered=users.filter(u=>
+(u.display_name||"").toLocaleLowerCase("tr").includes(q)||
+String(u.user_id||"").toLowerCase().includes(q)
+);
+if(!filtered.length){
+list.textContent="Kullanıcı bulunamadı.";
+return;
+}
+filtered.forEach(u=>{
+const item=document.createElement("div");
+item.className="item";
+const name=u.display_name||"İsimsiz kullanıcı";
+const date=u.created_at?
+new Date(u.created_at).toLocaleDateString("tr-TR"):"Bilinmiyor";
+const avatar=u.avatar_url?
+`<img class="avatar" src="${escapeHtml(u.avatar_url)}" alt="">`:
+`<div class="avatar"></div>`;
+item.innerHTML=`
+<div class="user-row">${avatar}
+<div>
+<div class="item-title">${escapeHtml(name)}</div>
+<div class="item-sub">Kayıt: ${escapeHtml(date)}</div>
+</div></div>
+<div class="item-sub">UUID: ${escapeHtml(u.user_id)}</div>
+<div class="item-actions">
+<button class="btn btn-small" onclick="chooseUser('${u.user_id}')">🔔 Bildirim</button>
+<button class="btn btn-small btn-secondary" onclick="copyUserId('${u.user_id}')">UUID Kopyala</button>
+</div>`;
+list.appendChild(item);
+});
 }
 
 function chooseUser(id){
-  const u=users.find(x=>x.user_id===id);if(!u)return;
-  selectedUserId=id;
-  $("selectedUserInfo").textContent=(u.display_name||"İsimsiz kullanıcı")+" · "+id;
-  $("userNotificationMessage").focus();
-  showPage("users");
+const u=users.find(x=>x.user_id===id);
+if(!u)return;
+selectedUserId=id;
+$("selectedUserInfo").textContent=
+(u.display_name||"İsimsiz kullanıcı")+" · "+id;
+$("userNotificationMessage").focus();
+showPage("users");
 }
 
 async function copyUserId(id){
-  try{await navigator.clipboard.writeText(id);status("globalStatus","UUID panoya kopyalandı.")}
-  catch(e){status("globalStatus","Kopyalama başarısız. UUID'yi listeden seçebilirsin.")}
+try{
+await navigator.clipboard.writeText(id);
+status("globalStatus","UUID kopyalandı.");
+}catch(e){
+status("globalStatus","Kopyalama başarısız.");
+}
 }
 
 async function sendUserNotification(){
-  if(!selectedUserId){status("userNotificationStatus","Önce listeden kullanıcı seç.");return}
-  const message=$("userNotificationMessage").value.trim();
-  if(!message){status("userNotificationStatus","Bildirim mesajı boş olamaz.");return}
-  try{
-    const {data,error}=await db.rpc("admin_send_notification",{p_message:message,p_user_id:selectedUserId});
-    if(error)throw error;
-    status("userNotificationStatus","Başarılı! "+data+" bildirim gönderildi.");
-    $("userNotificationMessage").value="";
-  }catch(e){status("userNotificationStatus","Gönderilemedi: "+e.message)}
+if(!selectedUserId){
+status("userNotificationStatus","Önce kullanıcı seç.");
+return;
+}
+const message=$("userNotificationMessage").value.trim();
+if(!message){
+status("userNotificationStatus","Mesaj boş olamaz.");
+return;
+}
+try{
+const {data,error}=await db.rpc("admin_send_notification",{
+p_message:message,p_user_id:selectedUserId
+});
+if(error)throw error;
+status("userNotificationStatus","Başarılı! "+data+" bildirim gönderildi.");
+$("userNotificationMessage").value="";
+logActivity("Kullanıcıya bildirim gönderildi.");
+}catch(e){
+status("userNotificationStatus","Gönderilemedi: "+e.message);
+}
 }
 
 $("notificationTarget").addEventListener("change",()=>{
-  $("targetUserBox").classList.toggle("hidden",$("notificationTarget").value!=="user");
+$("targetUserBox").classList.toggle(
+"hidden",$("notificationTarget").value!=="user"
+);
 });
 
 async function sendNotification(){
-  const button=$("sendNotificationButton");
-  const message=$("notificationMessage").value.trim();
-  const target=$("notificationTarget").value;
-  const userId=$("targetUserId").value.trim();
-  if(!message){status("notificationStatus","Bildirim mesajı boş olamaz.");return}
-  if(target==="user"&&!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(userId)){
-    status("notificationStatus","Geçerli bir kullanıcı UUID gir.");return;
-  }
-  setButton(button,true);status("notificationStatus","Gönderiliyor...");
-  try{
-    const {data,error}=await db.rpc("admin_send_notification",{p_message:message,p_user_id:target==="all"?null:userId});
-    if(error)throw error;
-    status("notificationStatus","Başarılı! "+data+" bildirim gönderildi.");
-    $("notificationMessage").value="";
-  }catch(e){status("notificationStatus","Gönderilemedi: "+e.message)}
-  finally{setButton(button,false)}
+const button=$("sendNotificationButton");
+const message=$("notificationMessage").value.trim();
+const target=$("notificationTarget").value;
+const userId=$("targetUserId").value.trim();
+if(!message){
+status("notificationStatus","Mesaj boş olamaz.");
+return;
+}
+if(target==="user"&&!/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(userId)){
+status("notificationStatus","Geçerli UUID gir.");
+return;
+}
+setButton(button,true);
+status("notificationStatus","Gönderiliyor...");
+try{
+const {data,error}=await db.rpc("admin_send_notification",{
+p_message:message,
+p_user_id:target==="all"?null:userId
+});
+if(error)throw error;
+status("notificationStatus","Başarılı! "+data+" bildirim gönderildi.");
+$("notificationMessage").value="";
+logActivity("Duyuru gönderildi.");
+}catch(e){
+status("notificationStatus","Gönderilemedi: "+e.message);
+}
+finally{setButton(button,false)}
+}
+
+async function refreshAll(){
+status("globalStatus","Bütün veriler yenileniyor...");
+await loadMangas();
+await loadUsers();
+await refreshDashboard();
+status("globalStatus","Yenileme tamamlandı.");
 }
 
 async function logout(){
-  try{await db.auth.signOut();location.reload()}
-  catch(e){status("globalStatus","Çıkış hatası: "+e.message)}
+try{
+await db.auth.signOut();
+location.reload();
+}catch(e){
+status("globalStatus","Çıkış hatası: "+e.message);
+}
 }
 
 window.addEventListener("unhandledrejection",event=>{
-  status("globalStatus","Beklenmeyen hata: "+(event.reason?.message||String(event.reason)));
+status("globalStatus","Beklenmeyen hata: "+
+(event.reason?.message||String(event.reason)));
 });
 
 initialize();
