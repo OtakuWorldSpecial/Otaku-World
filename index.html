@@ -10,7 +10,7 @@
 @import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Manrope:wght@400;500;600;700;800;900&display=swap');
 :root{
   --bg:#090711;--panel:#11101c;--panel2:#171426;--panel3:#211b35;--line:#29243a;
-  --text:#f5f1ff;--muted:#a49bb8;--purple:#a855f7;--pink:#ec4899;--cyan:#67e8f9;--green:#6ee7b7;
+  --text:#f5f1ff;--muted:#a49bb8;--purple:#a855f7;--pink:#ec4899;--cyan:#67e8f9;--green:#6ee7b7;--gold:#fbbf24;
   --radius:20px;--shadow:0 18px 60px #0008
 }
 *{box-sizing:border-box}
@@ -38,10 +38,10 @@ body.compact .cover-wrap{border-radius:11px}
 .nav .ico{width:20px;text-align:center;font-size:16px}
 .badge{margin-left:auto;background:var(--pink);color:white;font-size:10px;font-weight:900;padding:2px 7px;border-radius:20px}
 .sidebar-bottom{margin-top:auto;padding-top:14px}
-.side-card{padding:14px;border:1px solid #7545a455;border-radius:16px;background:linear-gradient(145deg,#3b205c66,#171326)}
-.side-card b{font:800 13px Manrope}
+.side-card{padding:14px;border:1px solid #fbbf2444;border-radius:16px;background:linear-gradient(145deg,#3b2c1a66,#171326)}
+.side-card b{font:800 13px Manrope;color:#fde68a}
 .side-card p{font-size:11px;color:var(--muted);line-height:1.5;margin:5px 0 11px}
-.side-card button{width:100%;border:0;border-radius:10px;padding:9px;background:linear-gradient(100deg,var(--purple),var(--pink));color:white;font-weight:800;font-size:12px}
+.side-card button{width:100%;border:0;border-radius:10px;padding:9px;background:linear-gradient(100deg,#f59e0b,#d97706);color:#120d05;font-weight:900;font-size:12px}
 .user-mini{display:flex;align-items:center;gap:10px;padding:14px 8px 0;cursor:pointer}
 .avatar{width:35px;height:35px;border-radius:50%;object-fit:cover;background:var(--panel3);display:grid;place-items:center;font-weight:900;flex-shrink:0;overflow:hidden}
 .user-mini div:last-child{min-width:0}
@@ -50,7 +50,7 @@ body.compact .cover-wrap{border-radius:11px}
 
 .main{min-width:0;padding:0 28px 60px}
 .topbar{height:72px;display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:20;background:#090711d9;backdrop-filter:blur(18px);border-bottom:1px solid #29243a88}
-.search{position:relative;max-width:520px;flex:1}
+.search{position:relative;max-width:480px;flex:1}
 .search input{width:100%;padding:11px 34px 11px 40px;background:#151220;border:1px solid var(--line);border-radius:12px;color:white;font-size:13px;outline:none;transition:.2s}
 .search input:focus{border-color:#a855f7;box-shadow:0 0 0 3px #a855f722}
 .search span{position:absolute;left:14px;top:10px;color:var(--muted);font-size:16px;pointer-events:none}
@@ -58,13 +58,17 @@ body.compact .cover-wrap{border-radius:11px}
 .top-actions{margin-left:auto;display:flex;align-items:center;gap:8px}
 .iconbtn,.ghost{border:1px solid var(--line);background:#151220;color:white;border-radius:11px;padding:9px 12px;font-size:12px;transition:.2s;position:relative}
 .iconbtn:hover,.ghost:hover{border-color:#a855f766;background:#1e1930}
+.coin-pill{display:inline-flex;align-items:center;gap:6px;border:1px solid #fbbf2455;background:linear-gradient(135deg,#2a2112,#171324);color:#fde68a;font-weight:800;font-size:12px;padding:8px 12px;border-radius:11px;transition:.2s}
+.coin-pill:hover{border-color:var(--gold);transform:translateY(-1px)}
 .primary{border:0;background:linear-gradient(110deg,var(--purple),var(--pink));color:white;font-weight:800;border-radius:11px;padding:10px 16px;font-size:12px;box-shadow:0 8px 24px #a855f733;transition:.2s}
 .primary:hover{filter:brightness(1.08);transform:translateY(-1px)}
 .primary:disabled{opacity:.6;pointer-events:none}
+.gold-btn{border:0;background:linear-gradient(110deg,#fbbf24,#f59e0b);color:#140e04;font-weight:900;border-radius:11px;padding:10px 16px;font-size:12px;box-shadow:0 8px 24px #f59e0b33;transition:.2s}
+.gold-btn:hover{filter:brightness(1.06);transform:translateY(-1px)}
 .mobile-menu{display:none}
 .notif-dot{position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--pink);display:none}
 
-/* Portal + Hero Split Layout (MAL + Modern Showcase) */
+/* Portal + Hero Split Layout */
 .portal-top{display:grid;grid-template-columns:minmax(0,1fr) 310px;gap:18px;margin-top:18px;align-items:stretch}
 .spotlight{border-radius:22px;overflow:hidden;position:relative;border:1px solid #ffffff1a;min-height:360px;background:#110e1c;box-shadow:var(--shadow);display:flex;align-items:stretch}
 .spotlight-bg{position:absolute;inset:-20px;background-size:cover;background-position:center;filter:blur(24px) brightness(.35) saturate(1.4);transform:scale(1.08);transition:background-image .5s ease}
@@ -80,7 +84,7 @@ body.compact .cover-wrap{border-radius:11px}
 .spotlight-dots button{width:8px;height:8px;border-radius:10px;border:0;background:#ffffff33;padding:0;transition:.25s}
 .spotlight-dots button.active{width:22px;background:var(--purple)}
 
-/* MAL-style Right Ranking Side Panel */
+/* Ranking Panel */
 .rank-panel{background:#12101d;border:1px solid var(--line);border-radius:22px;padding:16px;display:flex;flex-direction:column;max-height:360px}
 .rank-panel-head{display:flex;justify-content:space-between;align-items:center;padding-bottom:10px;border-bottom:1px solid var(--line);margin-bottom:8px}
 .rank-panel-head b{font:800 13px Manrope;letter-spacing:.3px}
@@ -134,6 +138,21 @@ body.compact .cover-wrap{border-radius:11px}
 .manga-meta{display:flex;justify-content:space-between;color:var(--muted);font-size:10px}
 .rating{color:#fbbf24;font-weight:700}
 
+/* Coin Store Packages */
+.coin-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:16px 0}
+.coin-pkg{border:1px solid var(--line);border-radius:18px;padding:20px 16px;background:linear-gradient(155deg,#1a152b,#100d1a);text-align:center;position:relative;cursor:pointer;transition:.2s}
+.coin-pkg:hover{transform:translateY(-3px);border-color:#fbbf2488}
+.coin-pkg.selected{border-color:var(--gold);background:linear-gradient(155deg,#2c2214,#151220);box-shadow:0 10px 30px #f59e0b22}
+.pkg-badge{position:absolute;top:-10px;left:50%;transform:translateX(-50%);background:linear-gradient(90deg,#fbbf24,#f59e0b);color:#140e04;font-size:9.5px;font-weight:900;padding:3px 10px;border-radius:20px;white-space:nowrap}
+.pkg-icon{font-size:30px;margin:6px 0}
+.pkg-amount{font:900 22px Manrope;color:#fde68a}
+.pkg-price{font:800 16px Manrope;color:white;margin-top:6px;padding:6px 12px;border-radius:10px;background:#ffffff0d;display:inline-block}
+.pkg-unit{display:block;color:var(--muted);font-size:10.5px;margin-top:8px}
+
+.bank-box{background:#0d0b16;border:1px dashed #fbbf2455;border-radius:14px;padding:14px;margin:14px 0;font-size:12px;line-height:1.6}
+.bank-row{display:flex;justify-content:space-between;align-items:center;padding:4px 0;border-bottom:1px solid #ffffff0a}
+.bank-row:last-child{border-bottom:0}
+
 .skeleton{background:linear-gradient(90deg,#161324 25%,#221d38 50%,#161324 75%);background-size:200% 100%;animation:shimmer 1.4s infinite;border-radius:13px;aspect-ratio:3/4.2}
 @keyframes shimmer{0%{background-position:200% 0}100%{background-position:-200% 0}}
 
@@ -152,13 +171,13 @@ body.compact .cover-wrap{border-radius:11px}
 .profile-card p{color:var(--muted);font-size:12px}
 .formgrid{display:grid;gap:11px}
 .formgrid label{font-size:11px;color:var(--muted);display:grid;gap:6px}
-.formgrid input,.formgrid textarea{width:100%;padding:11px;border:1px solid var(--line);background:#0c0a14;color:white;border-radius:10px;font-size:12.5px;outline:none}
+.formgrid input,.formgrid textarea,.formgrid select{width:100%;padding:11px;border:1px solid var(--line);background:#0c0a14;color:white;border-radius:10px;font-size:12.5px;outline:none}
 .formgrid input:focus,.formgrid textarea:focus{border-color:var(--purple)}
 .formgrid textarea{min-height:80px;resize:vertical}
 
 .modal{position:fixed;inset:0;background:#05040be0;backdrop-filter:blur(12px);z-index:100;display:none;align-items:center;justify-content:center;padding:16px}
 .modal.show{display:flex}
-.modal-box{width:min(500px,100%);max-height:92vh;overflow:auto;background:#151220;border:1px solid #44365c;border-radius:20px;padding:22px;box-shadow:var(--shadow);position:relative}
+.modal-box{width:min(520px,100%);max-height:92vh;overflow:auto;background:#151220;border:1px solid #44365c;border-radius:20px;padding:22px;box-shadow:var(--shadow);position:relative}
 .modal-box h2{font:900 21px Manrope;margin:0 0 8px}
 .modal-box>p{color:var(--muted);font-size:12px;line-height:1.6}
 .close{position:absolute;right:14px;top:14px;z-index:5;border:1px solid #ffffff1a;background:#181426cc;color:white;border-radius:10px;width:34px;height:34px;font-size:18px;backdrop-filter:blur(6px)}
@@ -181,7 +200,9 @@ body.compact .cover-wrap{border-radius:11px}
 .chapter{padding:11px 14px;border:1px solid var(--line);border-radius:10px;background:#0d0b16;color:white;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;font-size:12.5px;transition:.15s}
 .chapter:hover{border-color:var(--purple);background:#1b162e}
 .chapter.read{opacity:.65;border-color:#6ee7b744}
+.chapter.locked{border-color:#fbbf2444;background:linear-gradient(90deg,#17131f,#1e1812)}
 .chapter small{color:var(--muted)}
+.coin-tag{background:#fbbf2422;color:#fde68a;border:1px solid #fbbf2455;padding:3px 8px;border-radius:7px;font-size:11px;font-weight:800}
 
 /* Pro Reader */
 .reader{position:fixed;inset:0;z-index:120;background:#050408;display:none;overflow-y:auto;user-select:none}
@@ -243,7 +264,7 @@ body.compact .cover-wrap{border-radius:11px}
 
 body.light{--bg:#f4f0fa;--panel:#fff;--panel2:#eee8f7;--line:#ded5eb;--text:#21172e;--muted:#756b83;background:#f4f0fa;color:var(--text)}
 body.light .sidebar,body.light .topbar{background:#f8f5fcef}
-body.light .search input,body.light .stat,body.light .panel,body.light .toolbar select,body.light .field,body.light .formgrid input,body.light .formgrid textarea,body.light .chapter,body.light .rank-panel,body.light .rank-item{background:#fff;color:#21172e}
+body.light .search input,body.light .stat,body.light .panel,body.light .toolbar select,body.light .field,body.light .formgrid input,body.light .formgrid textarea,body.light .chapter,body.light .rank-panel,body.light .rank-item,body.light .coin-pkg{background:#fff;color:#21172e}
 body.light .iconbtn,body.light .ghost{background:#fff;color:#21172e}
 body.light .nav button.active{color:#21172e}
 body.light .modal-box{background:#fff;border-color:#ded5eb}
@@ -280,6 +301,8 @@ body.light .continue-card{background:linear-gradient(135deg,#f3e8ff,#fff)}
   .search span{left:11px;top:9px}
   .top-actions .ghost{display:none}
   .top-actions .primary{padding:9px 11px;font-size:11px}
+  .coin-pill{padding:7px 9px;font-size:11px}
+  .coin-grid{grid-template-columns:1fr}
   .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:11px}
   .section-head h2{font-size:18px}
   .detail{grid-template-columns:105px 1fr;gap:12px;margin-top:-60px}
@@ -308,13 +331,14 @@ body.light .continue-card{background:linear-gradient(135deg,#f3e8ff,#fff)}
   <button data-page="history"><span class="ico">◷</span>Okuma Geçmişi</button>
   <button data-page="notifications"><span class="ico">♧</span>Bildirimler <span class="badge hide" id="navNotifBadge">0</span></button>
  </nav>
- <div class="navlabel">HESAP</div>
+ <div class="navlabel">HESAP & CÜZDAN</div>
  <nav class="nav">
+  <button onclick="openCoinStore()"><span class="ico">🪙</span>Jeton Yükle</button>
   <button data-page="profile"><span class="ico">◉</span>Profilim</button>
   <button data-page="settings"><span class="ico">⚙</span>Ayarlar</button>
  </nav>
  <div class="sidebar-bottom">
-  <div class="side-card"><b>✦ PRO READER</b><p>Webtoon, Tek Sayfa ve Çift Sayfa modlarıyla akıcı okuma deneyimi.</p><button onclick="setPage('explore')">Kataloğa Göz At</button></div>
+  <div class="side-card"><b>🪙 JETON MAĞAZASI</b><p>Özel ve erken erişim bölümleri açmak için hesabına jeton yükle.</p><button onclick="openCoinStore()">Jeton Satın Al</button></div>
   <div class="user-mini" onclick="user?setPage('profile'):openAuth()"><div class="avatar" id="sideAvatar">O</div><div><b id="sideName">Misafir kullanıcı</b><small id="sideStatus">Giriş yapılmadı</small></div></div>
  </div>
 </aside>
@@ -328,6 +352,7 @@ body.light .continue-card{background:linear-gradient(135deg,#f3e8ff,#fff)}
     <button class="clear-search" id="clearSearchBtn" onclick="clearSearch()">×</button>
   </div>
   <div class="top-actions">
+    <button class="coin-pill" onclick="openCoinStore()" title="Jeton Yükle">🪙 <span id="topCoinBalance">0</span></button>
     <button class="ghost" onclick="setPage('notifications')" title="Bildirimler">♧<span class="notif-dot" id="topNotifDot"></span></button>
     <button class="iconbtn" onclick="toggleTheme()" title="Tema Değiştir">◐</button>
     <button class="primary" id="authButton" onclick="user?setPage('profile'):openAuth()">Giriş Yap</button>
@@ -336,7 +361,6 @@ body.light .continue-card{background:linear-gradient(135deg,#f3e8ff,#fff)}
 
  <!-- HOME PAGE -->
  <section class="page active" id="page-home">
-  <!-- Split Hero + Top Ranking Sidebar -->
   <div class="portal-top">
     <div class="spotlight" id="spotlight">
       <div class="spotlight-bg" id="spotBg"></div>
@@ -348,7 +372,7 @@ body.light .continue-card{background:linear-gradient(135deg,#f3e8ff,#fff)}
           <p>En sevdiğin manga ve manhwa serilerini keşfet. Kütüphaneni oluştur, kaldığın yerden devam et.</p>
           <div style="display:flex;gap:9px;flex-wrap:wrap">
             <button class="primary" onclick="setPage('explore')">Serileri Keşfet →</button>
-            <button class="ghost" onclick="setPage('popular')">Popüler Seriler</button>
+            <button class="gold-btn" onclick="openCoinStore()">🪙 Jeton Yükle</button>
           </div>
         </div>
       </div>
@@ -366,8 +390,8 @@ body.light .continue-card{background:linear-gradient(135deg,#f3e8ff,#fff)}
 
   <div class="stats">
    <div class="stat"><span>TOPLAM SERİ</span><b id="statManga">—</b></div>
+   <div class="stat"><span>JETON BAKİYEN</span><b id="statCoins" style="color:#fbbf24">0 🪙</b></div>
    <div class="stat"><span>KÜTÜPHANEN</span><b id="statFav">—</b></div>
-   <div class="stat"><span>OKUMA GEÇMİŞİ</span><b id="statHistory">—</b></div>
    <div class="stat"><span>TOPLAM BÖLÜM</span><b id="statChapters">—</b></div>
   </div>
 
@@ -418,7 +442,6 @@ body.light .continue-card{background:linear-gradient(135deg,#f3e8ff,#fff)}
   <div class="grid" id="exploreGrid"></div>
  </section>
 
- <!-- POPULAR PAGE -->
  <section class="page" id="page-popular">
   <div class="eyebrow">OKURLARIN SEÇİMİ</div>
   <h1 class="page-title">Popüler Seriler</h1>
@@ -426,7 +449,6 @@ body.light .continue-card{background:linear-gradient(135deg,#f3e8ff,#fff)}
   <div class="grid" id="popularGrid"></div>
  </section>
 
- <!-- NEW PAGE -->
  <section class="page" id="page-new">
   <div class="eyebrow">EVRENE YENİ KATILANLAR</div>
   <h1 class="page-title">Yeni Seriler</h1>
@@ -434,7 +456,6 @@ body.light .continue-card{background:linear-gradient(135deg,#f3e8ff,#fff)}
   <div class="grid" id="latestGrid"></div>
  </section>
 
- <!-- FAVORITES PAGE -->
  <section class="page" id="page-favorites">
   <div class="eyebrow">SENİN KOLEKSİYONUN</div>
   <h1 class="page-title">Favorilerim</h1>
@@ -442,7 +463,6 @@ body.light .continue-card{background:linear-gradient(135deg,#f3e8ff,#fff)}
   <div class="grid" id="favoritesGrid"></div>
  </section>
 
- <!-- HISTORY PAGE -->
  <section class="page" id="page-history">
   <div class="eyebrow">KALDIĞIN YERDEN</div>
   <h1 class="page-title">Okuma Geçmişim</h1>
@@ -450,7 +470,6 @@ body.light .continue-card{background:linear-gradient(135deg,#f3e8ff,#fff)}
   <div class="grid" id="historyGrid"></div>
  </section>
 
- <!-- NOTIFICATIONS PAGE -->
  <section class="page" id="page-notifications">
   <div class="eyebrow">GÜNCELLEMELER</div>
   <h1 class="page-title">Bildirimler</h1>
@@ -458,17 +477,21 @@ body.light .continue-card{background:linear-gradient(135deg,#f3e8ff,#fff)}
   <div class="panel" id="notificationList">Bildirimler yükleniyor...</div>
  </section>
 
- <!-- PROFILE PAGE -->
  <section class="page" id="page-profile">
   <div class="eyebrow">HESAP MERKEZİ</div>
   <h1 class="page-title">Profilim</h1>
-  <p class="page-desc">Profil bilgilerini düzenle ve okuma alanını yönet.</p>
+  <p class="page-desc">Profil bilgilerini düzenle, jeton bakiyeni ve siparişlerini yönet.</p>
   <div class="profile-layout">
     <div class="panel profile-card">
       <div class="profile-large" id="profileAvatar">O</div>
       <h3 id="profileName">Misafir kullanıcı</h3>
       <p id="profileEmail">Giriş yaparak profilini kullanabilirsin.</p>
-      <button class="primary" id="profileAuthBtn" onclick="openAuth()">Giriş / Kayıt</button>
+      <div style="margin:12px 0;padding:10px;border-radius:12px;background:#1c172b;border:1px solid #fbbf2444">
+        <small style="color:var(--muted);display:block">Mevcut Bakiye</small>
+        <b style="font-size:20px;color:#fbbf24" id="profileCoins">0 Jeton</b>
+      </div>
+      <button class="gold-btn" style="width:100%;margin-bottom:8px" onclick="openCoinStore()">🪙 Jeton Yükle</button>
+      <button class="primary" style="width:100%" id="profileAuthBtn" onclick="openAuth()">Giriş / Kayıt</button>
     </div>
     <div class="panel">
       <h3>Profil bilgileri</h3>
@@ -478,11 +501,12 @@ body.light .continue-card{background:linear-gradient(135deg,#f3e8ff,#fff)}
         <button class="primary" onclick="saveProfile()">Profili Kaydet</button>
         <button class="ghost" onclick="logout()">Oturumu Kapat</button>
       </div>
+      <h3 style="margin-top:24px">Jeton Yükleme Geçmişi</h3>
+      <div id="coinOrdersList" style="font-size:12px;color:var(--muted)">Henüz ödeme talebi bulunmuyor.</div>
     </div>
   </div>
  </section>
 
- <!-- SETTINGS PAGE -->
  <section class="page" id="page-settings">
   <div class="eyebrow">KİŞİSELLEŞTİR</div>
   <h1 class="page-title">Ayarlar</h1>
@@ -519,11 +543,85 @@ body.light .continue-card{background:linear-gradient(135deg,#f3e8ff,#fff)}
 <nav class="bottomnav">
   <button onclick="setPage('home')"><span>⌂</span>Ana Sayfa</button>
   <button onclick="setPage('explore')"><span>⌕</span>Keşfet</button>
+  <button onclick="openCoinStore()"><span>🪙</span>Jeton</button>
   <button onclick="setPage('favorites')"><span>♡</span>Favoriler</button>
   <button onclick="setPage('profile')"><span>◉</span>Profil</button>
-  <button onclick="setPage('settings')"><span>⚙</span>Ayarlar</button>
 </nav>
 
+<!-- COIN STORE MODAL -->
+<div class="modal" id="coinModal">
+  <div class="modal-box" style="width:min(620px,100%)">
+    <button class="close" onclick="closeModal('coinModal')">×</button>
+    <div class="eyebrow">OTAKU WORLD CÜZDAN</div>
+    <h2>Jeton Satın Al</h2>
+    <p>Kilitli bölümleri açmak ve erken erişim içeriklerini okumak için paket seçip ödeme bildirimi oluştur.</p>
+
+    <div class="coin-grid" id="coinPackages">
+      <div class="coin-pkg selected" data-coins="500" data-price="50" onclick="selectPackage(this)">
+        <div class="pkg-icon">🪙</div>
+        <div class="pkg-amount">500 Jeton</div>
+        <div class="pkg-price">50 TL</div>
+        <span class="pkg-unit">Başlangıç Paketi</span>
+      </div>
+      <div class="coin-pkg" data-coins="1000" data-price="80" onclick="selectPackage(this)">
+        <span class="pkg-badge">EN POPÜLER</span>
+        <div class="pkg-icon">💰</div>
+        <div class="pkg-amount">1000 Jeton</div>
+        <div class="pkg-price">80 TL</div>
+        <span class="pkg-unit">%20 Daha Avantajlı</span>
+      </div>
+      <div class="coin-pkg" data-coins="2000" data-price="130" onclick="selectPackage(this)">
+        <span class="pkg-badge">SÜPER FIRSAT</span>
+        <div class="pkg-icon">👑</div>
+        <div class="pkg-amount">2000 Jeton</div>
+        <div class="pkg-price">130 TL</div>
+        <span class="pkg-unit">%35 Ekstra Avantaj</span>
+      </div>
+    </div>
+
+    <div class="bank-box">
+      <div style="font-weight:800;color:#fde68a;margin-bottom:6px">🏦 Havale / EFT / FAST Bilgileri</div>
+      <div class="bank-row"><span>Alıcı Adı:</span><b>OTAKU WORLD DİJİTAL</b></div>
+      <div class="bank-row"><span>IBAN:</span><b id="ibanText" style="user-select:all">TR00 0000 0000 0000 0000 0000 00</b></div>
+      <div class="bank-row"><span>Açıklama Kodu:</span><b style="color:#c084fc" id="orderRefCode">OW-1000</b></div>
+      <small style="color:var(--muted);display:block;margin-top:6px">* Ödeme yaparken açıklama kısmına yukarıdaki referans kodunu yazmayı unutmayın.</small>
+    </div>
+
+    <div class="formgrid">
+      <label>Ödeme Yöntemi
+        <select id="payMethod">
+          <option value="Havale / EFT / FAST">Havale / EFT / FAST</option>
+          <option value="Papara">Papara</option>
+          <option value="Kredi / Banka Kartı">Kredi / Banka Kartı</option>
+        </select>
+      </label>
+      <label>Gönderen Ad Soyad & İşlem Notu
+        <input id="paySenderNote" placeholder="Örn: Ahmet Yılmaz - 80 TL gönderildi">
+      </label>
+      <button class="gold-btn" id="buyCoinBtn" onclick="submitCoinOrder()">50 TL — 500 Jeton Ödeme Bildirimi Gönder</button>
+    </div>
+  </div>
+</div>
+
+<!-- UNLOCK CHAPTER MODAL -->
+<div class="modal" id="unlockModal">
+  <div class="modal-box" style="width:min(420px,100%);text-align:center">
+    <button class="close" onclick="closeModal('unlockModal')">×</button>
+    <div style="font-size:38px;margin-bottom:8px">🔒</div>
+    <h2 id="unlockTitle">Kilitli Bölüm</h2>
+    <p id="unlockDesc">Bu bölümü okumak için jeton kullanman gerekiyor.</p>
+    <div style="margin:16px 0;padding:12px;border-radius:12px;background:#0d0b16;border:1px solid var(--line);font-size:13px">
+      <div>Gerekli Jeton: <b style="color:#fbbf24" id="unlockCostText">50 Jeton</b></div>
+      <div style="margin-top:4px">Mevcut Bakiyen: <b id="unlockBalanceText">0 Jeton</b></div>
+    </div>
+    <div style="display:flex;gap:10px;justify-content:center">
+      <button class="ghost" onclick="closeModal('unlockModal')">Vazgeç</button>
+      <button class="gold-btn" id="confirmUnlockBtn" onclick="confirmUnlockChapter()">Kilidi Aç ve Oku</button>
+    </div>
+  </div>
+</div>
+
+<!-- AUTH MODAL -->
 <div class="modal" id="authModal">
   <div class="modal-box">
     <button class="close" onclick="closeModal('authModal')">×</button>
@@ -545,6 +643,7 @@ body.light .continue-card{background:linear-gradient(135deg,#f3e8ff,#fff)}
   </div>
 </div>
 
+<!-- DETAIL MODAL -->
 <div class="modal" id="detailModal">
   <div class="modal-box" style="width:min(820px,100%)">
     <button class="close" onclick="closeModal('detailModal')">×</button>
@@ -552,6 +651,7 @@ body.light .continue-card{background:linear-gradient(135deg,#f3e8ff,#fff)}
   </div>
 </div>
 
+<!-- RATING MODAL -->
 <div class="modal" id="ratingModal">
   <div class="modal-box">
     <button class="close" onclick="closeModal('ratingModal')">×</button>
@@ -572,6 +672,7 @@ body.light .continue-card{background:linear-gradient(135deg,#f3e8ff,#fff)}
   </div>
 </div>
 
+<!-- PRO READER -->
 <div class="reader" id="reader">
   <div class="reader-progress" id="readerProgress"></div>
   <div class="reader-top" id="readerTopBar">
@@ -637,7 +738,7 @@ body.light .continue-card{background:linear-gradient(135deg,#f3e8ff,#fff)}
       </div>
       <div class="reader-nav-row">
         <button class="ghost" onclick="stepChapter(-1)">‹ Önceki</button>
-        <select class="reader-select" id="readerChapterSelect" onchange="readChapter(this.value)"></select>
+        <select class="reader-select" id="readerChapterSelect" onchange="handleChapterSelect(this.value)"></select>
         <button class="primary" onclick="stepChapter(1)">Sonraki ›</button>
       </div>
     </div>
@@ -664,6 +765,8 @@ const SUPABASE_KEY='sb_publishable_8L2q32oYL-M9j4X3cwMIDA_V_9V-zzA';
 const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 let session=null,user=null,mangas=[],favorites=[],historyRows=[],chapters=[],activeManga=null,activeChapter=null,authKind='login',ratingManga=null;
+let userCoins=0,unlockedChapterIds=[],pendingUnlockChapter=null;
+let selectedPkg={coins:500,price:50};
 let currentPages=[],currentPageIndex=0,readMode='webtoon',fitMode='default',autoScrollTimer=null;
 let spotIndex=0,spotTimer=null,chaptersReversed=false;
 
@@ -707,7 +810,7 @@ function setPage(name){
   if(name==='favorites')renderFavorites();
   if(name==='history')renderHistory();
   if(name==='notifications')loadNotifications();
-  if(name==='profile')renderProfile();
+  if(name==='profile'){renderProfile();loadCoinOrders()}
 }
 document.querySelectorAll('[data-page]').forEach(b=>b.addEventListener('click',()=>setPage(b.dataset.page)));
 
@@ -734,6 +837,77 @@ function loadSettings(){
   applyVisualSettings();
 }
 
+/* =========================================================
+   COIN STORE & WALLET SYSTEM
+   ========================================================= */
+function updateCoinUI(){
+  $('topCoinBalance').textContent=userCoins;
+  $('statCoins').textContent=userCoins+' 🪙';
+  $('profileCoins').textContent=userCoins+' Jeton';
+}
+
+function openCoinStore(){
+  if(!user){openAuth();toast('Jeton yüklemek için önce giriş yapmalısın.');return}
+  $('orderRefCode').textContent='OW-'+user.id.slice(0,6).toUpperCase();
+  $('coinModal').classList.add('show');
+}
+
+function selectPackage(el){
+  document.querySelectorAll('.coin-pkg').forEach(p=>p.classList.remove('selected'));
+  el.classList.add('selected');
+  selectedPkg={coins:Number(el.dataset.coins),price:Number(el.dataset.price)};
+  $('buyCoinBtn').textContent=`${selectedPkg.price} TL — ${selectedPkg.coins} Jeton Ödeme Bildirimi Gönder`;
+}
+
+async function submitCoinOrder(){
+  if(!user)return openAuth();
+  const method=$('payMethod').value;
+  const note=$('paySenderNote').value.trim();
+  if(!note)return toast('Lütfen gönderen ad soyad veya işlem bilgisini yazın.');
+
+  const btn=$('buyCoinBtn');
+  btn.disabled=true;btn.textContent='Gönderiliyor...';
+  try{
+    const {error}=await db.from('coin_orders').insert({
+      user_id:user.id,
+      coins:selectedPkg.coins,
+      amount_tl:selectedPkg.price,
+      payment_method:method,
+      sender_note:note,
+      status:'pending'
+    });
+    if(error)throw error;
+
+    $('paySenderNote').value='';
+    closeModal('coinModal');
+    toast(`${selectedPkg.coins} Jeton (${selectedPkg.price} TL) ödeme bildirimin alındı! Onaylandığında bakiyene eklenecek.`);
+    loadCoinOrders();
+  }catch(e){
+    toast('Ödeme bildirimi hatası: '+(e.message||'Tablo kontrol edilmeli.'));
+  }finally{
+    btn.disabled=false;
+    btn.textContent=`${selectedPkg.price} TL — ${selectedPkg.coins} Jeton Ödeme Bildirimi Gönder`;
+  }
+}
+
+async function loadCoinOrders(){
+  if(!user)return;
+  const {data}=await db.from('coin_orders').select('*').eq('user_id',user.id).order('created_at',{ascending:false}).limit(10);
+  const el=$('coinOrdersList');
+  if(!el)return;
+  if(!data?.length){el.innerHTML='Henüz ödeme talebi bulunmuyor.';return}
+  el.innerHTML=data.map(o=>{
+    const st=o.status==='approved'?'<span style="color:var(--green)">Onaylandı</span>':o.status==='rejected'?'<span style="color:#f87171">Reddedildi</span>':'<span style="color:#fbbf24">Onay Bekliyor</span>';
+    return `<div class="settings-row">
+      <div><b>${o.coins} Jeton (${o.amount_tl} TL)</b><small>${esc(o.payment_method)} · ${new Date(o.created_at).toLocaleDateString('tr-TR')}</small></div>
+      <b>${st}</b>
+    </div>`;
+  }).join('');
+}
+
+/* =========================================================
+   AUTH & PROFILE
+   ========================================================= */
 function authMode(mode){
   authKind=mode;
   $('loginTab').classList.toggle('active',mode==='login');
@@ -771,10 +945,10 @@ async function resetPassword(){
   authMessage(error?error.message:'Şifre yenileme bağlantısı gönderildi.');
 }
 async function logout(){
-  await db.auth.signOut();session=null;user=null;favorites=[];historyRows=[];
-  updateAccount();renderAll();closeModal('authModal');toast('Oturum kapatıldı.');
+  await db.auth.signOut();session=null;user=null;favorites=[];historyRows=[];userCoins=0;unlockedChapterIds=[];
+  updateAccount();updateCoinUI();renderAll();closeModal('authModal');toast('Oturum kapatıldı.');
 }
-async function afterLogin(){updateAccount();await loadProfile();await loadUserData();await loadNotifications()}
+async function afterLogin(){updateAccount();await loadProfile();await loadUserData();await loadNotifications();await loadCoinOrders()}
 function updateAccount(){
   const name=user?.user_metadata?.display_name||user?.email?.split('@')[0]||'Misafir kullanıcı';
   $('sideName').textContent=name;$('sideStatus').textContent=user?'Hesap aktif':'Giriş yapılmadı';
@@ -784,9 +958,12 @@ function updateAccount(){
   $('sideAvatar').textContent=name[0]?.toUpperCase()||'O';$('profileAvatar').textContent=name[0]?.toUpperCase()||'O';
 }
 async function loadProfile(){
-  if(!user)return;const {data}=await db.from('profiles').select('*').eq('user_id',user.id).maybeSingle();
+  if(!user)return;
+  const {data}=await db.from('profiles').select('*').eq('user_id',user.id).maybeSingle();
   if(data){
     $('displayName').value=data.display_name||'';$('avatarUrl').value=data.avatar_url||'';
+    userCoins=Number(data.coins||0);
+    updateCoinUI();
     if(data.avatar_url){
       $('sideAvatar').innerHTML=`<img class="avatar" src="${esc(data.avatar_url)}" onerror="this.remove()">`;
       $('profileAvatar').innerHTML=`<img class="profile-large" src="${esc(data.avatar_url)}" onerror="this.remove()">`;
@@ -801,6 +978,9 @@ async function saveProfile(){
   updateAccount();await loadProfile();toast('Profil güncellendi.');
 }
 
+/* =========================================================
+   DATA & CATALOG
+   ========================================================= */
 function showSkeletons(){
   const skel=Array(6).fill('<div class="skeleton"></div>').join('');
   ['homeGrid','newGrid','exploreGrid'].forEach(id=>{if($(id))$(id).innerHTML=skel});
@@ -815,12 +995,16 @@ async function loadMangas(){
   $('statChapters').textContent=chapCount??'—';renderAll();
 }
 async function loadUserData(){
-  if(!user){favorites=[];historyRows=[];renderAll();return}
-  const [f,h]=await Promise.all([
+  if(!user){favorites=[];historyRows=[];unlockedChapterIds=[];renderAll();return}
+  const [f,h,u]=await Promise.all([
     db.from('favorites').select('manga_id').eq('user_id',user.id),
-    db.from('reading_history').select('manga_id,chapter_id,updated_at,mangas(id,title,cover_url,genre),chapters(id,title,chapter_number)').eq('user_id',user.id).order('updated_at',{ascending:false})
+    db.from('reading_history').select('manga_id,chapter_id,updated_at,mangas(id,title,cover_url,genre),chapters(id,title,chapter_number)').eq('user_id',user.id).order('updated_at',{ascending:false}),
+    db.from('unlocked_chapters').select('chapter_id').eq('user_id',user.id)
   ]);
-  favorites=(f.data||[]).map(x=>x.manga_id);historyRows=h.data||[];renderAll();
+  favorites=(f.data||[]).map(x=>x.manga_id);
+  historyRows=h.data||[];
+  unlockedChapterIds=(u.data||[]).map(x=>String(x.chapter_id));
+  renderAll();
 }
 
 function renderSpotlight(list){
@@ -915,7 +1099,8 @@ function renderAll(){
   gridInto('latestGrid',byNewest);
   gridInto('newGrid',byNewest.slice(0,6));
   gridInto('exploreGrid',sortList(byNewest));
-  $('statManga').textContent=mangas.length;$('statFav').textContent=favorites.length;$('statHistory').textContent=historyRows.length;
+  $('statManga').textContent=mangas.length;$('statFav').textContent=favorites.length;
+  updateCoinUI();
   const favBadge=$('navFavBadge');favBadge.textContent=favorites.length;favBadge.classList.toggle('hide',!favorites.length);
   renderContinueReading();
   const currentGenre=$('genreFilter').value;
@@ -959,10 +1144,69 @@ function renderHistory(){
   el.innerHTML=valid.length?valid.map((r,i)=>card(r.mangas,i,`resumeManga('${esc(r.mangas.id)}','${esc(r.chapter_id)}')`,r.chapters?('Bölüm '+r.chapters.chapter_number):'Devam Et')).join(''):'<div class="empty"><b>Okuma geçmişin boş.</b>Bir seri okumaya başladığında burada görünecek.</div>';
 }
 
+/* =========================================================
+   CHAPTER LOCK & UNLOCK FLOW
+   ========================================================= */
+function isChapterLocked(ch){
+  const cost=Number(ch?.coin_cost||0);
+  if(cost<=0)return false;
+  return !unlockedChapterIds.includes(String(ch.id));
+}
+
+function tryOpenChapter(chId){
+  const ch=chapters.find(c=>String(c.id)===String(chId));
+  if(!ch)return readChapter(chId);
+  if(!isChapterLocked(ch))return readChapter(chId);
+
+  if(!user){openAuth();toast('Kilitli bölümü açmak için giriş yapmalısın.');return}
+  pendingUnlockChapter=ch;
+  $('unlockTitle').textContent=ch.title||('Bölüm '+ch.chapter_number);
+  $('unlockCostText').textContent=`${ch.coin_cost} Jeton`;
+  $('unlockBalanceText').textContent=`${userCoins} Jeton`;
+  $('unlockModal').classList.add('show');
+}
+
+async function confirmUnlockChapter(){
+  if(!pendingUnlockChapter||!user)return;
+  const cost=Number(pendingUnlockChapter.coin_cost||0);
+  if(userCoins<cost){
+    closeModal('unlockModal');
+    toast('Yetersiz jeton bakiyesi! Jeton yükleme ekranına yönlendirildin.');
+    openCoinStore();
+    return;
+  }
+
+  const btn=$('confirmUnlockBtn');
+  btn.disabled=true;btn.textContent='Açılıyor...';
+  try{
+    const newBalance=userCoins-cost;
+    const {error:profErr}=await db.from('profiles').update({coins:newBalance}).eq('user_id',user.id);
+    if(profErr)throw profErr;
+
+    const {error:unErr}=await db.from('unlocked_chapters').insert({
+      user_id:user.id,
+      chapter_id:pendingUnlockChapter.id,
+      coins_spent:cost
+    });
+    if(unErr)throw unErr;
+
+    userCoins=newBalance;
+    unlockedChapterIds.push(String(pendingUnlockChapter.id));
+    updateCoinUI();
+    closeModal('unlockModal');
+    toast(`Bölüm açıldı! (-${cost} Jeton)`);
+    readChapter(pendingUnlockChapter.id);
+  }catch(e){
+    toast('Bölüm açılamadı: '+(e.message||'Hata oluştu.'));
+  }finally{
+    btn.disabled=false;btn.textContent='Kilidi Aç ve Oku';
+  }
+}
+
 async function resumeManga(mangaId,chapterId){
   activeManga=mangas.find(m=>String(m.id)===String(mangaId));
   const {data}=await db.from('chapters').select('*').eq('manga_id',mangaId).order('chapter_number',{ascending:true});
-  chapters=data||[];await readChapter(chapterId);
+  chapters=data||[];tryOpenChapter(chapterId);
 }
 
 async function openManga(id){
@@ -987,7 +1231,7 @@ async function openManga(id){
         </div>
         <p>${esc(activeManga.description||'Bu serinin açıklaması henüz eklenmemiş. Bölümleri aşağıdan keşfedebilirsin.')}</p>
         <div class="toolbar">
-          <button class="primary" onclick="${lastChapId?`readChapter('${esc(lastChapId)}')`:'startFirstChapter()'}">${lastChapId?'▶ Kaldığın Yerden Devam Et':'▶ Okumaya Başla'}</button>
+          <button class="primary" onclick="${lastChapId?`tryOpenChapter('${esc(lastChapId)}')`:'startFirstChapter()'}">${lastChapId?'▶ Kaldığın Yerden Devam Et':'▶ Okumaya Başla'}</button>
           <button class="ghost" onclick="toggleFavorite('${esc(activeManga.id)}')">${isFav?'♥ Favorilerde':'♡ Favori'}</button>
           <button class="ghost" onclick="openRating('${esc(activeManga.id)}')">✦ Puanla</button>
         </div>
@@ -1013,7 +1257,11 @@ function renderChapterButtons(list,lastChapId){
   if(!list.length)return '<div class="empty">Bölüm bulunamadı.</div>';
   return list.map(c=>{
     const isLast=String(c.id)===String(lastChapId);
-    return `<button class="chapter ${isLast?'read':''}" onclick="readChapter('${esc(c.id)}')"><span>${esc(c.title||('Bölüm '+c.chapter_number))} ${isLast?'<small style="color:var(--green)">(Son okunan)</small>':''}</span><small>Oku →</small></button>`;
+    const locked=isChapterLocked(c);
+    return `<button class="chapter ${isLast?'read':''} ${locked?'locked':''}" onclick="tryOpenChapter('${esc(c.id)}')">
+      <span>${locked?'🔒 ':''}${esc(c.title||('Bölüm '+c.chapter_number))} ${isLast?'<small style="color:var(--green)">(Son okunan)</small>':''}</span>
+      ${locked?`<span class="coin-tag">🪙 ${c.coin_cost} Jeton</span>`:'<small>Oku →</small>'}
+    </button>`;
   }).join('');
 }
 function filterChapters(q){
@@ -1027,19 +1275,23 @@ function reverseChapters(){
   const hist=historyRows.find(h=>String(h.manga_id)===String(activeManga?.id));
   $('modalChapterList').innerHTML=renderChapterButtons(list,hist?.chapter_id);
 }
-function startFirstChapter(){if(chapters[0])readChapter(chapters[0].id);else toast('Bu seride henüz bölüm yok.')}
+function startFirstChapter(){if(chapters[0])tryOpenChapter(chapters[0].id);else toast('Bu seride henüz bölüm yok.')}
+
+function handleChapterSelect(id){tryOpenChapter(id)}
 
 async function readChapter(id){
   stopAutoScroll();$('readerSettingsPop').classList.remove('show');
   activeChapter=chapters.find(c=>String(c.id)===String(id));
   if(!activeChapter){const {data}=await db.from('chapters').select('*').eq('id',id).maybeSingle();activeChapter=data}
   if(!activeChapter)return;
+  if(isChapterLocked(activeChapter))return tryOpenChapter(id);
+
   const {data}=await db.from('pages').select('*').eq('chapter_id',id).order('page_number',{ascending:true});
   currentPages=data||[];currentPageIndex=0;closeModal('detailModal');
   $('readerTitle').textContent=activeManga?.title||'Seri';
   $('readerSubTitle').textContent=activeChapter.title||('Bölüm '+activeChapter.chapter_number);
   $('endCardTitle').textContent=(activeChapter.title||('Bölüm '+activeChapter.chapter_number))+' Tamamlandı';
-  $('readerChapterSelect').innerHTML=chapters.map(c=>`<option value="${esc(c.id)}" ${String(c.id)===String(id)?'selected':''}>${esc(c.title||('Bölüm '+c.chapter_number))}</option>`).join('');
+  $('readerChapterSelect').innerHTML=chapters.map(c=>`<option value="${esc(c.id)}" ${String(c.id)===String(id)?'selected':''}>${isChapterLocked(c)?'🔒 ':''}${esc(c.title||('Bölüm '+c.chapter_number))}</option>`).join('');
   $('reader').classList.add('show');$('reader').classList.remove('hud-hidden');document.body.style.overflow='hidden';
   renderReaderStage();loadComments(activeManga.id,'readerCommentList');
   if(user&&activeManga){
@@ -1107,7 +1359,7 @@ function toggleReaderDrawer(){$('readerDrawer').classList.toggle('open')}
 function stepChapter(dir){
   if(!activeChapter||!chapters.length)return;
   const idx=chapters.findIndex(c=>String(c.id)===String(activeChapter.id));const target=chapters[idx+dir];
-  if(target)readChapter(target.id);else toast(dir>0?'Son bölümdesiniz.':'İlk bölümdesiniz.');
+  if(target)tryOpenChapter(target.id);else toast(dir>0?'Son bölümdesiniz.':'İlk bölümdesiniz.');
 }
 function toggleAutoScroll(on){if(on){if(readMode!=='webtoon')setReadMode('webtoon');autoScrollTimer=setInterval(()=>{$('reader').scrollBy(0,2)},16)}else stopAutoScroll()}
 function stopAutoScroll(){if(autoScrollTimer){clearInterval(autoScrollTimer);autoScrollTimer=null}if($('autoScrollSwitch'))$('autoScrollSwitch').checked=false}
@@ -1161,12 +1413,12 @@ async function loadNotifications(){
     $('topNotifDot').style.display='none';navBadge.classList.add('hide');
   }
 }
-function renderProfile(){updateAccount()}
+function renderProfile(){updateAccount();updateCoinUI()}
 
 async function init(){
   loadSettings();const {data}=await db.auth.getSession();session=data.session;user=session?.user||null;
   updateAccount();await loadMangas();if(user)await afterLogin();else renderAll();
-  db.auth.onAuthStateChange((_event,s)=>{session=s;user=s?.user||null;updateAccount();if(user)afterLogin();else{favorites=[];historyRows=[];renderAll()}});
+  db.auth.onAuthStateChange((_event,s)=>{session=s;user=s?.user||null;updateAccount();if(user)afterLogin();else{favorites=[];historyRows=[];userCoins=0;unlockedChapterIds=[];updateCoinUI();renderAll()}});
 }
 init();
 </script>
