@@ -7,40 +7,174 @@
 <meta name="theme-color" content="#090914">
 <title>OTAKU WORLD</title>
 <style>
-:root{--bg:#090914;--panel:#171326;--purple:#a855f7;--light:#d8b4fe;--text:#fff;--muted:#b8abc9}
+:root{
+ --bg:#090914;
+ --panel:#171326;
+ --panel2:#211833;
+ --purple:#a855f7;
+ --light:#d8b4fe;
+ --text:#fff;
+ --muted:#aaa0bd;
+ --border:#38264e;
+}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth}
-body{margin:0;background:var(--bg);color:var(--text);font-family:system-ui,sans-serif}
-header{position:sticky;top:0;z-index:5;background:#090914ed;border-bottom:1px solid #302344}
-nav{max-width:1100px;margin:auto;padding:14px 18px;display:flex;justify-content:space-between;gap:14px}
-.logo{font-weight:900;letter-spacing:2px;color:var(--light);font-size:20px;text-decoration:none}
-nav a{color:#eee;text-decoration:none;margin-left:12px}
-.hero{max-width:1100px;margin:28px auto;padding:50px 24px;border:1px solid #493064;border-radius:22px;background:radial-gradient(ellipse at 80% 20%,#54237c,transparent 42%),linear-gradient(135deg,#1c1230,#0d1025 70%);text-align:center}
-.hero h1{font-size:clamp(32px,7vw,58px);margin:0 0 10px;color:#e9d5ff}
-.hero p{color:#d5c6e7}
-.btn{display:inline-block;background:var(--purple);color:white;border:0;border-radius:999px;padding:11px 20px;font-weight:700;cursor:pointer}
-main{max-width:1100px;margin:auto;padding:10px 18px 60px}
-.section-title{font-size:23px;margin:28px 0 14px;color:var(--light)}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:16px}
-.card{background:var(--panel);border:1px solid #302344;border-radius:15px;overflow:hidden}
-.cover{height:190px;width:100%;object-fit:cover;background:linear-gradient(145deg,#3c1c59,#111a37)}
-.cover-placeholder{height:190px;display:grid;place-items:center;text-align:center;padding:12px;background:linear-gradient(145deg,#3c1c59,#111a37);color:#f3e8ff;font-weight:900}
+body{
+ margin:0;background:var(--bg);color:var(--text);
+ font-family:system-ui,sans-serif;
+}
+button,input,select{font:inherit}
+button{cursor:pointer}
+header{
+ position:sticky;top:0;z-index:20;
+ background:#090914ed;backdrop-filter:blur(15px);
+ border-bottom:1px solid var(--border);
+}
+nav{
+ max-width:1200px;margin:auto;padding:15px 20px;
+ display:flex;justify-content:space-between;
+ align-items:center;gap:15px;
+}
+.logo{
+ font-size:22px;font-weight:1000;letter-spacing:2px;
+ color:var(--light);text-decoration:none;
+}
+.nav-links{display:flex;gap:18px;flex-wrap:wrap}
+.nav-links a{color:#eee;text-decoration:none;font-size:14px}
+.nav-links a:hover{color:var(--light)}
+.hero{
+ max-width:1200px;margin:25px auto;padding:65px 25px;
+ border:1px solid #593578;border-radius:24px;
+ background:
+ radial-gradient(ellipse at 80% 20%,#7628aa88,transparent 45%),
+ radial-gradient(ellipse at 10% 100%,#322b8b66,transparent 45%),
+ linear-gradient(135deg,#211332,#0c1025);
+ text-align:center;
+}
+.hero-tag{
+ display:inline-block;background:#a855f733;
+ border:1px solid #a855f788;border-radius:30px;
+ padding:7px 15px;color:#e9d5ff;font-size:12px;
+}
+.hero h1{
+ font-size:clamp(38px,8vw,70px);
+ margin:18px 0 8px;color:#f3e8ff;
+ text-shadow:0 0 30px #a855f7;
+}
+.hero p{color:#d5c6e7;margin-bottom:25px}
+.btn{
+ background:linear-gradient(135deg,#9333ea,#c026d3);
+ color:white;border:0;border-radius:12px;
+ padding:11px 19px;font-weight:750;
+}
+.btn:hover{filter:brightness(1.15)}
+.btn.secondary{
+ background:#211833;border:1px solid var(--border);
+}
+main{max-width:1200px;margin:auto;padding:10px 20px 60px}
+.section-title{
+ font-size:23px;color:var(--light);
+ margin:35px 0 16px;
+}
+.toolbar{
+ display:grid;grid-template-columns:2fr 1fr 1fr auto;
+ gap:10px;margin:18px 0;
+}
+.toolbar input,.toolbar select{
+ width:100%;min-width:0;
+ background:var(--panel);color:white;
+ border:1px solid var(--border);
+ border-radius:12px;padding:13px;
+ outline:none;
+}
+.toolbar input:focus,.toolbar select:focus{
+ border-color:var(--purple);
+}
+.toolbar select option{background:var(--panel)}
+.grid{
+ display:grid;
+ grid-template-columns:repeat(auto-fill,minmax(155px,1fr));
+ gap:17px;
+}
+.card{
+ background:var(--panel);
+ border:1px solid var(--border);
+ border-radius:15px;overflow:hidden;
+ transition:.2s;
+}
+.card:hover{
+ transform:translateY(-4px);
+ border-color:var(--purple);
+ box-shadow:0 8px 25px #a855f722;
+}
+.cover,.cover-placeholder{
+ width:100%;height:210px;object-fit:cover;
+ background:linear-gradient(145deg,#54237c,#111a37);
+}
+.cover-placeholder{
+ display:grid;place-items:center;
+ text-align:center;padding:12px;
+ color:#f3e8ff;font-weight:900;
+}
 .card-body{padding:13px}
-.card h3{margin:0 0 5px;font-size:16px}
+.card h3{margin:0 0 7px;font-size:16px}
 .meta{color:var(--muted);font-size:13px}
-.reader{display:none;margin-top:28px}
+.card .btn{width:100%;margin-top:9px}
+.empty{
+ padding:30px;text-align:center;
+ background:var(--panel);border-radius:14px;
+ color:var(--muted);
+}
+.reader{display:none;margin-top:30px}
 .reader.active{display:block}
-.reader-pages{max-width:720px;margin:18px auto;background:#111}
-.reader-pages img{display:block;width:100%;height:auto}
-.page-message{padding:30px;text-align:center;color:var(--light)}
-.chapter-list{display:flex;flex-direction:column;gap:10px}
-.chapter-button{width:100%;text-align:left;background:var(--panel);color:white;border:1px solid #493064;border-radius:10px;padding:15px;cursor:pointer}
-.notice{color:var(--muted);font-size:13px;line-height:1.6;margin-top:24px}
-footer{text-align:center;color:#847894;border-top:1px solid #302344;padding:24px}
-@media(max-width:520px){
-nav{flex-direction:column}
-.hero{margin:18px 12px;padding:38px 16px}
-.cover,.cover-placeholder{height:165px}
+.reader-top{
+ display:flex;justify-content:space-between;
+ align-items:center;gap:12px;flex-wrap:wrap;
+}
+.chapter-list{display:flex;flex-direction:column;gap:9px}
+.chapter-button{
+ width:100%;text-align:left;
+ background:var(--panel);color:white;
+ border:1px solid var(--border);
+ border-radius:11px;padding:15px;
+}
+.chapter-button:hover{
+ border-color:var(--purple);background:var(--panel2);
+}
+.reader-pages{
+ max-width:850px;margin:20px auto;
+ background:#050509;
+}
+.reader-pages img{
+ display:block;width:100%;height:auto;
+ margin:0 auto;
+}
+.reader-pages img.broken{display:none}
+.reader-controls{
+ display:flex;justify-content:center;gap:10px;
+ margin:20px 0;flex-wrap:wrap;
+}
+.notice{
+ color:var(--muted);font-size:12px;
+ line-height:1.7;margin-top:35px;
+}
+footer{
+ text-align:center;color:#847894;
+ border-top:1px solid var(--border);
+ padding:25px;
+}
+.hidden{display:none!important}
+@media(max-width:700px){
+ .toolbar{grid-template-columns:1fr 1fr}
+ .toolbar input{grid-column:1/-1}
+ .hero{margin:15px;padding:45px 16px}
+ nav{align-items:flex-start;flex-direction:column}
+ .nav-links{gap:13px}
+ .cover,.cover-placeholder{height:185px}
+}
+@media(max-width:390px){
+ .grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .cover,.cover-placeholder{height:165px}
 }
 </style>
 </head>
@@ -48,35 +182,65 @@ nav{flex-direction:column}
 
 <header>
 <nav>
-<a class="logo" href="#" onclick="showHome()">OTAKU WORLD</a>
-<div>
-<a href="#library">Kütüphane</a>
+<a class="logo" href="#" onclick="showHome();return false">OTAKU WORLD</a>
+<div class="nav-links">
+<a href="#home">Ana Sayfa</a>
 <a href="#latest">Son Eklenenler</a>
+<a href="#library">Kütüphane</a>
 </div>
 </nav>
 </header>
 
 <section class="hero" id="home">
+<span class="hero-tag">ANIME • MANGA • KEŞİF</span>
 <h1>OTAKU WORLD</h1>
-<p>Manga dünyasını keşfet. Yeni hikâyeler bul.</p>
-<a class="btn" href="#library">Mangaları Keşfet</a>
+<p>Yeni dünyalar keşfet. Yeni hikâyelere dal.</p>
+<button class="btn" onclick="goLibrary()">MANGALARI KEŞFET →</button>
 </section>
 
 <main>
+
 <section id="latest">
-<h2 class="section-title">✨ Son Eklenenler</h2>
+<h2 class="section-title">✦ Son Eklenenler</h2>
 <div class="grid" id="latestGrid"></div>
+</section>
+
+<section id="popular">
+<h2 class="section-title">🔥 Öne Çıkan Mangalar</h2>
+<div class="grid" id="popularGrid"></div>
 </section>
 
 <section id="library">
 <h2 class="section-title">📚 Manga Kütüphanesi</h2>
+
+<div class="toolbar">
+<input id="searchInput" type="search"
+placeholder="Manga adı ara..."
+oninput="filterMangas()">
+
+<select id="genreFilter" onchange="filterMangas()">
+<option value="">Bütün türler</option>
+</select>
+
+<select id="sortFilter" onchange="filterMangas()">
+<option value="new">En yeni</option>
+<option value="old">En eski</option>
+<option value="az">A - Z</option>
+<option value="za">Z - A</option>
+</select>
+
+<button class="btn secondary" onclick="clearFilters()">Temizle</button>
+</div>
+
 <p id="status" class="meta">Mangalar yükleniyor...</p>
 <div class="grid" id="libraryGrid"></div>
 </section>
 
 <section class="reader" id="reader">
+<div class="reader-top">
 <h2 class="section-title" id="readerTitle">Manga</h2>
-<button class="btn" onclick="showLibrary()">← Kütüphaneye dön</button>
+<button class="btn secondary" onclick="showLibrary()">← Geri dön</button>
+</div>
 
 <h3 class="section-title">Bölümler</h3>
 <div class="chapter-list" id="chapterList"></div>
@@ -85,219 +249,281 @@ nav{flex-direction:column}
 </section>
 
 <p class="notice">
-Yalnızca sana ait olan veya yayınlama iznin bulunan eserleri yayınla.
+OTAKU WORLD • Yalnızca yayınlama iznin bulunan eserleri paylaş.
 </p>
+
 </main>
 
-<footer>© <span id="year"></span> OTAKU WORLD</footer>
+<footer>
+© <span id="year"></span> OTAKU WORLD
+</footer>
 
 <script>
-/* SUPABASE BILGILERI */
-const SUPABASE_URL = "https://jbcmvzzuxijvxvxtscdf.supabase.co";
-const SUPABASE_KEY = "sb_publishable_8L2q32oYL-M9j4X3cwMIDA_V_9V-zzA";
+const SUPABASE_URL="https://jbcmvzzuxijvxvxtscdf.supabase.co";
+const SUPABASE_KEY="sb_publishable_8L2q32oYL-M9j4X3cwMIDA_V_9V-zzA";
 
-let mangas = [];
-let selectedManga = null;
+let mangas=[];
+let selectedManga=null;
 
-document.getElementById("year").textContent =
+document.getElementById("year").textContent=
 new Date().getFullYear();
 
 function headers(){
  return {
-  "apikey": SUPABASE_KEY,
-  "Authorization": "Bearer " + SUPABASE_KEY
+  "apikey":SUPABASE_KEY,
+  "Authorization":"Bearer "+SUPABASE_KEY
  };
 }
 
 async function api(path){
- const response = await fetch(
-  SUPABASE_URL + "/rest/v1/" + path,
+ const response=await fetch(
+  SUPABASE_URL+"/rest/v1/"+path,
   {headers:headers()}
  );
 
  if(!response.ok){
-  throw new Error("Veri alınamadı: " + response.status);
+  throw new Error("Veri alınamadı: "+response.status);
  }
 
  return await response.json();
 }
 
+function imageUrl(path){
+ if(!path)return "";
+ return path.startsWith("http")
+  ?path
+  :SUPABASE_URL+"/storage/v1/object/public/manga-images/"+path;
+}
+
 function makeCover(m){
  if(m.cover_url){
-  const img = document.createElement("img");
-  img.className = "cover";
-  img.src = m.cover_url.startsWith("http")
-   ? m.cover_url
-   : SUPABASE_URL + "/storage/v1/object/public/manga-images/" + m.cover_url;
-  img.alt = m.title;
-  img.loading = "lazy";
-  img.onerror = () => {
-   const placeholder = document.createElement("div");
-   placeholder.className = "cover-placeholder";
-   placeholder.textContent = m.title;
-   img.replaceWith(placeholder);
+  const img=document.createElement("img");
+  img.className="cover";
+  img.src=imageUrl(m.cover_url);
+  img.alt=m.title;
+  img.loading="lazy";
+
+  img.onerror=()=>{
+   const div=document.createElement("div");
+   div.className="cover-placeholder";
+   div.textContent=m.title;
+   img.replaceWith(div);
   };
   return img;
  }
 
- const div = document.createElement("div");
- div.className = "cover-placeholder";
- div.textContent = m.title;
+ const div=document.createElement("div");
+ div.className="cover-placeholder";
+ div.textContent=m.title;
  return div;
 }
 
 function makeCard(m){
- const article = document.createElement("article");
- article.className = "card";
+ const article=document.createElement("article");
+ article.className="card";
 
  article.appendChild(makeCover(m));
 
- const body = document.createElement("div");
- body.className = "card-body";
+ const body=document.createElement("div");
+ body.className="card-body";
 
- const title = document.createElement("h3");
- title.textContent = m.title;
+ const title=document.createElement("h3");
+ title.textContent=m.title;
 
- const genre = document.createElement("p");
- genre.className = "meta";
- genre.textContent = m.genre || "Tür belirtilmemiş";
+ const genre=document.createElement("p");
+ genre.className="meta";
+ genre.textContent=m.genre||"Tür belirtilmemiş";
 
- const button = document.createElement("button");
- button.className = "btn";
- button.textContent = "Oku";
- button.onclick = () => openManga(m);
+ const button=document.createElement("button");
+ button.className="btn";
+ button.textContent="Oku";
+ button.onclick=()=>openManga(m);
 
- body.append(title, genre, button);
+ body.append(title,genre,button);
  article.appendChild(body);
 
  return article;
 }
 
+function renderGrid(elementId,list,message){
+ const grid=document.getElementById(elementId);
+ grid.replaceChildren();
+
+ if(!list.length){
+  const empty=document.createElement("div");
+  empty.className="empty";
+  empty.textContent=message;
+  grid.appendChild(empty);
+  return;
+ }
+
+ list.forEach(m=>grid.appendChild(makeCard(m)));
+}
+
+function setupGenres(){
+ const select=document.getElementById("genreFilter");
+ select.replaceChildren();
+
+ const all=document.createElement("option");
+ all.value="";
+ all.textContent="Bütün türler";
+ select.appendChild(all);
+
+ const genres=[...new Set(
+  mangas.map(m=>m.genre)
+   .filter(Boolean)
+   .flatMap(g=>g.split(",").map(x=>x.trim()))
+ )].sort((a,b)=>a.localeCompare(b,"tr"));
+
+ genres.forEach(genre=>{
+  const option=document.createElement("option");
+  option.value=genre.toLocaleLowerCase("tr");
+  option.textContent=genre;
+  select.appendChild(option);
+ });
+}
+
+function filterMangas(){
+ const query=document.getElementById("searchInput")
+  .value.trim().toLocaleLowerCase("tr");
+
+ const genre=document.getElementById("genreFilter").value;
+ const sort=document.getElementById("sortFilter").value;
+
+ let filtered=mangas.filter(m=>{
+  const title=(m.title||"").toLocaleLowerCase("tr");
+  const genres=(m.genre||"")
+   .split(",").map(x=>x.trim().toLocaleLowerCase("tr"));
+
+  return title.includes(query)&&
+   (!genre||genres.includes(genre));
+ });
+
+ if(sort==="az")filtered.sort((a,b)=>a.title.localeCompare(b.title,"tr"));
+ if(sort==="za")filtered.sort((a,b)=>b.title.localeCompare(a.title,"tr"));
+ if(sort==="old")filtered.reverse();
+
+ document.getElementById("status").textContent=
+  filtered.length+" manga bulundu.";
+
+ renderGrid("libraryGrid",filtered,"Aramana uygun manga bulunamadı.");
+}
+
+function clearFilters(){
+ document.getElementById("searchInput").value="";
+ document.getElementById("genreFilter").value="";
+ document.getElementById("sortFilter").value="new";
+ filterMangas();
+}
+
 async function loadMangas(){
- const status = document.getElementById("status");
+ const status=document.getElementById("status");
 
  try{
-  if(SUPABASE_URL === "API_URL_BURAYA" ||
-     SUPABASE_KEY === "PUBLISHABLE_KEY_BURAYA"){
-   status.textContent = "Önce Supabase bağlantı bilgilerini eklemelisin.";
-   return;
-  }
+  mangas=await api("mangas?select=*&order=created_at.desc");
 
-  mangas = await api(
-   "mangas?select=*&order=created_at.desc"
-  );
+  setupGenres();
 
-  const library = document.getElementById("libraryGrid");
-  const latest = document.getElementById("latestGrid");
+  status.textContent=mangas.length+" manga bulundu.";
 
-  library.replaceChildren();
-  latest.replaceChildren();
+  renderGrid("libraryGrid",mangas,"Henüz manga eklenmemiş.");
+  renderGrid("latestGrid",mangas.slice(0,4),"Henüz manga eklenmemiş.");
 
-  if(mangas.length === 0){
-   status.textContent = "Henüz manga eklenmemiş.";
-   return;
-  }
-
-  status.textContent = mangas.length + " manga bulundu.";
-
-  mangas.forEach(m => {
-   library.appendChild(makeCard(m));
-  });
-
-  mangas.slice(0,3).forEach(m => {
-   latest.appendChild(makeCard(m));
-  });
+  // Popülerlik verisi henüz olmadığı için
+  // öne çıkanlar en yeni eklenenlerden gösterilir.
+  renderGrid("popularGrid",mangas.slice(0,4),"Henüz manga eklenmemiş.");
 
  }catch(error){
-  status.textContent =
-   "Bağlantı hatası: " + error.message;
+  status.textContent="Bağlantı hatası: "+error.message;
  }
 }
 
 async function openManga(m){
- selectedManga = m;
+ selectedManga=m;
 
  document.getElementById("reader").classList.add("active");
- document.getElementById("readerTitle").textContent = m.title;
+ document.getElementById("readerTitle").textContent=m.title;
  document.getElementById("chapterList").replaceChildren();
  document.getElementById("pageArea").replaceChildren();
-
  document.getElementById("reader").scrollIntoView();
 
- const list = document.getElementById("chapterList");
+ const list=document.getElementById("chapterList");
+ list.textContent="Bölümler yükleniyor...";
 
  try{
-  const chapters = await api(
-   "chapters?select=*&manga_id=eq." +
-   encodeURIComponent(m.id) +
+  const chapters=await api(
+   "chapters?select=*&manga_id=eq."+
+   encodeURIComponent(m.id)+
    "&order=chapter_number.asc"
   );
 
-  if(chapters.length === 0){
-   list.textContent = "Bu mangada henüz bölüm yok.";
+  list.replaceChildren();
+
+  if(!chapters.length){
+   list.textContent="Bu mangada henüz bölüm yok.";
    return;
   }
 
-  chapters.forEach(chapter => {
-   const button = document.createElement("button");
-   button.className = "chapter-button";
-   button.textContent = chapter.title;
-   button.onclick = () => loadPages(chapter);
+  chapters.forEach(chapter=>{
+   const button=document.createElement("button");
+   button.className="chapter-button";
+   button.textContent=chapter.title;
+   button.onclick=()=>loadPages(chapter);
    list.appendChild(button);
   });
 
  }catch(error){
-  list.textContent = "Bölümler yüklenemedi: " + error.message;
+  list.textContent="Bölümler yüklenemedi: "+error.message;
  }
 }
 
 async function loadPages(chapter){
- const area = document.getElementById("pageArea");
+ const area=document.getElementById("pageArea");
  area.replaceChildren();
 
- const heading = document.createElement("h3");
- heading.className = "section-title";
- heading.textContent = chapter.title;
+ const heading=document.createElement("h3");
+ heading.className="section-title";
+ heading.textContent=chapter.title;
  area.appendChild(heading);
 
- const pages = document.createElement("div");
- pages.className = "reader-pages";
+ const pages=document.createElement("div");
+ pages.className="reader-pages";
  area.appendChild(pages);
 
  try{
-  const results = await api(
-   "pages?select=*&chapter_id=eq." +
-   encodeURIComponent(chapter.id) +
+  const results=await api(
+   "pages?select=*&chapter_id=eq."+
+   encodeURIComponent(chapter.id)+
    "&order=page_number.asc"
   );
 
-  if(results.length === 0){
-   pages.textContent = "Bu bölümde henüz sayfa yok.";
+  if(!results.length){
+   pages.textContent="Bu bölümde henüz sayfa yok.";
    return;
   }
 
-  results.forEach(page => {
-   const img = document.createElement("img");
-
-   img.loading = "lazy";
-   img.alt = "Manga sayfası " + page.page_number;
-
-   img.src = page.image_url.startsWith("http")
-    ? page.image_url
-    : SUPABASE_URL + "/storage/v1/object/public/manga-images/" + page.image_url;
-
+  results.forEach(page=>{
+   const img=document.createElement("img");
+   img.loading="lazy";
+   img.alt="Manga sayfası "+page.page_number;
+   img.src=imageUrl(page.image_url);
+   img.onerror=()=>img.classList.add("broken");
    pages.appendChild(img);
   });
 
   area.scrollIntoView({behavior:"smooth"});
 
  }catch(error){
-  pages.textContent = "Sayfalar yüklenemedi: " + error.message;
+  pages.textContent="Sayfalar yüklenemedi: "+error.message;
  }
 }
 
 function showLibrary(){
  document.getElementById("reader").classList.remove("active");
+ document.getElementById("library").scrollIntoView({behavior:"smooth"});
+}
+
+function goLibrary(){
  document.getElementById("library").scrollIntoView({behavior:"smooth"});
 }
 
