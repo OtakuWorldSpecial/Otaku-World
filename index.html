@@ -204,6 +204,12 @@ body.compact .cover-wrap{border-radius:11px}
 .chapter small{color:var(--muted)}
 .coin-tag{background:#fbbf2422;color:#fde68a;border:1px solid #fbbf2455;padding:3px 8px;border-radius:7px;font-size:11px;font-weight:800}
 
+/* Admin Orders Row */
+.order-card{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:12px;border:1px solid var(--line);border-radius:12px;background:#0d0b16;margin-bottom:8px;font-size:12px}
+.btn-sm{padding:6px 11px;border-radius:8px;font-size:11px;font-weight:800;border:0}
+.btn-ok{background:#10b981;color:#052e16}
+.btn-no{background:#ef444422;color:#fca5a5;border:1px solid #ef444455}
+
 /* Pro Reader */
 .reader{position:fixed;inset:0;z-index:120;background:#050408;display:none;overflow-y:auto;user-select:none}
 .reader.show{display:block}
@@ -336,6 +342,7 @@ body.light .continue-card{background:linear-gradient(135deg,#f3e8ff,#fff)}
   <button onclick="openCoinStore()"><span class="ico">🪙</span>Jeton Yükle</button>
   <button data-page="profile"><span class="ico">◉</span>Profilim</button>
   <button data-page="settings"><span class="ico">⚙</span>Ayarlar</button>
+  <button onclick="openAdminStudio()" style="color:#d8b4fe"><span class="ico">✦</span>İçerik Stüdyosu</button>
  </nav>
  <div class="sidebar-bottom">
   <div class="side-card"><b>🪙 JETON MAĞAZASI</b><p>Özel ve erken erişim bölümleri açmak için hesabına jeton yükle.</p><button onclick="openCoinStore()">Jeton Satın Al</button></div>
@@ -547,6 +554,58 @@ body.light .continue-card{background:linear-gradient(135deg,#f3e8ff,#fff)}
   <button onclick="setPage('favorites')"><span>♡</span>Favoriler</button>
   <button onclick="setPage('profile')"><span>◉</span>Profil</button>
 </nav>
+
+<!-- ADMIN / CONTENT STUDIO MODAL -->
+<div class="modal" id="adminModal">
+  <div class="modal-box" style="width:min(660px,100%)">
+    <button class="close" onclick="closeModal('adminModal')">×</button>
+    <div class="eyebrow">YÖNETİM MERKEZİ</div>
+    <h2>İçerik & Jeton Stüdyosu</h2>
+    <p>Yeni seri oluştur, bölümlere jeton ücreti belirle ve gelen ödeme taleplerini onayla.</p>
+
+    <div class="tabs">
+      <button class="active" id="admTabSeries" onclick="switchAdminTab('series')">+ Yeni Seri</button>
+      <button id="admTabChapter" onclick="switchAdminTab('chapter')">+ Bölüm & Sayfa</button>
+      <button id="admTabOrders" onclick="switchAdminTab('orders')">🪙 Jeton Siparişleri</button>
+    </div>
+
+    <!-- Tab 1: New Series -->
+    <div id="admPaneSeries" class="formgrid">
+      <label>Seri Başlığı *<input id="admMangaTitle" placeholder="Örn: Solo Leveling"></label>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px">
+        <label>Tür<input id="admMangaGenre" placeholder="Aksiyon, Fantastik"></label>
+        <label>Durum
+          <select id="admMangaStatus">
+            <option value="ongoing">Devam Ediyor</option>
+            <option value="completed">Tamamlandı</option>
+          </select>
+        </label>
+      </div>
+      <label>Kapak Görseli URL<input id="admMangaCover" placeholder="https://..."></label>
+      <label>Açıklama<textarea id="admMangaDesc" placeholder="Seri özeti..."></textarea></label>
+      <button class="primary" id="admSaveMangaBtn" onclick="adminCreateManga()">Seriyi Yayınla</button>
+    </div>
+
+    <!-- Tab 2: New Chapter + Pages -->
+    <div id="admPaneChapter" class="formgrid hide">
+      <label>Seri Seçin *<select id="admChapterManga"></select></label>
+      <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:10px">
+        <label>Bölüm No *<input id="admChapterNum" type="number" step="0.1" placeholder="1"></label>
+        <label>Jeton Ücreti (0=Ücretsiz)<input id="admChapterCost" type="number" value="0" min="0"></label>
+        <label>Bölüm Başlığı<input id="admChapterTitle" placeholder="Opsiyonel"></label>
+      </div>
+      <label>Sayfa Görsel Linkleri (Her satıra 1 URL yapıştırın) *
+        <textarea id="admChapterPages" style="min-height:130px;font-family:monospace;font-size:11.5px" placeholder="https://.../sayfa1.jpg&#10;https://.../sayfa2.jpg&#10;https://.../sayfa3.jpg"></textarea>
+      </label>
+      <button class="primary" id="admSaveChapterBtn" onclick="adminCreateChapter()">Bölümü ve Sayfaları Kaydet</button>
+    </div>
+
+    <!-- Tab 3: Pending Coin Orders -->
+    <div id="admPaneOrders" class="hide">
+      <div id="admOrdersContainer" style="max-height:360px;overflow-y:auto">Yükleniyor...</div>
+    </div>
+  </div>
+</div>
 
 <!-- COIN STORE MODAL -->
 <div class="modal" id="coinModal">
@@ -835,6 +894,114 @@ function loadSettings(){
   $('readerWidth').value=localStorage.getItem('ow_width')||'780';
   $('compactSwitch').checked=localStorage.getItem('ow_compact')==='1';
   applyVisualSettings();
+}
+
+/* =========================================================
+   ADMIN CONTENT STUDIO
+   ========================================================= */
+function openAdminStudio(){
+  if(!user){openAuth();toast('İçerik stüdyosu için giriş yapmalısın.');return}
+  $('admChapterManga').innerHTML=mangas.map(m=>`<option value="${esc(m.id)}">${esc(m.title)}</option>`).join('');
+  switchAdminTab('series');
+  $('adminModal').classList.add('show');
+}
+
+function switchAdminTab(tab){
+  ['series','chapter','orders'].forEach(t=>{
+    $('admTab'+t[0].toUpperCase()+t.slice(1)).classList.toggle('active',t===tab);
+    $('admPane'+t[0].toUpperCase()+t.slice(1)).classList.toggle('hide',t!==tab);
+  });
+  if(tab==='orders')loadAdminOrders();
+}
+
+async function adminCreateManga(){
+  const title=$('admMangaTitle').value.trim();
+  if(!title)return toast('Seri başlığı zorunludur.');
+  const btn=$('admSaveMangaBtn');btn.disabled=true;btn.textContent='Kaydediliyor...';
+  try{
+    const {error}=await db.from('mangas').insert({
+      title,
+      genre:$('admMangaGenre').value.trim()||'Manga',
+      status:$('admMangaStatus').value,
+      cover_url:$('admMangaCover').value.trim()||null,
+      description:$('admMangaDesc').value.trim()||null
+    });
+    if(error)throw error;
+    $('admMangaTitle').value='';$('admMangaGenre').value='';$('admMangaCover').value='';$('admMangaDesc').value='';
+    toast('Yeni seri başarıyla yayınlandı!');
+    await loadMangas();
+    $('admChapterManga').innerHTML=mangas.map(m=>`<option value="${esc(m.id)}">${esc(m.title)}</option>`).join('');
+  }catch(e){toast('Hata: '+(e.message||'Yetki kontrol edilmeli.'))}
+  finally{btn.disabled=false;btn.textContent='Seriyi Yayınla'}
+}
+
+async function adminCreateChapter(){
+  const mangaId=$('admChapterManga').value;
+  const chNum=Number($('admChapterNum').value);
+  const coinCost=Number($('admChapterCost').value||0);
+  const title=$('admChapterTitle').value.trim();
+  const rawPages=$('admChapterPages').value.split('\n').map(s=>s.trim()).filter(Boolean);
+
+  if(!mangaId||!chNum)return toast('Seri ve bölüm numarası zorunludur.');
+  if(!rawPages.length)return toast('En az 1 sayfa görsel URL’si ekleyin.');
+
+  const btn=$('admSaveChapterBtn');btn.disabled=true;btn.textContent='Yükleniyor...';
+  try{
+    const {data:chData,error:chErr}=await db.from('chapters').insert({
+      manga_id:mangaId,
+      chapter_number:chNum,
+      title:title||('Bölüm '+chNum),
+      coin_cost:coinCost
+    }).select().single();
+    if(chErr)throw chErr;
+
+    const pageRows=rawPages.map((url,idx)=>({
+      chapter_id:chData.id,
+      page_number:idx+1,
+      image_url:url
+    }));
+    const {error:pgErr}=await db.from('pages').insert(pageRows);
+    if(pgErr)throw pgErr;
+
+    $('admChapterNum').value=chNum+1;
+    $('admChapterTitle').value='';
+    $('admChapterPages').value='';
+    toast(`Bölüm ${chNum} ve ${pageRows.length} sayfa başarıyla eklendi!`);
+    await loadMangas();
+  }catch(e){toast('Hata: '+(e.message||'Bölüm eklenemedi.'))}
+  finally{btn.disabled=false;btn.textContent='Bölümü ve Sayfaları Kaydet'}
+}
+
+async function loadAdminOrders(){
+  const box=$('admOrdersContainer');
+  box.innerHTML='Siparişler yükleniyor...';
+  const {data,error}=await db.from('coin_orders').select('*').order('created_at',{ascending:false}).limit(30);
+  if(error){box.innerHTML=`<div class="empty">Siparişler okunamadı: ${esc(error.message)}</div>`;return}
+  if(!data?.length){box.innerHTML='<div class="empty">Henüz jeton siparişi yok.</div>';return}
+
+  box.innerHTML=data.map(o=>`
+    <div class="order-card">
+      <div>
+        <b>${o.coins} Jeton — ${o.amount_tl} TL</b>
+        <div style="color:var(--muted);margin-top:3px">${esc(o.sender_note||'Not yok')} (${esc(o.payment_method)})</div>
+        <small style="color:#716984">${new Date(o.created_at).toLocaleString('tr-TR')} · Kod: OW-${String(o.user_id).slice(0,6).toUpperCase()}</small>
+      </div>
+      <div style="display:flex;gap:6px;align-items:center">
+        ${o.status==='pending'
+          ?`<button class="btn-sm btn-ok" onclick="updateOrderStatus('${o.id}','approved')">Onayla</button>
+             <button class="btn-sm btn-no" onclick="updateOrderStatus('${o.id}','rejected')">Reddet</button>`
+          :`<b>${o.status==='approved'?'<span style="color:var(--green)">✓ Onaylandı</span>':'<span style="color:#f87171">✕ Reddedildi</span>'}</b>`
+        }
+      </div>
+    </div>`).join('');
+}
+
+async function updateOrderStatus(orderId,newStatus){
+  const {error}=await db.from('coin_orders').update({status:newStatus}).eq('id',orderId);
+  if(error)return toast('İşlem hatası: '+error.message);
+  toast(newStatus==='approved'?'Sipariş onaylandı ve jetonlar yüklendi!':'Sipariş reddedildi.');
+  loadAdminOrders();
+  await loadProfile();
 }
 
 /* =========================================================
