@@ -5,6 +5,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#090711">
+<link rel="canonical" href="https://OtakuWorld.Com.Tr">
 <title>OTAKU WORLD — Manga & Manhwa Evreni</title>
 <script src="https://cdn.tailwindcss.com"></script>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -70,7 +71,7 @@ body.compact .cover-wrap{border-radius:11px}
 .mobile-menu{display:none}
 .notif-dot{position:absolute;top:6px;right:6px;width:8px;height:8px;border-radius:50%;background:var(--pink);display:none}
 
-/* Easy Access & Link Bar */
+/* Easy Access & Link Bar for Admins and Readers */
 .access-bar{margin-top:14px;padding:12px 16px;border-radius:16px;border:1px solid #a855f744;background:linear-gradient(120deg,#181329,#100d1c);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 .access-bar-left{display:flex;align-items:center;gap:10px;flex-wrap:wrap;min-width:0}
 .access-tag{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:20px;background:#a855f72b;border:1px solid #c084fc55;color:#e9d5ff;font-size:10px;font-weight:900;letter-spacing:.7px}
@@ -398,11 +399,11 @@ body.light .continue-card{background:linear-gradient(135deg,#f3e8ff,#fff)}
   </div>
  </header>
 
- <!-- EASY SHARE & ACCESS BAR FOR ADMIN & READERS -->
+ <!-- EASY SHARE & ACCESS BAR FOR ADMINS AND READERS -->
  <div class="access-bar" id="siteAccessBar">
   <div class="access-bar-left">
     <span class="access-tag">🌐 OTAKU WORLD BAĞLANTISI</span>
-    <span class="access-url" id="currentSiteUrl">https://otakuworld.vercel.app</span>
+    <span class="access-url" id="currentSiteUrl">https://OtakuWorld.Com.Tr</span>
   </div>
   <div class="access-bar-right">
     <button type="button" class="ghost" style="padding:7px 11px" onclick="copySiteLink()">📋 Bağlantıyı Kopyala</button>
@@ -610,7 +611,7 @@ body.light .continue-card{background:linear-gradient(135deg,#f3e8ff,#fff)}
  </section>
 
  <footer class="footer">
-  <span>© 2026 OTAKU WORLD · Hikâyelerin buluşma noktası.</span>
+  <span>© 2026 OTAKU WORLD · https://OtakuWorld.Com.Tr</span>
   <span style="display:flex;gap:12px;align-items:center">
     <a href="#siteAccessBar" onclick="openAccessGuide();return false" style="color:#c084fc;font-weight:700">Admin & Okur Bağlantı Rehberi</a>
     <span>Made for manga lovers ✦</span>
@@ -633,16 +634,16 @@ body.light .continue-card{background:linear-gradient(135deg,#f3e8ff,#fff)}
     <button class="close" onclick="closeModal('guideModal')">×</button>
     <div class="eyebrow">KOLAY ERİŞİM & YAYIN REHBERİ</div>
     <h2>Admin ve Okuyucular İçin Bağlantı</h2>
-    <p>Bu dosyayı yayınladığında hem senin (Admin) hem de okuyucuların tek bir kolay bağlantıyla erişebileceği yapı hazır.</p>
+    <p>Hem senin (Admin) hem de okuyucuların tek bir kolay bağlantıyla erişebileceği resmi adres: <b>https://OtakuWorld.Com.Tr</b></p>
 
     <div class="bank-box" style="border-style:solid;border-color:#67e8f955">
-      <div style="font-weight:800;color:#67e8f9;margin-bottom:6px">🔗 Aktif Bağlantı Adresin</div>
+      <div style="font-weight:800;color:#67e8f9;margin-bottom:6px">🔗 Kolay Bağlantı Adresi</div>
       <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
-        <code id="guideUrlBox" style="flex:1;padding:8px 10px;border-radius:8px;background:#080610;color:#e9d5ff;font-size:12px;overflow-x:auto">https://otakuworld.vercel.app</code>
+        <code id="guideUrlBox" style="flex:1;padding:8px 10px;border-radius:8px;background:#080610;color:#e9d5ff;font-size:12px;overflow-x:auto">https://OtakuWorld.Com.Tr</code>
         <button type="button" class="primary" style="padding:8px 12px" onclick="copySiteLink()">Kopyala</button>
       </div>
       <small style="color:var(--muted);display:block;margin-top:8px">
-        Önerilen kolay adresler: <b>otakuworld.vercel.app</b>, <b>otaku-world.netlify.app</b> veya özel alan adın <b>otakuworld.com.tr</b>.
+        Resmi adres: <b>https://OtakuWorld.Com.Tr</b> (Alan adını DNS üzerinden Vercel, Netlify veya GitHub Pages yayınına bağlayabilirsin.)
       </small>
     </div>
 
@@ -651,14 +652,14 @@ body.light .continue-card{background:linear-gradient(135deg,#f3e8ff,#fff)}
         <b style="color:#fde68a;font-size:12.5px">👑 Admin (Yönetici) İçin Kullanım</b>
         <p style="color:var(--muted);font-size:11.5px;margin:6px 0 0;line-height:1.55">
           1. Dosyayı <b>index.html</b> olarak kaydet ve kapak görselini aynı klasöre <b>otaku-world-cover.jpg</b> adıyla koy.<br>
-          2. Vercel, Netlify veya GitHub Pages üzerinde yayınlayıp kolay bağlantıyı okuyucularla paylaş.<br>
-          3. Sitedeki <b>İçerik Stüdyosu</b> üzerinden yeni seri, bölüm/sayfa ekleyebilir ve jeton siparişlerini onaylayabilirsin.
+          2. <b>https://OtakuWorld.Com.Tr</b> adresini yayınına bağlayıp hem admin hem de okurlar için paylaş.<br>
+          3. Sitedeki <b>İçerik Stüdyosu</b> üzerinden yeni seri, bölüm ve sayfa ekleyebilir, jeton siparişlerini onaylayabilirsin.
         </p>
       </div>
       <div style="padding:12px;border-radius:12px;background:#0d0b16;border:1px solid var(--line)">
         <b style="color:#6ee7b7;font-size:12.5px">📖 Okuyucular İçin Kullanım</b>
         <p style="color:var(--muted);font-size:11.5px;margin:6px 0 0;line-height:1.55">
-          1. Paylaşılan bağlantıya tıklayarak tarayıcı veya mobil cihazdan doğrudan siteye girerler.<br>
+          1. <b>https://OtakuWorld.Com.Tr</b> bağlantısına tıklayarak tarayıcı veya mobil cihazdan doğrudan siteye girerler.<br>
           2. <b>Giriş / Kayıt</b> ile hesap açıp favori ekleyebilir, okuma geçmişini saklayabilir ve <b>Global Sohbet</b>'e katılabilirler.<br>
           3. Kilitli bölümler için <b>Jeton Yükle</b> ekranından paket seçip ödeme bildirimi gönderebilirler.
         </p>
@@ -935,7 +936,7 @@ const db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 
 // Permanent cover asset path for OTAKU WORLD spotlight with safe SVG fallback
 const PERMANENT_COVER_URL='otaku-world-cover.jpg';
-const DEFAULT_EASY_URL='https://otakuworld.vercel.app';
+const OFFICIAL_SITE_URL='https://OtakuWorld.Com.Tr';
 
 let session=null,user=null,mangas=[],favorites=[],historyRows=[],chapters=[],activeManga=null,activeChapter=null,authKind='login',ratingManga=null;
 let userCoins=0,userRoleTitle='Üye',unlockedChapterIds=[],pendingUnlockChapter=null,chatMessages=[],chatChannel=null;
@@ -955,11 +956,7 @@ function toggleMenu(){$('sidebar').classList.toggle('open')}
 function closeModal(id){$(id).classList.remove('show')}
 
 function getShareableUrl(){
-  try{
-    const href=window.location.href||'';
-    if(href.startsWith('http://')||href.startsWith('https://'))return href;
-  }catch(_e){}
-  return DEFAULT_EASY_URL;
+  return OFFICIAL_SITE_URL;
 }
 
 function initSiteAccessBar(){
@@ -1047,9 +1044,6 @@ function loadSettings(){
   applyVisualSettings();
 }
 
-/* =========================================================
-   GLOBAL MANGA CHAT NETWORK (REALTIME)
-   ========================================================= */
 function populateChatMangaOptions(){
   const filterSel=$('chatFilterManga');
   const sendSel=$('chatMangaSelect');
@@ -1200,9 +1194,6 @@ async function deleteGlobalChatMessage(msgId){
   await loadGlobalChat({silent:true});
 }
 
-/* =========================================================
-   MANGA DOWNLOAD MODE
-   ========================================================= */
 function slugPart(str){
   return String(str||'manga')
     .normalize('NFD')
@@ -1264,9 +1255,6 @@ async function downloadChapterPages(chapterId){
   }
 }
 
-/* =========================================================
-   ADMIN CONTENT STUDIO
-   ========================================================= */
 function openAdminStudio(){
   if(!user){openAuth();toast('İçerik stüdyosu için giriş yapmalısın.');return}
   $('admChapterManga').innerHTML=mangas.map(m=>`<option value="${esc(m.id)}">${esc(m.title)}</option>`).join('');
@@ -1374,9 +1362,6 @@ async function updateOrderStatus(orderId,newStatus){
   await loadProfile();
 }
 
-/* =========================================================
-   COIN STORE & WALLET SYSTEM
-   ========================================================= */
 function updateCoinUI(){
   $('topCoinBalance').textContent=userCoins;
   if($('readerCoinBalance'))$('readerCoinBalance').textContent=userCoins;
@@ -1446,9 +1431,6 @@ async function loadCoinOrders(){
   }).join('');
 }
 
-/* =========================================================
-   AUTH & PROFILE
-   ========================================================= */
 function authMode(mode){
   authKind=mode;
   $('loginTab').classList.toggle('active',mode==='login');
@@ -1482,7 +1464,7 @@ async function submitAuth(){
 }
 async function resetPassword(){
   const email=$('authEmail').value.trim();if(!email)return authMessage('Önce e-posta adresini yaz.');
-  const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:location.href});
+  const {error}=await db.auth.resetPasswordForEmail(email,{redirectTo:OFFICIAL_SITE_URL});
   authMessage(error?error.message:'Şifre yenileme bağlantısı gönderildi.');
 }
 async function logout(){
@@ -1522,9 +1504,6 @@ async function saveProfile(){
   updateAccount();await loadProfile();toast('Profil güncellendi.');
 }
 
-/* =========================================================
-   DATA & CATALOG
-   ========================================================= */
 function showSkeletons(){
   const skel=Array(6).fill('<div class="skeleton"></div>').join('');
   ['homeGrid','newGrid','exploreGrid'].forEach(id=>{if($(id))$(id).innerHTML=skel});
@@ -1718,9 +1697,6 @@ function renderHistory(){
   el.innerHTML=valid.length?valid.map((r,i)=>card(r.mangas,i,`resumeManga('${esc(r.mangas.id)}','${esc(r.chapter_id)}')`,r.chapters?('Bölüm '+r.chapters.chapter_number):'Devam Et')).join(''):'<div class="empty"><b>Okuma geçmişin boş.</b>Bir seri okumaya başladığında burada görünecek.</div>';
 }
 
-/* =========================================================
-   CHAPTER LOCK & UNLOCK FLOW
-   ========================================================= */
 function isChapterLocked(ch){
   const cost=Number(ch?.coin_cost||0);
   if(cost<=0)return false;
