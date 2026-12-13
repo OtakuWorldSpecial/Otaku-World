@@ -172,14 +172,19 @@ body.compact .cover-wrap{border-radius:11px}
 .formgrid input:focus,.formgrid textarea:focus,.formgrid select:focus{border-color:var(--purple)}
 .formgrid textarea{min-height:80px;resize:vertical}
 
-/* Global Chat Network */
-.chat-feed{max-height:430px;overflow-y:auto;display:grid;gap:10px;margin:14px 0;padding-right:4px}
-.chat-msg{border:1px solid var(--line);background:#0d0b16;border-radius:14px;padding:12px 14px}
-.chat-msg-head{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}
-.chat-author-wrap{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
-.role-badge{font-size:10px;font-weight:800;padding:2px 8px;border-radius:20px;background:#a855f726;color:#e9d5ff;border:1px solid #c084fc44}
-.manga-chip{font-size:10px;font-weight:800;padding:2px 8px;border-radius:20px;background:#38bdf822;color:#7dd3fc;border:1px solid #38bdf844}
-.chat-msg-body{margin-top:8px;font-size:13px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere}
+/* Geniş ve Rahat Global Sohbet Alanı */
+.chat-shell{width:100%;max-width:1080px}
+.chat-feed{min-height:480px;max-height:65vh;overflow-y:auto;display:grid;gap:14px;margin:16px 0;padding:12px 8px 12px 4px}
+.chat-msg{border:1px solid #352e4d;background:linear-gradient(155deg,#171326,#100d1b);border-radius:18px;padding:16px 20px;box-shadow:0 8px 24px #00000038;transition:border-color .18s ease,transform .18s ease}
+.chat-msg:hover{border-color:#a855f766}
+.chat-msg-head{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}
+.chat-author-wrap{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+.chat-author-wrap b{font-size:13.5px}
+.role-badge{font-size:10.5px;font-weight:800;padding:3px 10px;border-radius:20px;background:#a855f726;color:#e9d5ff;border:1px solid #c084fc44}
+.manga-chip{font-size:10.5px;font-weight:800;padding:3px 10px;border-radius:20px;background:#38bdf822;color:#7dd3fc;border:1px solid #38bdf844}
+.chat-msg-body{margin-top:10px;font-size:14px;line-height:1.68;letter-spacing:.1px;color:#f6f2ff;white-space:pre-wrap;overflow-wrap:anywhere}
+.chat-composer{margin-top:16px;padding:18px 20px;border-radius:18px;background:#0d0b16;border:1px solid #322b49}
+.chat-composer textarea{min-height:96px;font-size:13.5px;line-height:1.6;padding:13px 14px;border-radius:12px}
 
 .modal{position:fixed;inset:0;background:#05040be0;backdrop-filter:blur(12px);z-index:100;display:none;align-items:center;justify-content:center;padding:16px}
 .modal.show{display:flex}
@@ -279,7 +284,8 @@ body.compact .cover-wrap{border-radius:11px}
 
 body.light{--bg:#f4f0fa;--panel:#fff;--panel2:#eee8f7;--line:#ded5eb;--text:#21172e;--muted:#756b83;background:#f4f0fa;color:var(--text)}
 body.light .sidebar,body.light .topbar{background:#f8f5fcef}
-body.light .search input,body.light .stat,body.light .panel,body.light .toolbar select,body.light .field,body.light .formgrid input,body.light .formgrid textarea,body.light .formgrid select,body.light .chapter,body.light .dl-btn,body.light .chat-msg,body.light .rank-panel,body.light .rank-item,body.light .coin-pkg{background:#fff;color:#21172e}
+body.light .search input,body.light .stat,body.light .panel,body.light .toolbar select,body.light .field,body.light .formgrid input,body.light .formgrid textarea,body.light .formgrid select,body.light .chapter,body.light .dl-btn,body.light .chat-msg,body.light .chat-composer,body.light .rank-panel,body.light .rank-item,body.light .coin-pkg{background:#fff;color:#21172e}
+body.light .chat-msg-body{color:#21172e}
 body.light .iconbtn,body.light .ghost{background:#fff;color:#21172e}
 body.light .nav button.active{color:#21172e}
 body.light .modal-box{background:#fff;border-color:#ded5eb}
@@ -303,6 +309,8 @@ body.light .continue-card{background:linear-gradient(135deg,#f3e8ff,#fff)}
   .spotlight-poster{display:none}
   .grid{grid-template-columns:repeat(3,minmax(0,1fr))}
   .stats{grid-template-columns:repeat(2,1fr)}
+  .chat-feed{min-height:360px;max-height:58vh}
+  .chat-msg{padding:14px 16px}
   .bottomnav{position:fixed;bottom:0;left:0;right:0;z-index:40;display:flex;justify-content:space-around;background:#100d19ed;border-top:1px solid var(--line);padding:8px 4px calc(8px + env(safe-area-inset-bottom));backdrop-filter:blur(15px)}
   .bottomnav button{border:0;background:transparent;color:var(--muted);font-size:9px;display:grid;gap:3px;justify-items:center}
   .bottomnav span{font-size:18px}
@@ -478,9 +486,9 @@ body.light .continue-card{background:linear-gradient(135deg,#f3e8ff,#fff)}
  <section class="page" id="page-chat">
   <div class="eyebrow">TOPLULUK AĞI</div>
   <h1 class="page-title">Global Manga Sohbet</h1>
-  <p class="page-desc">Tüm okurlarla birlikte güncel bölümleri, teorileri ve favori mangaları konuş.</p>
+  <p class="page-desc">Tüm okurlarla birlikte güncel bölümleri, teorileri ve favori mangaları geniş sohbet alanında konuş.</p>
 
-  <div class="panel">
+  <div class="panel chat-shell">
     <div class="toolbar" style="margin-bottom:8px">
       <select id="chatFilterManga" onchange="renderGlobalChat()">
         <option value="">Tüm Sohbet (Genel)</option>
@@ -490,16 +498,18 @@ body.light .continue-card{background:linear-gradient(135deg,#f3e8ff,#fff)}
 
     <div class="chat-feed" id="globalChatList">Sohbet mesajları yükleniyor...</div>
 
-    <div class="formgrid" style="margin-top:14px;padding-top:14px;border-top:1px solid var(--line)">
+    <div class="formgrid chat-composer">
       <label>Konuşulan Seri (İsteğe bağlı)
         <select id="chatMangaSelect">
           <option value="">Genel Sohbet</option>
         </select>
       </label>
       <label>Mesajın *
-        <textarea id="chatInput" maxlength="800" style="min-height:70px" placeholder="Bölüm teorini, önerini veya düşünceni yaz..."></textarea>
+        <textarea id="chatInput" maxlength="800" placeholder="Bölüm teorini, önerini veya düşünceni rahatça yaz..."></textarea>
       </label>
-      <button type="button" class="primary" id="sendChatBtn" onclick="sendGlobalChatMessage()">Mesaj Gönder</button>
+      <div style="display:flex;justify-content:flex-end">
+        <button type="button" class="primary" id="sendChatBtn" style="min-width:170px" onclick="sendGlobalChatMessage()">Mesaj Gönder</button>
+      </div>
     </div>
   </div>
  </section>
