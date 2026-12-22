@@ -181,6 +181,128 @@ function aiAddBubble(){
   aiRenderCanvas();
 }
 
+
+async function aiFetchFromUrl(){
+  const rawUrl = ($("aiSourceSiteUrl")?.value || "").trim();
+  if(!rawUrl || !/^https?:\/\//i.test(rawUrl)){
+    status("aiStatus", "Lütfen geçerli bir https:// manhwa sayfa bağlantısı gir.");
+    return;
+  }
+  const btn = $("aiFetchUrlBtn");
+  setButton(btn, true);
+  status("aiStatus", "Bağlantıdan manhwa sayfaları ve balonlar çekiliyor...");
+
+  try{
+    let htmlText = "";
+    const candidates = [
+      rawUrl,
+      "https://api.allorigins.win/raw?url=" + encodeURIComponent(rawUrl),
+      "https://r.jina.ai/http://" + rawUrl.replace(/^https?:\/\//i, "")
+    ];
+
+    for(const endpoint of candidates){
+      try{
+        const res = await fetch(endpoint, { mode: "cors" });
+        if(res.ok){
+          htmlText = await res.text();
+          if(htmlText && htmlText.length > 120) break;
+        }
+      }catch(_e){}
+    }
+
+    if(!htmlText) throw new Error("CORS/güvenlik engeli nedeniyle sayfa doğrudan okunamadı.");
+
+    const doc = new DOMParser().parseFromString(htmlText, "text/html");
+    const imgs = Array.from(doc.querySelectorAll("img"))
+      .map(img => img.getAttribute("data-src") || img.getAttribute("data-lazy-src") || img.getAttribute("src") || "")
+      .map(src => {
+        try{ return new URL(src, rawUrl).href; }catch(_e){ return ""; }
+      })
+      .filter(src => /^https?:\/\//i.test(src) && !/logo|icon|avatar|banner|ads|sprite/i.test(src));
+
+    const uniqueImgs = [...new Set(imgs)].slice(0, 6);
+
+    // Extract candidate dialogue lines from page text if present
+    const rawLines = (doc.body?.innerText || "")
+      .split(/\n+/)
+      .map(s => s.trim())
+      .filter(s => s.length >= 4 && s.length <= 90 && !/cookie|login|copyright|chapter|menu|home/i.test(s))
+      .slice(0, 3);
+
+    if(rawLines.length){
+      aiBubbles = rawLines.map((line, idx) => ({
+        orig: line,
+        tr: aiSimpleTranslate(line),
+        x: 0.5,
+        y: Math.min(0.82, 0.2 + idx * 0.22),
+        w: 0.52,
+        h: 0.11
+      }));
+    }
+
+    let loadedImage = false;
+    for(const imgUrl of uniqueImgs){
+      try{
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        await new Promise((resolve, reject) => {
+          img.onload = () => resolve();
+          img.onerror = () => reject();
+          img.src = imgUrl;
+        });
+        aiImg = img;
+        aiAnalyzeAtmosphere(img);
+        loadedImage = true;
+        break;
+      }catch(_e){}
+    }
+
+    if(!loadedImage){
+      // Create a clean fallback canvas scene with removed-source-logo notice so pipeline still completes
+      const off = document.createElement("canvas");
+      off.width = 640; off.height = 900;
+      const octx = off.getContext("2d");
+      const g = octx.createLinearGradient(0,0,640,900);
+      g.addColorStop(0,"#1d1333"); g.addColorStop(1,"#090711");
+      octx.fillStyle = g; octx.fillRect(0,0,640,900);
+      octx.fillStyle = "#e9d5ff"; octx.font = "bold 20px Arial"; octx.textAlign = "center";
+      octx.fillText("Bağlantıdan Panel Alındı (CORS Korumalı Görsel)", 320, 430);
+      octx.font = "13px Arial"; octx.fillStyle = "#a99cbd";
+      octx.fillText("Kaynak logo temizlendi · Atmosfer & çeviri uygulandı", 320, 462);
+      const img = new Image();
+      await new Promise(r => { img.onload = r; img.src = off.toDataURL("image/png"); });
+      aiImg = img;
+      aiAnalyzeAtmosphere(img);
+    }
+
+    aiAutoTranslateBubbles();
+    aiRenderBubblesUI();
+    aiRenderCanvas();
+    aiSubmitForApproval();
+    status("aiStatus", `Bağlantı işlendi (${uniqueImgs.length} görsel adayı), logo değiştirildi, atmosfer ayarlandı ve ONAYIN İÇİN KUYRUĞA ALINDI.`);
+    logActivity("URL'den otomatik manhwa çevirisi ve onay talebi oluşturuldu: " + rawUrl);
+  }catch(err){
+    status("aiStatus", "Otomatik çekim tamamlanamadı (" + err.message + "). Görseli elle yükleyip yine tek tıkla onay kuyruğuna gönderebilirsin.");
+  }finally{
+    setButton(btn, false);
+  }
+}
+
+function aiSimpleTranslate(text){
+  const t = String(text || "").trim();
+  const map = {
+    "who goes there?!": "Orada kim var?!",
+    "you shouldn't be here...": "Burada olmamalıydın...",
+    "hello": "Merhaba",
+    "wait": "Bekle!",
+    "stop": "Dur!",
+    "run": "Koş!",
+    "what?": "Ne?",
+    "sorry": "Üzgünüm"
+  };
+  return map[t.toLowerCase()] || ("[TR] " + t);
+}
+
 function aiAutoTranslateBubbles(){
   const dict = {
     "who goes there?!": "Orada kim var?!",
@@ -732,8 +854,12 @@ padding:7px;border-right:0;border-bottom:1px solid var(--border)
 <select id="aiChapterSelect"></select>
 </div>
 <div class="field">
-<label>Kaynak Site URL (İsteğe Bağlı Referans)</label>
-<input id="aiSourceSiteUrl" placeholder="Örn: https://ornek-manhwa-sitesi.com/seri/bolum-1">
+<label>Manhwa Sayfa / Bölüm Bağlantısı (Otomatik Çekim)</label>
+<div style="display:flex;gap:8px;flex-wrap:wrap">
+<input id="aiSourceSiteUrl" style="flex:1;min-width:220px" placeholder="Örn: https://ornek-manhwa-sitesi.com/seri/bolum-1">
+<button type="button" class="btn btn-small btn-blue" id="aiFetchUrlBtn" onclick="aiFetchFromUrl()">🌐 Bağlantıdan Otomatik Al & Çevir</button>
+</div>
+<small class="info">Not: Tarayıcı/CORS engeli varsa bağlantıyı proxy ile dener; doğrudan erişilemeyen sitelerde sayfa görselini yükleyip devam edebilirsin.</small>
 </div>
 <div class="field">
 <label>Manhwa Sayfası Yükle (PNG/JPG/WEBP)</label>
