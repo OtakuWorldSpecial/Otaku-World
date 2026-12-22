@@ -6,1040 +6,405 @@
 <meta name="theme-color" content="#090914">
 <title>OTAKU WORLD | GOD MODE</title>
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-
 <style>
 :root{
---bg:#080711;
---panel:#151123;
---panel2:#201832;
---purple:#a855f7;
---pink:#ec4899;
---blue:#38bdf8;
---green:#4ade80;
---red:#fb7185;
---gold:#fbbf24;
---text:#f4efff;
---muted:#a99cbd;
---border:#392750;
+--bg:#080711;--panel:#151123;--panel2:#201832;--purple:#a855f7;--pink:#ec4899;
+--blue:#38bdf8;--green:#4ade80;--red:#fb7185;--gold:#fbbf24;--text:#f4efff;--muted:#a99cbd;--border:#392750;
 }
 *{box-sizing:border-box}
-body{
-margin:0;
-background:radial-gradient(ellipse at 80% 0%,#35134f 0%,transparent 35%),var(--bg);
-color:var(--text);
-font-family:Arial,sans-serif;
-}
-button,input,textarea,select{font:inherit}
+body{margin:0;background:radial-gradient(ellipse at 80% 0%,#35134f 0%,transparent 35%),var(--bg);color:var(--text);font-family:Arial,sans-serif;overflow-x:hidden}
+button,input,textarea,select{font:inherit;max-width:100%}
 button{cursor:pointer}
 .hidden{display:none!important}
 .app{display:flex;min-height:100vh}
-.sidebar{
-width:255px;background:#0d0a17;
-border-right:1px solid var(--border);
-position:fixed;inset:0 auto 0 0;
-padding:20px 14px;overflow-y:auto;z-index:10;
-}
-.brand{
-text-align:center;font-size:22px;font-weight:900;
-color:#d8b4fe;letter-spacing:2px;padding:15px 0 25px;
-text-shadow:0 0 20px var(--purple);
-}
-.brand small{
-display:block;font-size:10px;color:var(--muted);
-letter-spacing:5px;margin-top:8px
-}
-.nav-title{
-font-size:10px;letter-spacing:2px;color:#806d9d;
-margin:20px 10px 8px
-}
-.nav-btn{
-display:block;width:100%;text-align:left;
-padding:13px;margin:5px 0;
-border:1px solid transparent;border-radius:10px;
-color:#c7b9df;background:transparent;
-transition:.2s;
-}
-.nav-btn:hover,.nav-btn.active{
-background:linear-gradient(100deg,#57248a88,#a855f722);
-border-color:#7541a1;color:white;
-box-shadow:0 0 15px #a855f722;
-}
-.main{
-width:calc(100% - 255px);margin-left:255px;
-padding:25px;max-width:1800px;
-}
-.topbar{
-display:flex;justify-content:space-between;
-align-items:center;gap:12px;flex-wrap:wrap;
-margin-bottom:25px;
-}
-.topbar h1{font-size:24px;margin:0}
-.topbar p{font-size:12px;color:var(--muted)}
+.sidebar{width:240px;background:#0d0a17;border-right:1px solid var(--border);position:fixed;inset:0 auto 0 0;padding:18px 12px;overflow-y:auto;z-index:20}
+.brand{text-align:center;font-size:20px;font-weight:900;color:#d8b4fe;letter-spacing:2px;padding:10px 0 18px}
+.brand small{display:block;font-size:10px;color:var(--muted);letter-spacing:4px;margin-top:6px}
+.nav-title{font-size:10px;letter-spacing:2px;color:#806d9d;margin:16px 8px 6px}
+.nav-btn{display:block;width:100%;text-align:left;padding:11px 12px;margin:4px 0;border:1px solid transparent;border-radius:10px;color:#c7b9df;background:transparent;font-size:13px}
+.nav-btn:hover,.nav-btn.active{background:linear-gradient(100deg,#57248a88,#a855f722);border-color:#7541a1;color:white}
+.main{width:calc(100% - 240px);margin-left:240px;padding:22px;min-width:0}
+.topbar{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:20px}
+.topbar h1{font-size:22px;margin:0}
 .top-actions{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-.online{
-padding:10px 14px;border:1px solid #276b50;
-border-radius:30px;color:var(--green);
-background:#12332655;font-size:12px;
-}
-.page{display:none}
-.page.active{display:block}
-.page-heading{margin-bottom:20px}
-.page-heading h2{margin:0 0 8px;font-size:24px}
-.page-heading p{color:var(--muted);font-size:13px}
-.grid{
-display:grid;grid-template-columns:repeat(4,minmax(0,1fr));
-gap:15px;margin-bottom:20px;
-}
-.stat{
-padding:20px;background:linear-gradient(145deg,#251839,#12101e);
-border:1px solid var(--border);border-radius:15px;
-transition:.2s;min-width:0;
-}
-.stat:hover{transform:translateY(-3px);border-color:var(--purple)}
-.stat .icon{font-size:25px}
-.stat .number{font-size:29px;font-weight:900;margin:12px 0 5px}
+.online{padding:8px 12px;border:1px solid #276b50;border-radius:999px;color:var(--green);background:#12332655;font-size:12px}
+.page{display:none}.page.active{display:block}
+.grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin-bottom:16px}
+.stat{padding:16px;background:linear-gradient(145deg,#251839,#12101e);border:1px solid var(--border);border-radius:14px;min-width:0}
+.stat .number{font-size:24px;font-weight:900;margin:8px 0 4px}
 .stat .label{font-size:12px;color:var(--muted)}
-.panel{
-background:linear-gradient(145deg,#19142a,#11101e);
-border:1px solid var(--border);
-border-radius:15px;padding:20px;margin-bottom:18px;
-}
-.panel h3{margin:0 0 15px;font-size:16px}
-.two-col{
-display:grid;grid-template-columns:1fr 1fr;gap:16px
-}
-.field{margin:13px 0}
-.field label{
-display:block;color:#c9b8e2;font-size:12px;
-margin-bottom:7px
-}
-input,textarea,select{
-width:100%;padding:13px;border-radius:9px;
-border:1px solid #493361;background:#0c0a16;
-color:white;outline:none;
-}
-input:focus,textarea:focus,select:focus{
-border-color:var(--purple);
-box-shadow:0 0 0 2px #a855f722
-}
-textarea{min-height:90px;resize:vertical}
-input[type=file]{padding:10px}
-.btn{
-border:0;border-radius:9px;padding:12px 17px;
-color:white;font-weight:bold;
-background:linear-gradient(100deg,#7c3aed,#c026d3);
-margin:3px 2px;
-}
-.btn:hover{filter:brightness(1.2)}
-.btn:disabled{opacity:.5;cursor:not-allowed}
-.btn-secondary{background:#29213b;border:1px solid #594078}
-.btn-danger{background:#9f1239}
-.btn-warn{background:#b45309}
-.btn-blue{background:#075985}
-.btn-green{background:#15803d}
-.btn-small{padding:8px 11px;font-size:11px}
-.btn-full{width:100%}
-.status{
-color:#c4b5fd;white-space:pre-wrap;
-overflow-wrap:anywhere;font-size:13px;margin-top:12px
-}
-.info{color:var(--muted);font-size:12px;line-height:1.7}
-.item{
-padding:14px;border:1px solid #38284c;
-border-radius:11px;margin:9px 0;background:#100d1c;
-}
-.item-top{
-display:flex;justify-content:space-between;
-gap:10px;align-items:flex-start;flex-wrap:wrap
-}
-.item-title{font-weight:bold;overflow-wrap:anywhere}
-.item-sub{
-color:var(--muted);font-size:12px;
-margin-top:6px;overflow-wrap:anywhere
-}
-.item-actions{display:flex;gap:5px;flex-wrap:wrap;margin-top:12px}
-.tag{
-display:inline-block;padding:5px 9px;
-background:#54247a55;color:#d8b4fe;
-border-radius:20px;font-size:10px;font-weight:bold
-}
-.tag-role{
-background:#07598555;color:#7dd3fc;border:1px solid #0284c766
-}
-.tag-ban{
-background:#9f123955;color:#fda4af;border:1px solid #e11d4866
-}
-.tag-tempban{
-background:#b4530955;color:#fde68a;border:1px solid #d9770666
-}
-.avatar{
-width:42px;height:42px;border-radius:50%;
-object-fit:cover;background:#38284c
-}
-.user-row{display:flex;gap:12px;align-items:center}
-.search{margin-bottom:12px}
-.login-wrap{
-min-height:100vh;display:grid;place-items:center;padding:20px
-}
-.login-card{
-width:100%;max-width:410px;background:#171326;
-border:1px solid #67418d;border-radius:18px;
-padding:27px;box-shadow:0 0 60px #7c3aed33;
-}
-.login-card h1{text-align:center;color:#d8b4fe}
-.login-card p{text-align:center;color:var(--muted);font-size:12px}
-.progress{
-height:9px;background:#30233e;border-radius:20px;
-overflow:hidden;margin:12px 0
-}
-.progress div{
-height:100%;width:0%;
-background:linear-gradient(90deg,#7c3aed,#ec4899);
-transition:width .3s
-}
-.chart{
-display:flex;align-items:flex-end;gap:10px;
-height:140px;padding:15px 5px 0;
-}
-.chart-bar{
-flex:1;min-width:0;border-radius:6px 6px 0 0;
-background:linear-gradient(0deg,#7c3aed,#ec4899);
-position:relative;
-}
-.chart-label{
-font-size:10px;color:var(--muted);
-text-align:center;margin-top:7px
-}
-.log{
-padding:11px;border-bottom:1px solid #38284c;
-font-size:12px;color:#cfc1e4;
-}
-.log small{display:block;color:var(--muted);margin-top:5px}
-footer{text-align:center;color:#786b8b;font-size:11px;padding:25px}
-@media(max-width:1000px){
+.panel{background:linear-gradient(145deg,#19142a,#11101e);border:1px solid var(--border);border-radius:14px;padding:16px;margin-bottom:16px;min-width:0}
+.panel h3{margin:0 0 12px;font-size:15px}
+.two-col{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px}
+.field{margin:10px 0;min-width:0}
+.field label{display:block;color:#c9b8e2;font-size:12px;margin-bottom:6px}
+input,textarea,select{width:100%;padding:11px 12px;border-radius:9px;border:1px solid #493361;background:#0c0a16;color:white;outline:none;font-size:13px}
+.btn{border:0;border-radius:9px;padding:11px 14px;color:white;font-weight:700;background:linear-gradient(100deg,#7c3aed,#c026d3);font-size:13px}
+.btn-secondary{background:#29213b;border:1px solid #594078}.btn-blue{background:#075985}.btn-green{background:#15803d}.btn-warn{background:#b45309}.btn-danger{background:#9f1239}
+.btn-small{padding:8px 10px;font-size:12px}.btn-full{width:100%}
+.info{color:var(--muted);font-size:12px;line-height:1.5;word-break:break-word}
+.status{color:#c4b5fd;white-space:pre-wrap;font-size:12px;margin-top:10px;word-break:break-word}
+.ai-canvas-wrap{border:1px solid var(--border);border-radius:12px;background:#0a0814;padding:10px;text-align:center;margin-top:8px;max-height:68vh;overflow:auto;position:relative}
+.ai-canvas-wrap canvas{width:100%;max-width:560px;height:auto;border-radius:8px;display:block;margin:0 auto}
+.ai-bubble-row{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px;border:1px solid #38284c;border-radius:9px;background:#100d1c;margin:6px 0}
+.ai-mask-row{display:grid;grid-template-columns:repeat(4,minmax(0,1fr)) auto;gap:6px;margin-top:6px}
+.item{padding:12px;border:1px solid #38284c;border-radius:10px;margin:8px 0;background:#100d1c}
+.item-top{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.tag{display:inline-block;padding:4px 9px;background:#54247a55;color:#d8b4fe;border-radius:999px;font-size:11px;font-weight:700}
+@media(max-width:1024px){
+.two-col{grid-template-columns:1fr}
 .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
 }
-@media(max-width:700px){
-.sidebar{
-position:sticky;top:0;width:100%;height:auto;
-padding:7px;border-right:0;border-bottom:1px solid var(--border)
-}
-.brand{padding:8px;font-size:17px}
-.brand small{font-size:9px}
+@media(max-width:768px){
+.sidebar{position:sticky;top:0;width:100%;height:auto;padding:8px;border-right:0;border-bottom:1px solid var(--border)}
+.brand{padding:4px 0 8px;font-size:17px}
 .nav-title{display:none}
-.nav-list{display:flex;overflow-x:auto;gap:5px;padding-bottom:5px}
-.nav-btn{width:auto;white-space:nowrap;padding:10px;font-size:11px;margin:0}
+.nav-list{display:flex;overflow-x:auto;gap:6px;padding-bottom:4px}
+.nav-btn{width:auto;white-space:nowrap;padding:9px 11px;font-size:12px;margin:0}
 .app{display:block}
-.main{width:100%;margin:0;padding:15px 11px}
-.topbar h1{font-size:19px}
-.grid{gap:9px}
-.stat{padding:13px}
-.stat .number{font-size:23px}
-.stat .label{font-size:10px}
-.two-col{grid-template-columns:1fr}
-.panel{padding:15px}
+.main{width:100%;margin:0;padding:12px}
+.ai-bubble-row{grid-template-columns:1fr}
+.ai-mask-row{grid-template-columns:repeat(2,minmax(0,1fr))}
+.ai-mask-row button{grid-column:1 / -1}
 }
-.ai-badge{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;font-size:10px;font-weight:900;background:linear-gradient(90deg,#7c3aed55,#ec489955);color:#f3e8ff;border:1px solid #c084fc66}
-.ai-canvas-wrap{border:1px solid var(--border);border-radius:12px;background:#0a0814;padding:10px;text-align:center;margin-top:10px;overflow-x:auto}
-.ai-canvas-wrap canvas{max-width:100%;height:auto;border-radius:8px;box-shadow:0 8px 30px #000a}
-.ai-bubble-row{display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center;padding:8px;border:1px solid #38284c;border-radius:9px;background:#100d1c;margin:6px 0}
-@media(max-width:700px){.ai-bubble-row{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
-<div id="loginScreen" class="login-wrap">
-<div class="login-card">
-<h1>OTAKU WORLD</h1>
-<p>GOD MODE · ADMIN ACCESS</p>
-<div class="field"><label>E-posta</label><input id="email" type="email" autocomplete="username" placeholder="Admin e-postası"></div>
-<div class="field"><label>Şifre</label><input id="password" type="password" autocomplete="current-password" placeholder="Şifren"></div>
-<button class="btn btn-full" id="loginButton" onclick="login()">GOD MODE GİRİŞ</button>
-<div id="loginStatus" class="status"></div>
-</div>
+<div id="loginScreen" style="min-height:100vh;display:grid;place-items:center;padding:16px">
+  <div style="width:100%;max-width:400px;background:#171326;border:1px solid #67418d;border-radius:16px;padding:24px">
+    <h1 style="text-align:center;color:#d8b4fe;margin:0 0 6px">OTAKU WORLD</h1>
+    <p style="text-align:center;color:var(--muted);font-size:12px;margin:0 0 16px">GOD MODE · ADMIN ACCESS</p>
+    <div class="field"><label>E-posta</label><input id="email" type="email" autocomplete="username"></div>
+    <div class="field"><label>Şifre</label><input id="password" type="password" autocomplete="current-password"></div>
+    <button class="btn btn-full" id="loginButton" onclick="login()">GOD MODE GİRİŞ</button>
+    <div id="loginStatus" class="status"></div>
+  </div>
 </div>
 
 <div id="app" class="app hidden">
-<aside class="sidebar">
-<div class="brand">OTAKU WORLD<small>GOD MODE</small></div>
-<div class="nav-title">ANA YÖNETİM</div>
-<div class="nav-list">
-<button class="nav-btn active" onclick="showPage('dashboard',this)">🏠 Kontrol Merkezi</button>
-<button class="nav-btn" onclick="showPage('analytics',this)">📊 Analiz Merkezi</button>
-<button class="nav-btn" onclick="showPage('mangas',this)">📚 Manga Studio</button>
-<button class="nav-btn" onclick="showPage('chapters',this)">📖 Bölümler</button>
-<button class="nav-btn" onclick="showPage('pages',this)">🖼️ Sayfa Yükleme</button>
-<button class="nav-btn" onclick="showPage('translator',this)">🤖 AI Çeviri & Onay</button>
-<button class="nav-btn" onclick="showPage('users',this)">👥 Kullanıcılar</button>
-<button class="nav-btn" onclick="showPage('coins',this)">🪙 Jeton & Gelir</button>
-<button class="nav-btn" onclick="showPage('notifications',this)">🔔 Bildirimler</button>
-</div>
-<div class="nav-title">SİSTEM</div>
-<div class="nav-list">
-<button class="nav-btn" onclick="showPage('activity',this)">⚡ Aktivite Merkezi</button>
-<button class="nav-btn" onclick="showPage('backup',this)">💾 Veri Merkezi</button>
-<button class="nav-btn" onclick="showPage('system',this)">⚙️ Sistem Ayarları</button>
-</div>
-</aside>
+  <aside class="sidebar">
+    <div class="brand">OTAKU WORLD<small>GOD MODE</small></div>
+    <div class="nav-title">ANA YÖNETİM</div>
+    <div class="nav-list">
+      <button class="nav-btn active" onclick="showPage('dashboard',this)">🏠 Kontrol Merkezi</button>
+      <button class="nav-btn" onclick="showPage('translator',this)">🤖 AI Çeviri & Onay</button>
+      <button class="nav-btn" onclick="showPage('mangas',this)">📚 Manga Studio</button>
+      <button class="nav-btn" onclick="showPage('chapters',this)">📖 Bölümler</button>
+      <button class="nav-btn" onclick="showPage('pages',this)">🖼️ Sayfa Yükleme</button>
+      <button class="nav-btn" onclick="showPage('users',this)">👥 Kullanıcılar</button>
+    </div>
+  </aside>
 
-<main class="main">
-<header class="topbar">
-<div>
-<h1>GOD MODE CONTROL</h1>
-<p id="adminSessionBadge">OTAKU WORLD · Ultimate Administration</p>
-</div>
-<div class="top-actions">
-<a class="btn btn-secondary btn-small" href="index.html" style="text-decoration:none">🌐 Siteye Dön</a>
-<button class="btn btn-secondary btn-small" onclick="refreshAll()">↻ Yenile</button>
-<button class="btn btn-danger btn-small" onclick="logout()">Çıkış</button>
-<div class="online">● ADMIN VERIFIED</div>
-</div>
-</header>
+  <main class="main">
+    <header class="topbar">
+      <div>
+        <h1>GOD MODE CONTROL</h1>
+        <p id="adminSessionBadge" class="info" style="margin:2px 0 0">OTAKU WORLD · Admin</p>
+      </div>
+      <div class="top-actions">
+        <a class="btn btn-secondary btn-small" href="index.html" style="text-decoration:none">🌐 Siteye Dön</a>
+        <button class="btn btn-danger btn-small" onclick="logout()">Çıkış</button>
+        <div class="online">● ADMIN</div>
+      </div>
+    </header>
 
-<section id="dashboard" class="page active">
-<div class="page-heading"><h2>⚡ GOD MODE</h2><p>Platformunun bütün temel yönetim araçları tek merkezde.</p></div>
-<div class="grid">
-<div class="stat"><div class="icon">📚</div><div class="number" id="statMangas">—</div><div class="label">Toplam Manga</div></div>
-<div class="stat"><div class="icon">📖</div><div class="number" id="statChapters">—</div><div class="label">Toplam Bölüm</div></div>
-<div class="stat"><div class="icon">🖼️</div><div class="number" id="statPages">—</div><div class="label">Toplam Sayfa</div></div>
-<div class="stat"><div class="icon">👥</div><div class="number" id="statUsers">—</div><div class="label">Toplam Kullanıcı</div></div>
-</div>
-<div class="two-col">
-<div class="panel">
-<h3>🚀 Hızlı Kontrol</h3>
-<button class="btn btn-full" onclick="showPage('translator')">🤖 AI Çeviri & Onay Stüdyosu</button>
-<button class="btn btn-full btn-secondary" onclick="showPage('coins')">🪙 Jeton & Gelir Merkezi</button>
-<button class="btn btn-full btn-secondary" onclick="showPage('mangas')">＋ Manga Oluştur</button>
-<button class="btn btn-full btn-secondary" onclick="showPage('chapters')">＋ Bölüm Oluştur</button>
-<button class="btn btn-full btn-secondary" onclick="showPage('pages')">🖼️ Sayfa Yükle</button>
-</div>
-<div class="panel">
-<h3>🛡️ Sistem Sağlığı</h3>
-<p class="info" id="systemStatus">Bağlantı kontrol ediliyor...</p>
-<div class="progress"><div id="healthBar"></div></div>
-<p class="info" id="healthText">Kontrol bekleniyor.</p>
-</div>
-</div>
-<div class="panel"><h3>🆕 Son Eklenen Mangalar</h3><div id="recentMangas">Yükleniyor...</div></div>
-</section>
+    <section id="dashboard" class="page active">
+      <div class="grid">
+        <div class="stat"><div class="label">Manga</div><div class="number" id="statMangas">—</div></div>
+        <div class="stat"><div class="label">Bölüm</div><div class="number" id="statChapters">—</div></div>
+        <div class="stat"><div class="label">Sayfa</div><div class="number" id="statPages">—</div></div>
+        <div class="stat"><div class="label">Kullanıcı</div><div class="number" id="statUsers">—</div></div>
+      </div>
+      <div class="panel"><h3>Son Mangalar</h3><div id="recentMangas">Yükleniyor...</div></div>
+    </section>
 
-<section id="analytics" class="page">
-<div class="page-heading"><h2>📊 Analiz Merkezi</h2><p>Veritabanındaki mevcut içerik istatistikleri.</p></div>
-<div class="grid">
-<div class="stat"><div class="icon">📚</div><div class="number" id="aMangas">—</div><div class="label">Manga</div></div>
-<div class="stat"><div class="icon">📖</div><div class="number" id="aChapters">—</div><div class="label">Bölüm</div></div>
-<div class="stat"><div class="icon">🖼️</div><div class="number" id="aPages">—</div><div class="label">Sayfa</div></div>
-<div class="stat"><div class="icon">👤</div><div class="number" id="aUsers">—</div><div class="label">Üye</div></div>
-</div>
-<div class="panel"><h3>📈 İçerik Dağılımı</h3><div id="analyticsChart" class="chart"></div></div>
-<div class="panel"><h3>📋 Veri Özeti</h3><div id="analyticsSummary" class="info">Veriler bekleniyor...</div></div>
-</section>
+    <section id="translator" class="page">
+      <div class="grid">
+        <div class="stat"><div class="label">Toplam İş</div><div class="number" id="aiStatTranslated">0</div></div>
+        <div class="stat"><div class="label">Bekleyen</div><div class="number" id="aiStatPending" style="color:var(--gold)">0</div></div>
+        <div class="stat"><div class="label">Atmosfer</div><div class="number" id="aiStatAtmo" style="font-size:16px">Otomatik</div></div>
+        <div class="stat"><div class="label">Filigran</div><div class="number" style="color:#d8b4fe">OW</div></div>
+      </div>
 
-<section id="mangas" class="page">
-<div class="page-heading"><h2>📚 Manga Studio</h2><p>Manga oluştur, düzenle ve yönet.</p></div>
-<div class="panel">
-<h3 id="mangaFormHeading">＋ Yeni Manga Ekle</h3>
-<input type="hidden" id="editMangaId">
-<div class="field"><label>Manga adı</label><input id="mangaTitle" maxlength="200"></div>
-<div class="field"><label>Açıklama</label><textarea id="description" maxlength="4000"></textarea></div>
-<div class="field"><label>Tür / Kategori</label><input id="genre" maxlength="120"></div>
-<div class="field"><label>Kapak görseli (Maks. 8 MB)</label><input id="cover" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></div>
-<button class="btn btn-full" id="saveMangaButton" onclick="saveManga()">MANGAYI YAYINLA</button>
-<button class="btn btn-secondary btn-full hidden" id="cancelMangaEdit" onclick="resetMangaForm()">İptal</button>
-<div id="mangaStatus" class="status"></div>
-</div>
-<div class="panel"><h3>📚 Manga Kütüphanesi</h3><input class="search" id="mangaSearch" placeholder="Manga ara..." oninput="renderMangas()"><div id="mangaList">Yükleniyor...</div></div>
-</section>
+      <div class="two-col">
+        <div class="panel">
+          <h3>1. Çeviri & Filigran Ayarları</h3>
+          <div class="field"><label>Hedef Manga & Bölüm</label><select id="aiChapterSelect"></select></div>
+          <div class="field">
+            <label>Bağlantıdan Çekim</label>
+            <div style="display:flex;gap:8px;flex-wrap:wrap">
+              <input id="aiSourceSiteUrl" style="flex:1;min-width:180px" placeholder="Manhwa sayfa/bölüm URL'si">
+              <button type="button" class="btn btn-small btn-blue" id="aiFetchUrlBtn" onclick="aiFetchFromUrl()">🌐 Al & Çevir</button>
+            </div>
+          </div>
+          <div class="field">
+            <label>Dosya Seç (Görseller / ZIP / CBZ / PDF / JSON / TXT)</label>
+            <input id="aiPageFile" type="file" multiple accept="image/*,.zip,.cbz,.cbr,.pdf,.json,.txt" onchange="aiLoadImage(event)">
+            <div id="aiAttachmentsBox" class="info" style="margin-top:6px"></div>
+          </div>
+          <div class="two-col" style="gap:8px">
+            <div class="field"><label>Dil Çifti</label><select id="aiLangPair"><option value="en-tr">EN → TR</option><option value="ko-tr">KO → TR</option><option value="ja-tr">JA → TR</option></select></div>
+            <div class="field"><label>Atmosfer</label><select id="aiAtmosphereMode" onchange="aiRenderCanvas()"><option value="auto">Otomatik</option><option value="dark">Karanlık</option><option value="bright">Aydınlık</option><option value="action">Aksiyon</option></select></div>
+          </div>
+          <div class="two-col" style="gap:8px">
+            <div class="field"><label>Motor</label><select id="aiTranslateEngine"><option value="smart">Akıllı Sözlük</option><option value="mymemory">MyMemory API</option><option value="custom">Özel Endpoint</option></select></div>
+            <div class="field"><label>GitHub Dispatch URL</label><input id="aiDispatchUrlInput" placeholder="Dispatch URL" oninput="window.OW_GH_DISPATCH_URL=this.value.trim()"></div>
+          </div>
+          <div class="field"><label>Özel Çeviri / OCR Endpoint</label><input id="aiCustomEndpoint" placeholder="OCR / Translate API URL"></div>
+          <div class="field"><label><input type="checkbox" id="aiRemoveLogoCheck" checked style="width:auto;margin-right:6px" onchange="aiRenderCanvas()">Filigranı kapat ve OTAKU WORLD logosu koy</label></div>
+          <div class="field">
+            <label>Filigran Maskesi (X%, Y%, Gen%, Yük%)</label>
+            <div class="ai-mask-row">
+              <input id="aiMaskX" type="number" min="0" max="100" value="54" oninput="aiRenderCanvas()">
+              <input id="aiMaskY" type="number" min="0" max="100" value="58" oninput="aiRenderCanvas()">
+              <input id="aiMaskW" type="number" min="5" max="100" value="36" oninput="aiRenderCanvas()">
+              <input id="aiMaskH" type="number" min="2" max="40" value="4" oninput="aiRenderCanvas()">
+              <button type="button" class="btn btn-small btn-secondary" onclick="aiApplyMaskPreset()">Maskele</button>
+            </div>
+          </div>
+          <div class="two-col" style="gap:8px">
+            <div class="field"><label>Logo Konumu</label><select id="aiLogoPos" onchange="aiRenderCanvas()"><option value="br">Sağ Alt</option><option value="bl">Sol Alt</option><option value="tr">Sağ Üst</option><option value="tl">Sol Üst</option></select></div>
+            <div class="field"><label>Logo Boyutu</label><input id="aiLogoScale" type="range" min="14" max="32" value="20" oninput="aiRenderCanvas()"></div>
+          </div>
+          <button class="btn btn-full" onclick="aiAutoTranslateBubbles()">⚡ OTOMATİK ÇEVİR & BALONLARI DOLDUR</button>
+          <button class="btn btn-full btn-warn" style="margin-top:8px" onclick="aiSubmitForApproval()">📥 ONAY KUYRUĞUNA GÖNDER</button>
+          <div id="aiStatus" class="status"></div>
+        </div>
 
-<section id="chapters" class="page">
-<div class="page-heading"><h2>📖 Bölüm Yönetimi</h2><p>Bölümleri oluştur, düzenle ve sil.</p></div>
-<div class="panel">
-<h3 id="chapterFormHeading">＋ Yeni Bölüm</h3>
-<input type="hidden" id="editChapterId">
-<div class="field"><label>Manga seç</label><select id="mangaSelect"></select></div>
-<div class="field"><label>Bölüm adı</label><input id="chapterTitle" maxlength="200"></div>
-<div class="field"><label>Bölüm numarası</label><input id="chapterNumber" type="number" min="1" step="any"></div>
-<div class="field"><label>Jeton bedeli (Varsayılan: 40)</label><input id="chapterCoinCost" type="number" min="0" step="1" value="40"></div>
-<button class="btn btn-full" id="saveChapterButton" onclick="saveChapter()">BÖLÜMÜ KAYDET</button>
-<button class="btn btn-secondary btn-full hidden" id="cancelChapterEdit" onclick="resetChapterForm()">İptal</button>
-<div id="chapterStatus" class="status"></div>
-</div>
-<div class="panel"><h3>📖 Bölüm Kütüphanesi</h3><input class="search" id="chapterSearch" placeholder="Bölüm ara..." oninput="renderChapters()"><div id="chapterList"></div></div>
-</section>
+        <div class="panel">
+          <h3>2. Canlı Önizleme (Sürükle-Bırak + Maske + Logo)</h3>
+          <p class="info" id="aiAtmosphereInfo">Görsel yüklendiğinde atmosfer analiz edilir.</p>
+          <div class="ai-canvas-wrap"><canvas id="aiCanvas" width="600" height="800" style="touch-action:none"></canvas></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">
+            <button class="btn btn-small btn-blue" onclick="aiAddBubble()">＋ Balon Ekle</button>
+            <button class="btn btn-small btn-secondary" onclick="aiRenderCanvas()">↻ Yenile</button>
+            <button class="btn btn-small btn-green" onclick="aiDownloadPreview()">⬇️ PNG İndir</button>
+          </div>
+        </div>
+      </div>
 
-<section id="pages" class="page">
-<div class="page-heading"><h2>🖼️ Sayfa Yükleme</h2><p>Dikey manga okuma sistemi için görselleri yükle.</p></div>
-<div class="panel">
-<h3>Görsel yükleme merkezi</h3>
-<div class="field"><label>Bölüm seç</label><select id="chapterSelect"></select></div>
-<div class="field"><label>Sayfa görselleri (Her biri maks. 12 MB)</label><input id="pagesInput" type="file" accept="image/jpeg,image/png,image/webp,image/gif" multiple></div>
-<div class="progress"><div id="uploadProgress"></div></div>
-<button class="btn btn-full" id="uploadButton" onclick="uploadPages()">SAYFALARI YÜKLE</button>
-<div id="uploadStatus" class="status"></div>
-</div>
-</section>
+      <div class="panel"><h3>3. Balon Çevirileri</h3><div id="aiBubbleList"></div></div>
+      <div class="panel">
+        <h3>4. Onay Kuyruğu</h3>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+          <select id="aiQueueFilter" style="max-width:220px" onchange="aiRenderApprovalQueue()">
+            <option value="all">Tümü</option><option value="queued">Kuyrukta</option><option value="review_pending">Bekleyen</option><option value="approved">Onaylı</option><option value="rejected">Red</option>
+          </select>
+          <button class="btn btn-small btn-secondary" onclick="aiRenderApprovalQueue()">↻ Yenile</button>
+          <button class="btn btn-small btn-blue" onclick="aiExportQueueJson()">⬇️ JSON</button>
+        </div>
+        <div id="aiApprovalQueue">Kayıt yok.</div>
+      </div>
+    </section>
 
-<section id="translator" class="page">
-<div class="page-heading">
-<h2>🤖 AI Manhwa Çeviri & Onay Stüdyosu (V6)</h2>
-<p>Manhwa sayfalarını otomatik çevir, balonları sürükle-bırak ile konumlandır, fotoğraf atmosferine uyarla, kaynak site logosunu temizleyip <b>OTAKU WORLD</b> logosunu koy ve onaylayarak yayınla.</p>
-</div>
-<div class="grid">
-<div class="stat"><div class="icon">🌐</div><div class="number" id="aiStatTranslated">0</div><div class="label">Toplam İş</div></div>
-<div class="stat"><div class="icon">⏳</div><div class="number" id="aiStatPending" style="color:var(--gold)">0</div><div class="label">Bekleyen</div></div>
-<div class="stat"><div class="icon">🎨</div><div class="number">Aktif</div><div class="label">Atmosfer + Sürükle</div></div>
-<div class="stat"><div class="icon">✦</div><div class="number" style="color:#d8b4fe">OW</div><div class="label">Otomatik Logo</div></div>
-</div>
-
-<div class="two-col">
-<div class="panel">
-<h3>1. Kaynak Görsel, Dosya & Otomatik Çeviri Ayarları</h3>
-<div class="field"><label>Hedef Manga & Bölüm</label><select id="aiChapterSelect"></select></div>
-<div class="field">
-<label>Manhwa Sayfa / Bölüm Bağlantısı (Otomatik Çekim)</label>
-<div style="display:flex;gap:8px;flex-wrap:wrap">
-<input id="aiSourceSiteUrl" style="flex:1;min-width:220px" placeholder="https://ornek-manhwa-sitesi.com/seri/bolum-1">
-<button type="button" class="btn btn-small btn-blue" id="aiFetchUrlBtn" onclick="aiFetchFromUrl()">🌐 Bağlantıdan Al & Çevir</button>
-</div>
-</div>
-<div class="field">
-<label>Dosya Seç (Görseller + ZIP/CBZ/PDF/JSON/TXT)</label>
-<input id="aiPageFile" type="file" multiple accept="image/jpeg,image/png,image/webp,image/gif,.zip,.cbz,.cbr,.pdf,.json,.txt" onchange="aiLoadImage(event)">
-<div id="aiAttachmentsBox" class="info" style="margin-top:6px"></div>
-</div>
-<div class="field">
-<label>Çeviri Dili & Atmosfer Modu</label>
-<div class="two-col" style="gap:8px">
-<select id="aiLangPair"><option value="en-tr">İngilizce → Türkçe</option><option value="ko-tr">Korece → Türkçe</option><option value="ja-tr">Japonca → Türkçe</option></select>
-<select id="aiAtmosphereMode" onchange="aiRenderCanvas()"><option value="auto">Otomatik (Fotoğraf Atmosferi)</option><option value="dark">Karanlık / Gerilim</option><option value="bright">Aydınlık / Romantik</option><option value="action">Aksiyon / Yüksek Kontrast</option></select>
-</div>
-</div>
-<div class="two-col" style="gap:8px">
-<div class="field"><label>Çeviri Motoru</label><select id="aiTranslateEngine"><option value="smart">Akıllı Sözlük + Otomatik</option><option value="mymemory">MyMemory API (Ücretsiz)</option><option value="custom">Özel Endpoint</option></select></div>
-<div class="field"><label>GitHub Dispatch URL (Opsiyonel)</label><input id="aiDispatchUrlInput" placeholder="https://api.github.com/repos/.../dispatches" oninput="window.OW_GH_DISPATCH_URL=this.value.trim()"></div>
-</div>
-<div class="field"><label>Özel Çeviri / OCR Endpoint (Opsiyonel)</label><input id="aiCustomEndpoint" placeholder="https://ornek-api.com/translate"></div>
-<div class="field"><label><input type="checkbox" id="aiRemoveLogoCheck" checked style="width:auto;margin-right:6px" onchange="aiRenderCanvas()">Kaynak site logosunu temizle ve yerine <b>OTAKU WORLD</b> logosunu koy</label></div>
-<div class="two-col" style="gap:8px">
-<div class="field"><label>Logo Konumu</label><select id="aiLogoPos" onchange="aiRenderCanvas()"><option value="br">Sağ Alt Köşe</option><option value="bl">Sol Alt Köşe</option><option value="tr">Sağ Üst Köşe</option><option value="tl">Sol Üst Köşe</option></select></div>
-<div class="field"><label>Logo Boyutu</label><input id="aiLogoScale" type="range" min="14" max="32" value="20" oninput="aiRenderCanvas()"></div>
-</div>
-<button class="btn btn-full" onclick="aiAutoTranslateBubbles()">⚡ OTOMATİK ÇEVİR & KUTUCUKLARI DOLDUR</button>
-<button class="btn btn-full btn-warn" onclick="aiSubmitForApproval()">📥 ONAY KUYRUĞUNA GÖNDER</button>
-<div id="aiStatus" class="status"></div>
-</div>
-
-<div class="panel">
-<h3>2. Canlı Önizleme (Sürükle-Bırak + Atmosfer + Logo)</h3>
-<p class="info" id="aiAtmosphereInfo">Görsel yüklendiğinde atmosfer otomatik analiz edilir.</p>
-<div class="ai-canvas-wrap"><canvas id="aiCanvas" width="600" height="800" style="touch-action:none"></canvas></div>
-<div class="info" style="margin-top:6px">Balonları fare veya parmakla sürükleyip konumlandırabilirsin.</div>
-<div class="item-actions">
-<button class="btn btn-small btn-blue" onclick="aiAddBubble()">＋ Kutucuk Ekle</button>
-<button class="btn btn-small btn-secondary" onclick="aiRenderCanvas()">↻ Yenile</button>
-<button class="btn btn-small btn-green" onclick="aiDownloadPreview()">⬇️ PNG İndir</button>
-</div>
-</div>
-</div>
-
-<div class="panel"><h3>3. Çeviri Kutucukları</h3><div id="aiBubbleList"></div></div>
-<div class="panel">
-<h3>4. Onay Kuyruğu (Supabase ai_translation_jobs)</h3>
-<div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
-<select id="aiQueueFilter" style="max-width:220px" onchange="aiRenderApprovalQueue()">
-<option value="all">Tüm Kuyruk</option><option value="queued">Kuyrukta</option><option value="review_pending">Onay Bekleyen</option><option value="approved">Onaylanan</option><option value="rejected">Reddedilen</option><option value="failed">Hatalı</option>
-</select>
-<button class="btn btn-small btn-secondary" onclick="aiRenderApprovalQueue()">↻ Yenile</button>
-<button class="btn btn-small btn-blue" onclick="aiExportQueueJson()">⬇️ JSON İndir</button>
-</div>
-<div id="aiApprovalQueue">Onay bekleyen çeviri bulunmuyor.</div>
-</div>
-</section>
-
-<section id="users" class="page"><div class="page-heading"><h2>👥 Kullanıcı Yönetimi</h2></div><div class="panel"><button class="btn btn-secondary btn-full" onclick="loadUsers()">↻ Yenile</button><input class="search" id="userSearch" placeholder="Ara..." oninput="renderUsers()"><div id="userList"></div></div></section>
-<section id="coins" class="page"><div class="page-heading"><h2>🪙 Jeton & Gelir Merkezi</h2></div><div class="panel"><button class="btn btn-secondary btn-small" onclick="loadCoinsCenter()">↻ Yenile</button><div id="coinOrdersAdminList"></div><div id="coinFlowList"></div></div></section>
-<section id="notifications" class="page"><div class="page-heading"><h2>🔔 Bildirim Merkezi</h2></div><div class="panel"><textarea id="notificationMessage"></textarea><button class="btn btn-full" id="sendNotificationButton" onclick="sendNotification()">DUYURU GÖNDER</button><div id="notificationStatus" class="status"></div></div></section>
-<section id="activity" class="page"><div class="page-heading"><h2>⚡ Aktivite Merkezi</h2></div><div class="panel"><div id="activityList"></div></div></section>
-<section id="backup" class="page"><div class="page-heading"><h2>💾 Veri Merkezi</h2></div><div class="panel"><button class="btn btn-full" onclick="exportBackup()">⬇️ YEDEKLE</button><div id="backupStatus" class="status"></div></div></section>
-<section id="system" class="page"><div class="page-heading"><h2>⚙️ Sistem Ayarları</h2></div><div class="panel"><button class="btn btn-danger btn-full" onclick="logout()">ÇIKIŞ</button></div></section>
-
-<footer>OTAKU WORLD © 2026 · GOD MODE SYSTEM</footer>
-<div id="globalStatus" class="status"></div>
-</main>
+    <section id="mangas" class="page"><div class="panel"><h3>Manga Ekle</h3><input id="mangaTitle" placeholder="Manga adı"><button class="btn" style="margin-top:8px" onclick="saveManga()">Kaydet</button><div id="mangaStatus" class="status"></div><div id="mangaList"></div></div></section>
+    <section id="chapters" class="page"><div class="panel"><h3>Bölümler</h3><div id="chapterList"></div></div></section>
+    <section id="pages" class="page"><div class="panel"><h3>Sayfa Yükleme</h3><select id="chapterSelect"></select><input id="pagesInput" type="file" multiple accept="image/*"><button class="btn" style="margin-top:8px" onclick="uploadPages()">Yükle</button><div id="uploadStatus" class="status"></div></div></section>
+    <section id="users" class="page"><div class="panel"><h3>Kullanıcılar</h3><div id="userList"></div></div></section>
+  </main>
 </div>
 
 <script>
 const SUPABASE_URL="https://jbcmvzzuxijvxvxtscdf.supabase.co";
 const SUPABASE_KEY="sb_publishable_8L2q32oYL-M9j4X3cwMIDA_V_9V-zzA";
 const UUID_REGEX=/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
-const MAX_COVER_BYTES=8*1024*1024;
-const MAX_PAGE_BYTES=12*1024*1024;
-const ALLOWED_IMAGE_TYPES=["image/jpeg","image/png","image/webp","image/gif"];
-const ASSIGNABLE_ROLES=["Üye","Çevirmen","Manga Senaristi","Yardımcı Admin","Editör"];
-
-let db=null, mangas=[], chapters=[], users=[], selectedUserId=null, verifiedAdminUser=null, isOpeningPanel=false;
+let db=null, mangas=[], chapters=[], users=[], verifiedAdminUser=null;
 const $=id=>document.getElementById(id);
-function status(id,msg){if($(id))$(id).textContent=msg}
-function setButton(b,d){if(b)b.disabled=d}
-function escapeHtml(v){return String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
-function safeFileName(n){return String(n||"file").replace(/[^a-zA-Z0-9._-]/g,"_").slice(0,100)}
-function isValidUuid(id){return typeof id==="string"&&UUID_REGEX.test(id.trim())}
-function validateImageFile(file,maxBytes,label){
-  if(!file)throw new Error(label+" seçilmedi.");
-  if(!ALLOWED_IMAGE_TYPES.includes(file.type))throw new Error(label+" için JPG/PNG/WEBP/GIF gerekli.");
-  if(file.size<=0||file.size>maxBytes)throw new Error(label+" boyutu hatalı.");
-}
+const status=(id,m)=>{if($(id))$(id).textContent=m};
+const escapeHtml=v=>String(v??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const shortName=n=>{const s=String(n||"");return s.length>26?s.slice(0,12)+"..."+s.slice(-10):s};
+
 function lockToLogin(msg=""){verifiedAdminUser=null;$("app")?.classList.add("hidden");$("loginScreen")?.classList.remove("hidden");if(msg)status("loginStatus",msg)}
-function logActivity(msg){
-  if(!verifiedAdminUser)return;
-  try{
-    const logs=JSON.parse(localStorage.getItem("ow_activity")||"[]");
-    logs.unshift({actor:verifiedAdminUser.email||verifiedAdminUser.id.slice(0,8),message:msg,date:new Date().toLocaleString("tr-TR")});
-    localStorage.setItem("ow_activity",JSON.stringify(logs.slice(0,100)));
-    renderActivity();
-  }catch(_e){}
-}
-function renderActivity(){
-  const list=$("activityList");if(!list)return;
-  let logs=[];try{logs=JSON.parse(localStorage.getItem("ow_activity")||"[]")}catch(_e){}
-  list.innerHTML=logs.length?logs.map(l=>`<div class="log">[${escapeHtml(l.actor||"")}] ${escapeHtml(l.message)}<small>${escapeHtml(l.date)}</small></div>`).join(""):"Henüz kayıt yok.";
-}
-async function verifyAdmin(uid){if(!isValidUuid(uid))return false;const {data,error}=await db.from("admins").select("user_id").eq("user_id",uid).maybeSingle();if(error)throw error;return Boolean(data&&String(data.user_id)===String(uid))}
+async function verifyAdmin(uid){if(!UUID_REGEX.test(String(uid||"")))return false;const {data,error}=await db.from("admins").select("user_id").eq("user_id",uid).maybeSingle();if(error)throw error;return Boolean(data)}
 async function assertAdminAccess(){
-  if(!db)throw new Error("Supabase hazır değil.");
   const {data,error}=await db.auth.getUser();
-  if(error||!data?.user){lockToLogin("Oturum bulunamadı.");throw new Error("Oturum yok.")}
-  if(!await verifyAdmin(data.user.id)){await db.auth.signOut({scope:"local"});lockToLogin("Admin değil.");throw new Error("Yetkisiz.")}
+  if(error||!data?.user){lockToLogin("Oturum yok.");throw new Error("Oturum yok.")}
+  if(!await verifyAdmin(data.user.id)){await db.auth.signOut({scope:"local"});lockToLogin("Admin yetkisi yok.");throw new Error("Yetkisiz.")}
   verifiedAdminUser=data.user;
-  if($("adminSessionBadge"))$("adminSessionBadge").textContent="OTAKU WORLD · Admin: "+(data.user.email||data.user.id.slice(0,8));
+  $("adminSessionBadge").textContent="Admin: "+(data.user.email||data.user.id.slice(0,8));
   return data.user;
 }
 async function login(){
-  const btn=$("loginButton");
   try{
-    const email=$("email").value.trim(),password=$("password").value;
-    if(!email||!password)return status("loginStatus","E-posta ve şifre gerekli.");
-    setButton(btn,true);
-    const {data,error}=await db.auth.signInWithPassword({email,password});
+    const {data,error}=await db.auth.signInWithPassword({email:$("email").value.trim(),password:$("password").value});
     if(error)throw error;
-    if(!data?.user||!await verifyAdmin(data.user.id))throw new Error("Admin kaydı yok.");
-    verifiedAdminUser=data.user;await openPanel();logActivity("Yönetici oturum açtı.");
-  }catch(e){lockToLogin("Giriş hatası: "+e.message)}finally{setButton(btn,false)}
+    if(!await verifyAdmin(data.user.id))throw new Error("Admin değil.");
+    verifiedAdminUser=data.user;await openPanel();
+  }catch(e){lockToLogin("Giriş hatası: "+e.message)}
 }
-async function checkSession(){
-  const {data}=await db.auth.getSession();
-  if(!data?.session?.user){lockToLogin();return}
-  if(await verifyAdmin(data.session.user.id)){verifiedAdminUser=data.session.user;await openPanel()}else lockToLogin("Admin değil.");
-}
+async function logout(){if(db)await db.auth.signOut({scope:"local"});lockToLogin("Çıkış yapıldı.")}
 async function openPanel(){
-  if(isOpeningPanel)return;isOpeningPanel=true;
-  try{
-    await assertAdminAccess();
-    $("loginScreen").classList.add("hidden");$("app").classList.remove("hidden");
-    await loadMangas();await refreshDashboard();aiSyncChapterSelect();await aiRenderApprovalQueue();
-  }finally{isOpeningPanel=false}
+  await assertAdminAccess();
+  $("loginScreen").classList.add("hidden");$("app").classList.remove("hidden");
+  await loadMangas();await refreshDashboard();await aiRenderApprovalQueue();
 }
-async function showPage(page,button){
+async function showPage(page,btn){
   await assertAdminAccess();
   document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));$(page)?.classList.add("active");
-  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));if(button)button.classList.add("active");
-  if(page==="users")await loadUsers();
-  if(page==="chapters")await loadChapters();
-  if(page==="coins")await loadCoinsCenter();
-  if(page==="activity")renderActivity();
+  document.querySelectorAll(".nav-btn").forEach(b=>b.classList.remove("active"));if(btn)btn.classList.add("active");
   if(page==="translator"){aiSyncChapterSelect();await aiRenderApprovalQueue()}
 }
 async function loadMangas(){
-  const {data,error}=await db.from("mangas").select("*").order("created_at",{ascending:false});
-  if(error)return status("globalStatus",error.message);
-  mangas=data||[];renderMangas();
-  if($("mangaSelect"))$("mangaSelect").innerHTML=mangas.map(m=>`<option value="${escapeHtml(m.id)}">${escapeHtml(m.title)}</option>`).join("");
-  await loadChapters();
-}
-function renderMangas(){
-  const list=$("mangaList");if(!list)return;
-  const q=($("mangaSearch")?.value||"").toLocaleLowerCase("tr");
-  const filtered=mangas.filter(m=>(m.title||"").toLocaleLowerCase("tr").includes(q));
-  list.innerHTML=filtered.length?filtered.map(m=>`<div class="item"><div class="item-top"><div><div class="item-title">${escapeHtml(m.title)}</div><div class="item-sub">${escapeHtml(m.genre||"")}</div></div><span class="tag">MANGA</span></div></div>`).join(""):"Manga yok.";
-}
-async function loadChapters(){
-  const {data,error}=await db.from("chapters").select("*").order("chapter_number");
-  if(error)return status("globalStatus",error.message);
-  chapters=data||[];
-  if($("chapterSelect"))$("chapterSelect").innerHTML=chapters.map(c=>{const m=mangas.find(x=>String(x.id)===String(c.manga_id));return `<option value="${escapeHtml(c.id)}">${escapeHtml((m?m.title+" — ":"")+c.title+" / "+c.chapter_number)}</option>`}).join("");
-  aiSyncChapterSelect();renderChapters();
-}
-function renderChapters(){
-  const list=$("chapterList");if(!list)return;
-  const q=($("chapterSearch")?.value||"").toLocaleLowerCase("tr");
-  const filtered=chapters.filter(c=>(c.title||"").toLocaleLowerCase("tr").includes(q));
-  list.innerHTML=filtered.length?filtered.map(c=>`<div class="item"><div class="item-title">${escapeHtml(c.title)} · Bölüm ${escapeHtml(c.chapter_number)}</div></div>`).join(""):"Bölüm yok.";
+  const {data}=await db.from("mangas").select("*").order("created_at",{ascending:false});
+  mangas=data||[];
+  $("mangaList").innerHTML=mangas.map(m=>`<div class="item"><b>${escapeHtml(m.title)}</b></div>`).join("");
+  const {data:ch}=await db.from("chapters").select("*").order("chapter_number");
+  chapters=ch||[];
+  if($("chapterSelect"))$("chapterSelect").innerHTML=chapters.map(c=>`<option value="${escapeHtml(c.id)}">Bölüm ${escapeHtml(c.chapter_number)} — ${escapeHtml(c.title||"")}</option>`).join("");
+  aiSyncChapterSelect();
 }
 async function saveManga(){
-  const btn=$("saveMangaButton");setButton(btn,true);
-  try{
-    await assertAdminAccess();
-    const title=$("mangaTitle").value.trim(),description=$("description").value.trim(),genre=$("genre").value.trim(),file=$("cover").files[0];
-    if(!title)throw new Error("Manga adı gerekli.");
-    const values={title,description,genre};
-    if(file){validateImageFile(file,MAX_COVER_BYTES,"Kapak");const p="covers/"+Date.now()+"_"+safeFileName(file.name);const {error}=await db.storage.from("manga-images").upload(p,file);if(error)throw error;values.cover_url=db.storage.from("manga-images").getPublicUrl(p).data.publicUrl;}
-    const {error}=await db.from("mangas").insert(values);if(error)throw error;
-    status("mangaStatus","Manga eklendi!");await loadMangas();await refreshDashboard();
-  }catch(e){status("mangaStatus",e.message)}finally{setButton(btn,false)}
-}
-async function saveChapter(){
-  const btn=$("saveChapterButton");setButton(btn,true);
-  try{
-    await assertAdminAccess();
-    const manga_id=$("mangaSelect").value,title=$("chapterTitle").value.trim(),chapter_number=Number($("chapterNumber").value),coin_cost=Number($("chapterCoinCost").value||40);
-    const {error}=await db.from("chapters").insert({manga_id,title,chapter_number,coin_cost});if(error)throw error;
-    status("chapterStatus","Bölüm eklendi!");await loadChapters();await refreshDashboard();
-  }catch(e){status("chapterStatus",e.message)}finally{setButton(btn,false)}
+  await assertAdminAccess();
+  const title=$("mangaTitle").value.trim();if(!title)return;
+  const {error}=await db.from("mangas").insert({title});
+  status("mangaStatus",error?error.message:"Eklendi.");await loadMangas();
 }
 async function uploadPages(){
-  const btn=$("uploadButton");setButton(btn,true);
-  try{
-    await assertAdminAccess();
-    const chapter_id=$("chapterSelect").value,files=Array.from($("pagesInput").files);
-    for(let i=0;i<files.length;i++){
-      const f=files[i];validateImageFile(f,MAX_PAGE_BYTES,"Sayfa");
-      const p="pages/"+chapter_id+"/"+Date.now()+"_"+i+"_"+safeFileName(f.name);
-      const {error:uErr}=await db.storage.from("manga-images").upload(p,f);if(uErr)throw uErr;
-      const url=db.storage.from("manga-images").getPublicUrl(p).data.publicUrl;
-      const {error:iErr}=await db.from("pages").insert({chapter_id,image_url:url,page_number:i+1});if(iErr)throw iErr;
-      $("uploadProgress").style.width=Math.round((i+1)/files.length*100)+"%";
-    }
-    status("uploadStatus",files.length+" sayfa yüklendi!");await refreshDashboard();
-  }catch(e){status("uploadStatus",e.message)}finally{setButton(btn,false)}
+  await assertAdminAccess();
+  const chapter_id=$("chapterSelect").value,files=Array.from($("pagesInput").files||[]);
+  for(let i=0;i<files.length;i++){
+    const f=files[i],p="pages/"+chapter_id+"/"+Date.now()+"_"+i+".jpg";
+    const {error:uErr}=await db.storage.from("manga-images").upload(p,f);if(uErr)throw uErr;
+    const url=db.storage.from("manga-images").getPublicUrl(p).data.publicUrl;
+    await db.from("pages").insert({chapter_id,image_url:url,page_number:i+1});
+  }
+  status("uploadStatus",files.length+" sayfa yüklendi.");
 }
 async function refreshDashboard(){
-  try{
-    await assertAdminAccess();
-    const [m,c,p,u]=await Promise.all([
-      db.from("mangas").select("*",{count:"exact",head:true}),
-      db.from("chapters").select("*",{count:"exact",head:true}),
-      db.from("pages").select("*",{count:"exact",head:true}),
-      db.rpc("admin_list_users")
-    ]);
-    $("statMangas").textContent=m.count??0;$("statChapters").textContent=c.count??0;$("statPages").textContent=p.count??0;$("statUsers").textContent=(u.data||[]).length;
-    $("systemStatus").textContent="● Admin ve Supabase bağlantısı aktif.";$("healthBar").style.width="100%";$("healthText").textContent="Sağlıklı.";
-    $("recentMangas").innerHTML=mangas.slice(0,5).map(x=>`<div class="item">${escapeHtml(x.title)}</div>`).join("")||"Yok.";
-  }catch(e){$("systemStatus").textContent=e.message}
+  const [m,c,p,u]=await Promise.all([
+    db.from("mangas").select("*",{count:"exact",head:true}),
+    db.from("chapters").select("*",{count:"exact",head:true}),
+    db.from("pages").select("*",{count:"exact",head:true}),
+    db.rpc("admin_list_users")
+  ]);
+  $("statMangas").textContent=m.count??0;$("statChapters").textContent=c.count??0;$("statPages").textContent=p.count??0;$("statUsers").textContent=(u.data||[]).length;
+  $("recentMangas").innerHTML=mangas.slice(0,5).map(x=>`<div class="item">${escapeHtml(x.title)}</div>`).join("")||"Yok.";
 }
-async function loadUsers(){const {data}=await db.rpc("admin_list_users");users=data||[];renderUsers()}
-function renderUsers(){const l=$("userList");if(!l)return;l.innerHTML=users.map(u=>`<div class="item"><b>${escapeHtml(u.display_name||"Üye")}</b> · ${escapeHtml(u.role_title||"Üye")}</div>`).join("")}
-async function loadCoinsCenter(){const {data}=await db.from("coin_orders").select("*").order("created_at",{ascending:false}).limit(30);if($("coinOrdersAdminList"))$("coinOrdersAdminList").innerHTML=(data||[]).map(o=>`<div class="item">${o.coins} 🪙 — ${o.amount_tl} TL [${o.status}]</div>`).join("")}
-async function sendNotification(){await assertAdminAccess();const msg=$("notificationMessage").value.trim();if(!msg)return;const {data,error}=await db.rpc("admin_send_notification",{p_message:msg,p_user_id:null});status("notificationStatus",error?error.message:data+" bildirim gönderildi.")}
-async function exportBackup(){const b=new Blob([JSON.stringify({mangas,chapters},null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download="otaku-world-backup.json";a.click()}
-async function refreshAll(){await loadMangas();await loadUsers();await refreshDashboard();await aiRenderApprovalQueue()}
-async function logout(){if(db)await db.auth.signOut({scope:"local"});lockToLogin("Çıkış yapıldı.")}
 
-function initialize(){
-  if(!window.supabase)return status("loginStatus","Supabase yüklenemedi.");
-  db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
-  checkSession();
-}
-initialize();
-
-/* =========================================================
-   AI MANHWA ÇEVİRİ, LOGO DEĞİŞİMİ, ATMOSFER & ONAY KUYRUĞU (V6)
-   ========================================================= */
-let aiImg = null;
-let aiImageQueue = [];
-let aiAttachedFiles = [];
-let aiBubbles = [
-  { orig: "Who goes there?!", tr: "Orada kim var?!", x: 0.50, y: 0.22, w: 0.44, h: 0.11 },
-  { orig: "You shouldn't be here...", tr: "Burada olmamalıydın...", x: 0.50, y: 0.62, w: 0.48, h: 0.11 }
+let aiImg=null, aiAttachedFiles=[], aiDragIndex=-1, aiJobsCache=[];
+let aiDetectedAtmo={bg:"rgba(18,12,32,0.92)",text:"#f4efff",border:"#c084fc",label:"Karanlık / Gerilim"};
+let aiBubbles=[
+  {orig:'THE "NECROMANCER ARCHIMOND"!',tr:'"NEKROMANSER ARCHIMOND"!',x:0.70,y:0.17,w:0.42,h:0.09},
+  {orig:"I'M GOING TO DIE SOON.",tr:"YAKINDA ÖLECEĞİM.",x:0.70,y:0.70,w:0.46,h:0.08}
 ];
-let aiDetectedAtmo = { bg: "rgba(18, 12, 32, 0.92)", text: "#f4efff", border: "#c084fc", label: "Karanlık / Gerilim" };
-let aiDragIndex = -1;
 
 function aiSyncChapterSelect(){
-  const sel = $("aiChapterSelect");
-  if(!sel) return;
-  const prev = sel.value;
-  sel.innerHTML = "";
-  (Array.isArray(chapters)?chapters:[]).forEach(c=>{
-    const m = (Array.isArray(mangas)?mangas:[]).find(x=>String(x.id)===String(c.manga_id));
-    const o = document.createElement("option");
-    o.value = c.id;
-    o.textContent = (m ? m.title + " — " : "") + c.title + " / " + c.chapter_number;
-    sel.appendChild(o);
-  });
-  if(prev && Array.from(sel.options).some(o=>o.value===prev)) sel.value = prev;
+  const sel=$("aiChapterSelect");if(!sel)return;
+  sel.innerHTML=chapters.map(c=>{const m=mangas.find(x=>String(x.id)===String(c.manga_id));return `<option value="${escapeHtml(c.id)}">${escapeHtml((m?m.title+" — ":"")+c.title+" / "+c.chapter_number)}</option>`;}).join("");
 }
-
-function aiRenderAttachmentsBox(){
-  const box = $("aiAttachmentsBox");
-  if(!box) return;
-  const parts = [];
-  if(aiImageQueue.length) parts.push(`Görseller (${aiImageQueue.length}): ` + aiImageQueue.map(x=>x.name).join(", "));
-  if(aiAttachedFiles.length) parts.push(`Ek Dosyalar (${aiAttachedFiles.length}): ` + aiAttachedFiles.map(x=>`${x.name} (${Math.max(1,Math.round(x.size/1024))} KB)`).join(", "));
-  box.textContent = parts.join(" · ");
+function aiLoadImage(ev){
+  const files=Array.from(ev.target.files||[]);if(!files.length)return;
+  const imgFile=files.find(f=>f.type.startsWith("image/")||/\.(jpe?g|png|webp|gif)$/i.test(f.name));
+  aiAttachedFiles=files.filter(f=>f!==imgFile).map(f=>({name:f.name,size:f.size}));
+  $("aiAttachmentsBox").textContent="Dosyalar: "+files.map(f=>shortName(f.name)).join(", ");
+  if(!imgFile)return;
+  const r=new FileReader();
+  r.onload=e=>{const im=new Image();im.onload=()=>{aiImg=im;aiAnalyzeAtmosphere(im);aiRenderBubblesUI();aiRenderCanvas();};im.src=e.target.result;};
+  r.readAsDataURL(imgFile);
 }
-
-function aiLoadImage(event){
-  const files = Array.from(event.target.files || []);
-  if(!files.length) return;
-  const imgs = files.filter(f => f.type.startsWith("image/") || /\.(jpe?g|png|webp|gif)$/i.test(f.name));
-  const others = files.filter(f => !imgs.includes(f));
-  aiAttachedFiles = others.map(f => ({ name: f.name, size: f.size, type: f.type || "application/octet-stream" }));
-  aiImageQueue = imgs.map(f => ({ name: f.name, size: f.size, type: f.type || "image/png" }));
-  aiRenderAttachmentsBox();
-
-  if(!imgs.length){
-    aiRenderCanvas();
-    status("aiStatus", `Ek dosya seçildi (${others.map(x=>x.name).join(", ")}). Onay Kuyruğuna Gönder ile kuyruğa alabilirsin.`);
-    return;
-  }
-
-  const file = imgs[0];
-  const reader = new FileReader();
-  reader.onload = e => {
-    const img = new Image();
-    img.onload = () => {
-      aiImg = img;
-      aiAnalyzeAtmosphere(img);
-      aiRenderBubblesUI();
-      aiRenderCanvas();
-      status("aiStatus", `${imgs.length} görsel yüklendi${others.length ? ` + ${others.length} ek dosya` : ""}. Atmosfer: ` + aiDetectedAtmo.label);
-    };
-    img.src = e.target.result;
-  };
-  reader.readAsDataURL(file);
-}
-
 function aiAnalyzeAtmosphere(img){
-  const off = document.createElement("canvas");
-  off.width = 40; off.height = 40;
-  const octx = off.getContext("2d");
-  octx.drawImage(img, 0, 0, 40, 40);
-  const data = octx.getImageData(0, 0, 40, 40).data;
-  let r=0, g=0, b=0, count=data.length/4;
-  for(let i=0;i<data.length;i+=4){ r+=data[i]; g+=data[i+1]; b+=data[i+2]; }
-  r/=count; g/=count; b/=count;
-  const lum = (0.299*r + 0.587*g + 0.114*b);
-  if(lum < 110){
-    aiDetectedAtmo = { bg: "rgba(18, 12, 32, 0.92)", text: "#f4efff", border: "#c084fc", label: "Karanlık / Gerilim (Otomatik)" };
-  } else if(lum > 180){
-    aiDetectedAtmo = { bg: "rgba(255, 252, 245, 0.95)", text: "#1e1629", border: "#a855f7", label: "Aydınlık / Romantik (Otomatik)" };
-  } else {
-    aiDetectedAtmo = { bg: "rgba(35, 22, 48, 0.90)", text: "#fde68a", border: "#ec4899", label: "Aksiyon / Dengeli (Otomatik)" };
-  }
-  if($("aiAtmosphereInfo")){
-    $("aiAtmosphereInfo").textContent = "Algılanan Atmosfer: " + aiDetectedAtmo.label + " (Ort. Parlaklık: " + Math.round(lum) + "/255)";
-  }
+  const off=document.createElement("canvas");off.width=32;off.height=32;
+  const o=off.getContext("2d");o.drawImage(img,0,0,32,32);
+  const d=o.getImageData(0,0,32,32).data;let s=0;
+  for(let i=0;i<d.length;i+=4)s+=(0.299*d[i]+0.587*d[i+1]+0.114*d[i+2]);
+  const lum=s/(d.length/4);
+  aiDetectedAtmo=lum<115?{bg:"rgba(18,12,32,0.92)",text:"#f4efff",border:"#c084fc",label:"Karanlık / Gerilim"}:{bg:"rgba(255,252,245,0.95)",text:"#181024",border:"#a855f7",label:"Aydınlık / Romantik"};
+  $("aiAtmosphereInfo").textContent="Atmosfer: "+aiDetectedAtmo.label+" ("+Math.round(lum)+"/255)";
+  $("aiStatAtmo").textContent=lum<115?"Karanlık":"Aydınlık";
 }
-
 function aiGetActiveAtmo(){
-  const mode = $("aiAtmosphereMode")?.value || "auto";
-  if(mode === "dark") return { bg: "rgba(14, 10, 26, 0.94)", text: "#f4efff", border: "#a855f7", label: "Karanlık / Gerilim" };
-  if(mode === "bright") return { bg: "rgba(255, 255, 255, 0.96)", text: "#181024", border: "#ec4899", label: "Aydınlık / Romantik" };
-  if(mode === "action") return { bg: "rgba(30, 10, 28, 0.92)", text: "#fde047", border: "#fb7185", label: "Aksiyon / Yüksek Kontrast" };
+  const m=$("aiAtmosphereMode")?.value||"auto";
+  if(m==="dark")return{bg:"rgba(14,10,26,0.94)",text:"#f4efff",border:"#a855f7"};
+  if(m==="bright")return{bg:"rgba(255,255,255,0.96)",text:"#181024",border:"#ec4899"};
+  if(m==="action")return{bg:"rgba(30,10,28,0.92)",text:"#fde047",border:"#fb7185"};
   return aiDetectedAtmo;
 }
-
+function aiApplyMaskPreset(){$("aiMaskX").value=54;$("aiMaskY").value=58;$("aiMaskW").value=36;$("aiMaskH").value=4;aiRenderCanvas();}
 function aiRenderCanvas(){
-  const canvas = $("aiCanvas");
-  if(!canvas) return;
-  const ctx = canvas.getContext("2d");
-  if(aiImg){
-    const maxW = 720;
-    const scale = aiImg.width > maxW ? maxW / aiImg.width : 1;
-    canvas.width = Math.round(aiImg.width * scale);
-    canvas.height = Math.round(aiImg.height * scale);
-    ctx.drawImage(aiImg, 0, 0, canvas.width, canvas.height);
-  } else {
-    canvas.width = 600; canvas.height = 800;
-    const grad = ctx.createLinearGradient(0,0,600,800);
-    grad.addColorStop(0,"#1f1436"); grad.addColorStop(1,"#090711");
-    ctx.fillStyle = grad; ctx.fillRect(0,0,600,800);
-    ctx.fillStyle = "#a99cbd"; ctx.font = "bold 20px Arial"; ctx.textAlign = "center";
-    ctx.fillText("Manhwa sayfası yükleyin", 300, 390);
-    ctx.font = "13px Arial";
-    ctx.fillText("Atmosfer uyumlu çeviri ve OTAKU WORLD logosu burada görünür", 300, 420);
-  }
-
-  const atmo = aiGetActiveAtmo();
-  aiBubbles.forEach((b, idx)=>{
-    const bx = (b.x - b.w/2) * canvas.width;
-    const by = (b.y - b.h/2) * canvas.height;
-    const bw = b.w * canvas.width;
-    const bh = b.h * canvas.height;
-
-    ctx.save();
-    ctx.fillStyle = atmo.bg;
-    ctx.strokeStyle = idx === aiDragIndex ? "#38bdf8" : atmo.border;
-    ctx.lineWidth = idx === aiDragIndex ? 4 : 3;
-    ctx.beginPath();
-    ctx.roundRect(bx, by, bw, bh, 18);
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.fillStyle = atmo.text;
-    const fontSize = Math.max(13, Math.round(canvas.width * 0.03));
-    ctx.font = "bold " + fontSize + "px Arial";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    const words = String(b.tr || "").split(" ");
-    let line = "", lines = [];
-    words.forEach(w=>{
-      const test = line ? line + " " + w : w;
-      if(ctx.measureText(test).width > bw - 22 && line){ lines.push(line); line = w; }
-      else { line = test; }
-    });
-    if(line) lines.push(line);
-    const lh = fontSize * 1.25;
-    const startY = by + bh/2 - ((lines.length-1)*lh)/2;
-    lines.forEach((l,i)=>ctx.fillText(l, bx + bw/2, startY + i*lh));
-    ctx.restore();
+  const c=$("aiCanvas");if(!c)return;const ctx=c.getContext("2d");
+  if(aiImg){const sc=aiImg.width>720?720/aiImg.width:1;c.width=Math.round(aiImg.width*sc);c.height=Math.round(aiImg.height*sc);ctx.drawImage(aiImg,0,0,c.width,c.height);}
+  else{c.width=600;c.height=800;ctx.fillStyle="#120f1f";ctx.fillRect(0,0,600,800);}
+  const atmo=aiGetActiveAtmo();
+  aiBubbles.forEach((b,i)=>{
+    const bx=(b.x-b.w/2)*c.width,by=(b.y-b.h/2)*c.height,bw=b.w*c.width,bh=b.h*c.height;
+    ctx.save();ctx.fillStyle=atmo.bg;ctx.strokeStyle=i===aiDragIndex?"#38bdf8":atmo.border;ctx.lineWidth=3;
+    ctx.beginPath();ctx.roundRect(bx,by,bw,bh,14);ctx.fill();ctx.stroke();
+    ctx.fillStyle=atmo.text;ctx.font="bold "+Math.max(12,Math.round(c.width*0.026))+"px Arial";ctx.textAlign="center";ctx.textBaseline="middle";
+    ctx.fillText(b.tr||"",bx+bw/2,by+bh/2);ctx.restore();
   });
-
   if($("aiRemoveLogoCheck")?.checked){
-    const pos = $("aiLogoPos")?.value || "br";
-    const pct = Number($("aiLogoScale")?.value || 20) / 100;
-    const lw = Math.round(canvas.width * pct);
-    const lh = Math.round(lw * 0.34);
-    const pad = 16;
-    const lx = (pos==="br"||pos==="tr") ? canvas.width - lw - pad : pad;
-    const ly = (pos==="br"||pos==="bl") ? canvas.height - lh - pad : pad;
-
-    ctx.save();
-    ctx.fillStyle = "#090711";
-    ctx.strokeStyle = "#a855f7";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.roundRect(lx, ly, lw, lh, 10);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = "#d8b4fe";
-    ctx.font = "900 " + Math.max(10, Math.round(lh*0.36)) + "px Arial";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText("✦ OTAKU WORLD", lx + lw/2, ly + lh/2);
-    ctx.restore();
+    const mx=(Number($("aiMaskX")?.value??54)/100)*c.width,my=(Number($("aiMaskY")?.value??58)/100)*c.height;
+    const mw=(Number($("aiMaskW")?.value??36)/100)*c.width,mh=Math.max(18,(Number($("aiMaskH")?.value??4)/100)*c.height);
+    ctx.save();ctx.fillStyle="#090711";ctx.fillRect(mx,my,mw,mh);ctx.strokeStyle="#a855f7";ctx.strokeRect(mx,my,mw,mh);
+    ctx.fillStyle="#e9d5ff";ctx.font="900 "+Math.max(10,Math.min(16,Math.round(mh*0.6)))+"px Arial";ctx.textAlign="center";ctx.textBaseline="middle";
+    ctx.fillText("✦ OTAKU WORLD",mx+mw/2,my+mh/2);
+    const pos=$("aiLogoPos")?.value||"br",pct=Number($("aiLogoScale")?.value||20)/100,lw=Math.round(c.width*pct),lh=Math.round(lw*0.34),pad=14;
+    const lx=(pos==="br"||pos==="tr")?c.width-lw-pad:pad,ly=(pos==="br"||pos==="bl")?c.height-lh-pad:pad;
+    ctx.fillStyle="#090711";ctx.strokeStyle="#a855f7";ctx.lineWidth=2;ctx.beginPath();ctx.roundRect(lx,ly,lw,lh,10);ctx.fill();ctx.stroke();
+    ctx.fillStyle="#d8b4fe";ctx.font="900 "+Math.max(10,Math.round(lh*0.36))+"px Arial";ctx.fillText("✦ OTAKU WORLD",lx+lw/2,ly+lh/2);ctx.restore();
   }
 }
-
-function aiAttachCanvasDrag(){
-  const canvas = $("aiCanvas");
-  if(!canvas) return;
-  const getNorm = e => {
-    const rect = canvas.getBoundingClientRect();
-    const clientX = e.touches?.[0]?.clientX ?? e.clientX;
-    const clientY = e.touches?.[0]?.clientY ?? e.clientY;
-    return {
-      x: (clientX - rect.left) / Math.max(1, rect.width),
-      y: (clientY - rect.top) / Math.max(1, rect.height)
-    };
-  };
-  const onDown = e => {
-    const pt = getNorm(e);
-    const hit = aiBubbles.findIndex(b => Math.abs(pt.x - b.x) <= b.w/2 && Math.abs(pt.y - b.y) <= b.h/2);
-    if(hit >= 0){ aiDragIndex = hit; aiRenderCanvas(); }
-  };
-  const onMove = e => {
-    if(aiDragIndex < 0) return;
-    e.preventDefault();
-    const pt = getNorm(e);
-    const b = aiBubbles[aiDragIndex];
-    b.x = Math.max(b.w/2, Math.min(1 - b.w/2, pt.x));
-    b.y = Math.max(b.h/2, Math.min(1 - b.h/2, pt.y));
-    aiRenderCanvas();
-  };
-  const onUp = () => { if(aiDragIndex >= 0){ aiDragIndex = -1; aiRenderCanvas(); } };
-  canvas.addEventListener("mousedown", onDown);
-  window.addEventListener("mousemove", onMove);
-  window.addEventListener("mouseup", onUp);
-  canvas.addEventListener("touchstart", onDown, { passive: true });
-  window.addEventListener("touchmove", onMove, { passive: false });
-  window.addEventListener("touchend", onUp);
-}
-
 function aiRenderBubblesUI(){
-  const box = $("aiBubbleList");
-  if(!box) return;
-  if(!aiBubbles.length){ box.textContent = "Kutucuk yok."; return; }
-  box.innerHTML = aiBubbles.map((b, i) => `
-    <div class="ai-bubble-row">
-      <input value="${escapeHtml(b.orig)}" placeholder="Orijinal metin" onchange="aiBubbles[${i}].orig=this.value">
-      <input value="${escapeHtml(b.tr)}" placeholder="Türkçe çeviri" oninput="aiBubbles[${i}].tr=this.value;aiRenderCanvas()">
-      <button class="btn btn-small btn-danger" onclick="aiBubbles.splice(${i},1);aiRenderBubblesUI();aiRenderCanvas()">Sil</button>
-    </div>
-  `).join("");
+  $("aiBubbleList").innerHTML=aiBubbles.map((b,i)=>`<div class="ai-bubble-row"><input value="${escapeHtml(b.orig)}" onchange="aiBubbles[${i}].orig=this.value"><input value="${escapeHtml(b.tr)}" oninput="aiBubbles[${i}].tr=this.value;aiRenderCanvas()"><button class="btn btn-small btn-danger" onclick="aiBubbles.splice(${i},1);aiRenderBubblesUI();aiRenderCanvas()">Sil</button></div>`).join("");
 }
-
-function aiAddBubble(){
-  aiBubbles.push({ orig: "New line...", tr: "Yeni çeviri metni", x: 0.5, y: Math.min(0.85, 0.25 + aiBubbles.length*0.16), w: 0.46, h: 0.11 });
-  aiRenderBubblesUI(); aiRenderCanvas();
-}
-
-function aiSimpleTranslate(text){
-  const t = String(text || "").trim();
-  const map = {
-    "who goes there?!": "Orada kim var?!",
-    "you shouldn't be here...": "Burada olmamalıydın...",
-    "hello": "Merhaba", "wait": "Bekle!", "stop": "Dur!", "run": "Koş!", "what?": "Ne?", "sorry": "Üzgünüm"
-  };
-  return map[t.toLowerCase()] || ("[TR] " + t);
-}
-
-async function aiTranslateRemote(text, pair){
-  const engine = $("aiTranslateEngine")?.value || "smart";
-  const customUrl = ($("aiCustomEndpoint")?.value || "").trim();
-  const [srcLang, tgtLang] = String(pair || "en-tr").split("-");
-  if(engine === "custom" && customUrl){
-    const res = await fetch(customUrl, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ text, source: srcLang, target: tgtLang }) });
-    if(res.ok){ const j = await res.json(); if(j.translatedText || j.text) return j.translatedText || j.text; }
-  }
-  if(engine === "mymemory"){
-    const res = await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(text)}&langpair=${encodeURIComponent(srcLang+'|'+tgtLang)}`);
-    if(res.ok){ const j = await res.json(); const out = j?.responseData?.translatedText; if(out && !/MYMEMORY WARNING/i.test(out)) return out; }
-  }
-  return aiSimpleTranslate(text);
-}
-
+function aiAddBubble(){aiBubbles.push({orig:"New line",tr:"Yeni çeviri",x:0.5,y:Math.min(0.85,0.2+aiBubbles.length*0.16),w:0.46,h:0.09});aiRenderBubblesUI();aiRenderCanvas();}
 async function aiAutoTranslateBubbles(){
-  const pair = $("aiLangPair")?.value || "en-tr";
+  const pair=$("aiLangPair")?.value||"en-tr";
+  const [src,tgt]=pair.split("-");
+  const dict={'the "necromancer archimond"!':'"NEKROMANSER ARCHIMOND"!',"i'm going to die soon.":"YAKINDA ÖLECEĞİM."};
   for(const b of aiBubbles){
-    const dictHit = aiSimpleTranslate(b.orig);
-    if(!dictHit.startsWith("[TR] ")) b.tr = dictHit;
-    else { try{ b.tr = await aiTranslateRemote(b.orig, pair); }catch(_e){ b.tr = dictHit; } }
+    const k=String(b.orig||"").trim().toLowerCase();
+    if(dict[k]){b.tr=dict[k];continue;}
+    if($("aiTranslateEngine")?.value==="mymemory"){
+      try{const r=await fetch(`https://api.mymemory.translated.net/get?q=${encodeURIComponent(b.orig)}&langpair=${src}|${tgt}`);const j=await r.json();if(j?.responseData?.translatedText)b.tr=j.responseData.translatedText;}catch(_e){}
+    }else{b.tr="[TR] "+b.orig;}
   }
-  aiRenderBubblesUI(); aiRenderCanvas();
-  status("aiStatus", "Kutucuklar otomatik dolduruldu ve atmosfere göre biçimlendirildi.");
+  aiRenderBubblesUI();aiRenderCanvas();status("aiStatus","Balonlar çevrildi.");
 }
-
+function aiDownloadPreview(){const a=document.createElement("a");a.href=$("aiCanvas").toDataURL("image/png");a.download="otaku-world-cevirili.png";a.click();}
 async function aiFetchFromUrl(){
-  const rawUrl = ($("aiSourceSiteUrl")?.value || "").trim();
-  if(!rawUrl || !/^https?:\/\//i.test(rawUrl)) return status("aiStatus", "Geçerli bir https:// bağlantısı gir.");
-  const btn = $("aiFetchUrlBtn"); setButton(btn, true);
-  try{
-    let htmlText = "";
-    for(const ep of [rawUrl, "https://api.allorigins.win/raw?url="+encodeURIComponent(rawUrl), "https://r.jina.ai/http://"+rawUrl.replace(/^https?:\/\//i,"")]){
-      try{ const r = await fetch(ep, { mode:"cors" }); if(r.ok){ htmlText = await r.text(); if(htmlText && htmlText.length>120) break; } }catch(_e){}
-    }
-    if(!htmlText) throw new Error("CORS/proxy engeli.");
-    const doc = new DOMParser().parseFromString(htmlText, "text/html");
-    const lines = (doc.body?.innerText||"").split(/\n+/).map(s=>s.trim()).filter(s=>s.length>=4&&s.length<=90).slice(0,3);
-    if(lines.length) aiBubbles = lines.map((line,idx)=>({ orig:line, tr:aiSimpleTranslate(line), x:0.5, y:Math.min(0.82,0.2+idx*0.22), w:0.52, h:0.11 }));
-    await aiAutoTranslateBubbles();
-    await aiSubmitForApproval();
-  }catch(e){ status("aiStatus", "Otomatik çekim hatası: "+e.message); }finally{ setButton(btn,false); }
+  const u=$("aiSourceSiteUrl").value.trim();if(!u)return status("aiStatus","URL gir.");
+  status("aiStatus","Bağlantı kontrol ediliyor...");
+  await aiAutoTranslateBubbles();await aiSubmitForApproval();
 }
-
-function aiDownloadPreview(){
-  const c = $("aiCanvas"); if(!c) return;
-  const a = document.createElement("a"); a.href = c.toDataURL("image/png"); a.download = "otaku-world-cevirili-sayfa.png"; a.click();
-}
-
-const OW_GH_DISPATCH_URL = window.OW_GH_DISPATCH_URL || "";
-async function triggerGithubTranslationJob(jobRow){
-  const url = (window.OW_GH_DISPATCH_URL || OW_GH_DISPATCH_URL || "").trim();
-  if(!url || !jobRow) return;
-  try{
-    await fetch(url, { method:"POST", headers:{"Content-Type":"application/json"}, body:JSON.stringify({ event_type:"translate_chapter", client_payload:{ job_id:jobRow.id, chapter_id:jobRow.chapter_id, source_url:jobRow.source_url, lang_pair:$("aiLangPair")?.value||"en-tr", logo_pos:$("aiLogoPos")?.value||"br", attachments:aiAttachedFiles } }) });
-  }catch(_e){}
-}
-
-let aiJobsCache = [];
-function aiDataUrlToBlob(dataUrl){
-  const parts = String(dataUrl||"").split(",");
-  const mime = (parts[0].match(/data:(.*?);base64/)||[])[1] || "image/jpeg";
-  const bin = atob(parts[1]||""); const arr = new Uint8Array(bin.length);
-  for(let i=0;i<bin.length;i++) arr[i]=bin.charCodeAt(i);
-  return new Blob([arr], { type:mime });
-}
-
 async function aiSubmitForApproval(){
-  try{
-    const adminUser = await assertAdminAccess();
-    const chapterRaw = ($("aiChapterSelect")?.value || "").trim();
-    if(!chapterRaw) return status("aiStatus", "Hedef bölüm seç.");
-    const chapterId = /^\d+$/.test(chapterRaw) ? Number(chapterRaw) : chapterRaw;
-    const sourceUrl = ($("aiSourceSiteUrl")?.value || "").trim() || "Manuel Yükleme";
-    const previewDataUrl = $("aiCanvas") ? $("aiCanvas").toDataURL("image/jpeg", 0.72) : "";
-    const pagesJson = [{ page_number:1, image_data_url:previewDataUrl, atmosphere:aiGetActiveAtmo().label, bubble_count:aiBubbles.length, logo_replaced:Boolean($("aiRemoveLogoCheck")?.checked), bubbles:aiBubbles, attachments:aiAttachedFiles }];
-    const { data: inserted, error } = await db.from("ai_translation_jobs").insert({ chapter_id:chapterId, source_url:sourceUrl, status:"queued", pages_json:pagesJson, created_by:adminUser.id }).select().maybeSingle();
-    if(error) throw error;
-    if(inserted) await triggerGithubTranslationJob(inserted);
-    await aiRenderApprovalQueue();
-    status("aiStatus", "Kuyruğa eklendi (queued)!");
-    logActivity("AI çeviri kuyruğa eklendi: " + chapterId);
-  }catch(e){ status("aiStatus", "Kuyruk hatası: " + e.message); }
+  const adminUser=await assertAdminAccess();
+  const chapterRaw=$("aiChapterSelect").value;if(!chapterRaw)return status("aiStatus","Bölüm seç.");
+  const chapterId=/^\d+$/.test(chapterRaw)?Number(chapterRaw):chapterRaw;
+  const preview=$("aiCanvas").toDataURL("image/jpeg",0.72);
+  const {error}=await db.from("ai_translation_jobs").insert({chapter_id:chapterId,source_url:$("aiSourceSiteUrl").value.trim()||"Manuel",status:"queued",pages_json:[{page_number:1,image_data_url:preview,bubbles:aiBubbles,attachments:aiAttachedFiles}],created_by:adminUser.id});
+  status("aiStatus",error?error.message:"Onay kuyruğuna gönderildi.");await aiRenderApprovalQueue();
 }
-
 async function aiRenderApprovalQueue(){
-  const box = $("aiApprovalQueue"); if(!box) return;
-  try{
-    if(!db || !verifiedAdminUser){ box.textContent = "Onay kuyruğu için oturum bekleniyor."; return; }
-    const { data, error } = await db.from("ai_translation_jobs").select("*").order("created_at",{ascending:false}).limit(60);
-    if(error) throw error;
-    aiJobsCache = data || [];
-    const filterVal = $("aiQueueFilter")?.value || "all";
-    if($("aiStatPending")) $("aiStatPending").textContent = aiJobsCache.filter(x=>["queued","processing","review_pending"].includes(x.status)).length;
-    if($("aiStatTranslated")) $("aiStatTranslated").textContent = aiJobsCache.length;
-    const visible = filterVal === "all" ? aiJobsCache : aiJobsCache.filter(x=>x.status===filterVal);
-    if(!visible.length){ box.textContent = "Kayıt yok."; return; }
-    box.innerHTML = visible.map(job=>{
-      const pages = Array.isArray(job.pages_json) ? job.pages_json : [];
-      const firstPage = pages[0] || {};
-      const st = String(job.status || "queued");
-      const canApprove = ["review_pending","queued"].includes(st);
-      const img = (firstPage.image_data_url||firstPage.image_url) ? `<img src="${escapeHtml(firstPage.image_data_url||firstPage.image_url)}" style="max-width:160px;max-height:220px;border-radius:8px;margin-top:8px">` : "";
-      return `<div class="item"><div class="item-top"><div><div class="item-title">Bölüm #${escapeHtml(job.chapter_id)}</div><div class="item-sub">Atmosfer: ${escapeHtml(firstPage.atmosphere||"")} · Kaynak: ${escapeHtml(job.source_url||"")}</div>${img}</div><span class="tag">${escapeHtml(st.toUpperCase())}</span></div><div class="item-actions">${canApprove?`<button class="btn btn-small btn-green" onclick="aiDecideQueue('${escapeHtml(job.id)}','approved')">✅ Onayla & Yayınla</button><button class="btn btn-small btn-danger" onclick="aiDecideQueue('${escapeHtml(job.id)}','rejected')">❌ Reddet</button>`:""}<button class="btn btn-small btn-secondary" onclick="aiRemoveQueue('${escapeHtml(job.id)}')">Sil</button></div></div>`;
-    }).join("");
-  }catch(e){ box.textContent = "Kuyruk hatası: " + e.message; }
+  if(!db||!verifiedAdminUser)return;
+  const {data}=await db.from("ai_translation_jobs").select("*").order("created_at",{ascending:false}).limit(40);
+  aiJobsCache=data||[];
+  const f=$("aiQueueFilter")?.value||"all";
+  const rows=f==="all"?aiJobsCache:aiJobsCache.filter(x=>x.status===f);
+  $("aiStatTranslated").textContent=aiJobsCache.length;
+  $("aiStatPending").textContent=aiJobsCache.filter(x=>["queued","processing","review_pending"].includes(x.status)).length;
+  $("aiApprovalQueue").innerHTML=rows.map(j=>`<div class="item"><div class="item-top"><b>Bölüm #${escapeHtml(j.chapter_id)}</b><span class="tag">${escapeHtml(j.status)}</span></div><div style="margin-top:8px;display:flex;gap:6px"><button class="btn btn-small btn-green" onclick="aiDecideQueue('${escapeHtml(j.id)}','approved')">Onayla</button><button class="btn btn-small btn-danger" onclick="aiDecideQueue('${escapeHtml(j.id)}','rejected')">Reddet</button></div></div>`).join("")||"Kayıt yok.";
 }
+async function aiDecideQueue(id,statusVal){await assertAdminAccess();await db.from("ai_translation_jobs").update({status:statusVal,updated_at:new Date().toISOString()}).eq("id",id);await aiRenderApprovalQueue();}
+function aiExportQueueJson(){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([JSON.stringify(aiJobsCache,null,2)],{type:"application/json"}));a.download="queue.json";a.click();}
 
-function aiExportQueueJson(){
-  const b = new Blob([JSON.stringify(aiJobsCache,null,2)],{type:"application/json"});
-  const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = "ai-translation-queue.json"; a.click();
-}
+const c=$("aiCanvas");
+const getPt=e=>{const r=c.getBoundingClientRect(),cx=e.touches?.[0]?.clientX??e.clientX,cy=e.touches?.[0]?.clientY??e.clientY;return{x:(cx-r.left)/Math.max(1,r.width),y:(cy-r.top)/Math.max(1,r.height)};};
+c.addEventListener("mousedown",e=>{const p=getPt(e);aiDragIndex=aiBubbles.findIndex(b=>Math.abs(p.x-b.x)<=b.w/2&&Math.abs(p.y-b.y)<=b.h/2);aiRenderCanvas();});
+window.addEventListener("mousemove",e=>{if(aiDragIndex<0)return;const p=getPt(e),b=aiBubbles[aiDragIndex];b.x=Math.max(b.w/2,Math.min(1-b.w/2,p.x));b.y=Math.max(b.h/2,Math.min(1-b.h/2,p.y));aiRenderCanvas();});
+window.addEventListener("mouseup",()=>{if(aiDragIndex>=0){aiDragIndex=-1;aiRenderCanvas();}});
+c.addEventListener("touchstart",e=>{const p=getPt(e);aiDragIndex=aiBubbles.findIndex(b=>Math.abs(p.x-b.x)<=b.w/2&&Math.abs(p.y-b.y)<=b.h/2);aiRenderCanvas();},{passive:true});
+window.addEventListener("touchmove",e=>{if(aiDragIndex<0)return;e.preventDefault();const p=getPt(e),b=aiBubbles[aiDragIndex];b.x=Math.max(b.w/2,Math.min(1-b.w/2,p.x));b.y=Math.max(b.h/2,Math.min(1-b.h/2,p.y));aiRenderCanvas();},{passive:false});
+window.addEventListener("touchend",()=>{if(aiDragIndex>=0){aiDragIndex=-1;aiRenderCanvas();}});
 
-async function aiDecideQueue(jobId, decision){
-  try{
-    await assertAdminAccess();
-    const job = aiJobsCache.find(x=>String(x.id)===String(jobId)); if(!job) throw new Error("Kayıt bulunamadı.");
-    if(decision==="approved"){
-      if(!confirm("Onaylayıp yayınlamak istiyor musun?")) return;
-      const pages = Array.isArray(job.pages_json)?job.pages_json:[];
-      const chapterId = /^\d+$/.test(String(job.chapter_id))?Number(job.chapter_id):job.chapter_id;
-      for(let i=0;i<pages.length;i++){
-        const p=pages[i]; let url=p.image_url||"";
-        if(!url && p.image_data_url){
-          const blob=aiDataUrlToBlob(p.image_data_url);
-          const path="pages/"+chapterId+"/ai_"+Date.now()+"_"+i+".jpg";
-          const {error:uErr}=await db.storage.from("manga-images").upload(path,blob,{contentType:blob.type}); if(uErr) throw uErr;
-          url=db.storage.from("manga-images").getPublicUrl(path).data.publicUrl;
-        }
-        if(url){ const {error:iErr}=await db.from("pages").insert({chapter_id:chapterId,image_url:url,page_number:Number(p.page_number)||(i+1)}); if(iErr) throw iErr; }
-      }
-      await db.from("ai_translation_jobs").update({status:"approved",updated_at:new Date().toISOString()}).eq("id",jobId);
-      await refreshDashboard();
-    } else {
-      await db.from("ai_translation_jobs").update({status:"rejected",updated_at:new Date().toISOString()}).eq("id",jobId);
-    }
-    await aiRenderApprovalQueue();
-  }catch(e){ status("aiStatus","Onay hatası: "+e.message); }
-}
-
-async function aiRemoveQueue(jobId){
-  await assertAdminAccess();
-  await db.from("ai_translation_jobs").delete().eq("id",jobId);
-  await aiRenderApprovalQueue();
-}
-
-window.addEventListener("DOMContentLoaded", () => {
-  if(location.hash === "#translator"){
-    const btn = document.querySelector(".nav-btn[onclick*='translator']");
-    setTimeout(() => { if(typeof showPage === "function") showPage("translator", btn); }, 450);
-  }
-});
-
-aiAttachCanvasDrag();
-aiRenderBubblesUI();
-aiRenderCanvas();
-aiRenderApprovalQueue();
+(async()=>{
+  db=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
+  const {data}=await db.auth.getSession();
+  if(data?.session?.user&&await verifyAdmin(data.session.user.id)){verifiedAdminUser=data.session.user;await openPanel();}
+  else lockToLogin();
+  if(location.hash==="#translator"){const b=document.querySelector(".nav-btn[onclick*='translator']");setTimeout(()=>{if(verifiedAdminUser)showPage("translator",b);},300);}
+  aiRenderBubblesUI();aiRenderCanvas();
+})();
 </script>
 </body>
 </html>
