@@ -2403,6 +2403,34 @@ function aiDownloadPreview(){
   a.click();
 }
 
+
+const OW_GH_DISPATCH_URL = window.OW_GH_DISPATCH_URL || "";
+async function triggerGithubTranslationJob(jobRow){
+  if(!OW_GH_DISPATCH_URL || !jobRow) return;
+  try{
+    await fetch(OW_GH_DISPATCH_URL, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        event_type: "translate_chapter",
+        client_payload: {
+          job_id: jobRow.id,
+          chapter_id: jobRow.chapter_id,
+          source_url: jobRow.source_url,
+          lang_pair: $("aiLangPair")?.value || "en-tr",
+          logo_pos: $("aiLogoPos")?.value || "br"
+        }
+      })
+    });
+  }catch(_e){}
+}
+window.addEventListener("DOMContentLoaded", () => {
+  if(location.hash === "#translator"){
+    const btn = document.querySelector(".nav-btn[onclick*='translator']");
+    setTimeout(() => { if(typeof showPage === "function") showPage("translator", btn); }, 450);
+  }
+});
+
 let aiJobsCache = [];
 
 function aiDataUrlToBlob(dataUrl){
