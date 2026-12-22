@@ -142,7 +142,6 @@ body.light .chat-feed{background:#f7f4fc;border-color:#ded5eb}body.light .chat-m
   <button data-page="profile"><span class="ico">◉</span>Profilim</button>
   <button data-page="settings"><span class="ico">⚙</span>Ayarlar</button>
   <button onclick="openAdminStudio()" style="color:#d8b4fe"><span class="ico">✦</span>İçerik Stüdyosu</button>
-  <button onclick="window.open('admin.html','_blank')" style="color:#67e8f9"><span class="ico">🤖</span>AI Çeviri & Onay</button>
  </nav>
  <div class="sidebar-bottom">
   <div class="side-card"><b>🪙 JETON MAĞAZASI</b><p>Özel ve erken erişim bölümleri açmak için hesabına jeton yükle.</p><button type="button" data-coin-trigger onclick="openCoinStore(true)">Jeton Satın Al</button></div>
@@ -335,6 +334,7 @@ body.light .chat-feed{background:#f7f4fc;border-color:#ded5eb}body.light .chat-m
 const REPO_CONFIG = {
   owner: 'OtakuWorldSpecial',
   repo: 'Otaku-World',
+  dispatchUrl: '',
   get repoUrl() { return `https://github.com/${this.owner}/${this.repo}`; },
   get pagesUrl() { return `https://${this.owner.toLowerCase()}.github.io/${this.repo}/`; }
 };
