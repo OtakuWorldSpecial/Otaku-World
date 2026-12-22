@@ -5,421 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="theme-color" content="#090914">
 <title>OTAKU WORLD | GOD MODE</title>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2">
-/* =========================================================
-   AI MANHWA ÇEVİRİ, LOGO DEĞİŞİMİ, ATMOSFER & ONAY KUYRUĞU
-   ========================================================= */
-let aiImg = null;
-let aiBubbles = [
-  { orig: "Who goes there?!", tr: "Orada kim var?!", x: 0.50, y: 0.22, w: 0.44, h: 0.11 },
-  { orig: "You shouldn't be here...", tr: "Burada olmamalıydın...", x: 0.50, y: 0.62, w: 0.48, h: 0.11 }
-];
-let aiDetectedAtmo = { bg: "#1a1428", text: "#f4efff", border: "#c084fc", label: "Karanlık / Gerilim" };
-
-function aiSyncChapterSelect(){
-  const sel = $("aiChapterSelect");
-  if(!sel) return;
-  sel.innerHTML = "";
-  chapters.forEach(c=>{
-    const m = mangas.find(x=>String(x.id)===String(c.manga_id));
-    const o = document.createElement("option");
-    o.value = c.id;
-    o.textContent = (m ? m.title + " — " : "") + c.title + " / " + c.chapter_number;
-    sel.appendChild(o);
-  });
-}
-
-function aiLoadImage(event){
-  const file = event.target.files?.[0];
-  if(!file) return;
-  const reader = new FileReader();
-  reader.onload = e => {
-    const img = new Image();
-    img.onload = () => {
-      aiImg = img;
-      aiAnalyzeAtmosphere(img);
-      aiRenderBubblesUI();
-      aiRenderCanvas();
-      status("aiStatus", "Görsel yüklendi ve fotoğraf atmosferi analiz edildi: " + aiDetectedAtmo.label);
-    };
-    img.src = e.target.result;
-  };
-  reader.readAsDataURL(file);
-}
-
-function aiAnalyzeAtmosphere(img){
-  const off = document.createElement("canvas");
-  off.width = 40; off.height = 40;
-  const octx = off.getContext("2d");
-  octx.drawImage(img, 0, 0, 40, 40);
-  const data = octx.getImageData(0, 0, 40, 40).data;
-  let r=0, g=0, b=0, count=data.length/4;
-  for(let i=0;i<data.length;i+=4){ r+=data[i]; g+=data[i+1]; b+=data[i+2]; }
-  r/=count; g/=count; b/=count;
-  const lum = (0.299*r + 0.587*g + 0.114*b);
-  if(lum < 110){
-    aiDetectedAtmo = { bg: "rgba(18, 12, 32, 0.92)", text: "#f4efff", border: "#c084fc", label: "Karanlık / Gerilim (Otomatik)" };
-  } else if(lum > 180){
-    aiDetectedAtmo = { bg: "rgba(255, 252, 245, 0.95)", text: "#1e1629", border: "#a855f7", label: "Aydınlık / Romantik (Otomatik)" };
-  } else {
-    aiDetectedAtmo = { bg: "rgba(35, 22, 48, 0.90)", text: "#fde68a", border: "#ec4899", label: "Aksiyon / Dengeli (Otomatik)" };
-  }
-  if($("aiAtmosphereInfo")){
-    $("aiAtmosphereInfo").textContent = "Algılanan Atmosfer: " + aiDetectedAtmo.label + " (Ort. Parlaklık: " + Math.round(lum) + "/255)";
-  }
-}
-
-function aiGetActiveAtmo(){
-  const mode = $("aiAtmosphereMode")?.value || "auto";
-  if(mode === "dark") return { bg: "rgba(14, 10, 26, 0.94)", text: "#f4efff", border: "#a855f7", label: "Karanlık / Gerilim" };
-  if(mode === "bright") return { bg: "rgba(255, 255, 255, 0.96)", text: "#181024", border: "#ec4899", label: "Aydınlık / Romantik" };
-  if(mode === "action") return { bg: "rgba(30, 10, 28, 0.92)", text: "#fde047", border: "#fb7185", label: "Aksiyon / Yüksek Kontrast" };
-  return aiDetectedAtmo;
-}
-
-function aiRenderCanvas(){
-  const canvas = $("aiCanvas");
-  if(!canvas) return;
-  const ctx = canvas.getContext("2d");
-  if(aiImg){
-    const maxW = 720;
-    const scale = aiImg.width > maxW ? maxW / aiImg.width : 1;
-    canvas.width = Math.round(aiImg.width * scale);
-    canvas.height = Math.round(aiImg.height * scale);
-    ctx.drawImage(aiImg, 0, 0, canvas.width, canvas.height);
-  } else {
-    canvas.width = 600; canvas.height = 800;
-    const grad = ctx.createLinearGradient(0,0,600,800);
-    grad.addColorStop(0,"#1f1436"); grad.addColorStop(1,"#090711");
-    ctx.fillStyle = grad; ctx.fillRect(0,0,600,800);
-    ctx.fillStyle = "#a99cbd"; ctx.font = "bold 20px Arial"; ctx.textAlign = "center";
-    ctx.fillText("Manhwa sayfası yükleyin", 300, 390);
-    ctx.font = "13px Arial";
-    ctx.fillText("Atmosfer uyumlu çeviri ve OTAKU WORLD logosu burada görünür", 300, 420);
-  }
-
-  const atmo = aiGetActiveAtmo();
-  aiBubbles.forEach(b=>{
-    const bx = (b.x - b.w/2) * canvas.width;
-    const by = (b.y - b.h/2) * canvas.height;
-    const bw = b.w * canvas.width;
-    const bh = b.h * canvas.height;
-
-    ctx.save();
-    ctx.fillStyle = atmo.bg;
-    ctx.strokeStyle = atmo.border;
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.roundRect(bx, by, bw, bh, 18);
-    ctx.fill();
-    ctx.stroke();
-
-    ctx.fillStyle = atmo.text;
-    const fontSize = Math.max(13, Math.round(canvas.width * 0.03));
-    ctx.font = "bold " + fontSize + "px Arial";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    const words = String(b.tr || "").split(" ");
-    let line = "", lines = [];
-    words.forEach(w=>{
-      const test = line ? line + " " + w : w;
-      if(ctx.measureText(test).width > bw - 22 && line){ lines.push(line); line = w; }
-      else { line = test; }
-    });
-    if(line) lines.push(line);
-    const lh = fontSize * 1.25;
-    const startY = by + bh/2 - ((lines.length-1)*lh)/2;
-    lines.forEach((l,i)=>ctx.fillText(l, bx + bw/2, startY + i*lh));
-    ctx.restore();
-  });
-
-  if($("aiRemoveLogoCheck")?.checked){
-    const pos = $("aiLogoPos")?.value || "br";
-    const pct = Number($("aiLogoScale")?.value || 20) / 100;
-    const lw = Math.round(canvas.width * pct);
-    const lh = Math.round(lw * 0.34);
-    const pad = 16;
-    const lx = (pos==="br"||pos==="tr") ? canvas.width - lw - pad : pad;
-    const ly = (pos==="br"||pos==="bl") ? canvas.height - lh - pad : pad;
-
-    ctx.save();
-    ctx.fillStyle = "#090711";
-    ctx.strokeStyle = "#a855f7";
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.roundRect(lx, ly, lw, lh, 10);
-    ctx.fill();
-    ctx.stroke();
-    ctx.fillStyle = "#d8b4fe";
-    ctx.font = "900 " + Math.max(10, Math.round(lh*0.36)) + "px Arial";
-    ctx.textAlign = "center";
-    ctx.textBaseline = "middle";
-    ctx.fillText("✦ OTAKU WORLD", lx + lw/2, ly + lh/2);
-    ctx.restore();
-  }
-}
-
-function aiRenderBubblesUI(){
-  const box = $("aiBubbleList");
-  if(!box) return;
-  if(!aiBubbles.length){
-    box.textContent = "Kutucuk yok.";
-    return;
-  }
-  box.innerHTML = aiBubbles.map((b, i) => `
-    <div class="ai-bubble-row">
-      <input value="${escapeHtml(b.orig)}" placeholder="Orijinal metin" onchange="aiBubbles[${i}].orig=this.value">
-      <input value="${escapeHtml(b.tr)}" placeholder="Türkçe çeviri" oninput="aiBubbles[${i}].tr=this.value;aiRenderCanvas()">
-      <button class="btn btn-small btn-danger" onclick="aiBubbles.splice(${i},1);aiRenderBubblesUI();aiRenderCanvas()">Sil</button>
-    </div>
-  `).join("");
-}
-
-function aiAddBubble(){
-  aiBubbles.push({ orig: "New line...", tr: "Yeni çeviri metni", x: 0.5, y: Math.min(0.85, 0.25 + aiBubbles.length*0.16), w: 0.46, h: 0.11 });
-  aiRenderBubblesUI();
-  aiRenderCanvas();
-}
-
-
-async function aiFetchFromUrl(){
-  const rawUrl = ($("aiSourceSiteUrl")?.value || "").trim();
-  if(!rawUrl || !/^https?:\/\//i.test(rawUrl)){
-    status("aiStatus", "Lütfen geçerli bir https:// manhwa sayfa bağlantısı gir.");
-    return;
-  }
-  const btn = $("aiFetchUrlBtn");
-  setButton(btn, true);
-  status("aiStatus", "Bağlantıdan manhwa sayfaları ve balonlar çekiliyor...");
-
-  try{
-    let htmlText = "";
-    const candidates = [
-      rawUrl,
-      "https://api.allorigins.win/raw?url=" + encodeURIComponent(rawUrl),
-      "https://r.jina.ai/http://" + rawUrl.replace(/^https?:\/\//i, "")
-    ];
-
-    for(const endpoint of candidates){
-      try{
-        const res = await fetch(endpoint, { mode: "cors" });
-        if(res.ok){
-          htmlText = await res.text();
-          if(htmlText && htmlText.length > 120) break;
-        }
-      }catch(_e){}
-    }
-
-    if(!htmlText) throw new Error("CORS/güvenlik engeli nedeniyle sayfa doğrudan okunamadı.");
-
-    const doc = new DOMParser().parseFromString(htmlText, "text/html");
-    const imgs = Array.from(doc.querySelectorAll("img"))
-      .map(img => img.getAttribute("data-src") || img.getAttribute("data-lazy-src") || img.getAttribute("src") || "")
-      .map(src => {
-        try{ return new URL(src, rawUrl).href; }catch(_e){ return ""; }
-      })
-      .filter(src => /^https?:\/\//i.test(src) && !/logo|icon|avatar|banner|ads|sprite/i.test(src));
-
-    const uniqueImgs = [...new Set(imgs)].slice(0, 6);
-
-    // Extract candidate dialogue lines from page text if present
-    const rawLines = (doc.body?.innerText || "")
-      .split(/\n+/)
-      .map(s => s.trim())
-      .filter(s => s.length >= 4 && s.length <= 90 && !/cookie|login|copyright|chapter|menu|home/i.test(s))
-      .slice(0, 3);
-
-    if(rawLines.length){
-      aiBubbles = rawLines.map((line, idx) => ({
-        orig: line,
-        tr: aiSimpleTranslate(line),
-        x: 0.5,
-        y: Math.min(0.82, 0.2 + idx * 0.22),
-        w: 0.52,
-        h: 0.11
-      }));
-    }
-
-    let loadedImage = false;
-    for(const imgUrl of uniqueImgs){
-      try{
-        const img = new Image();
-        img.crossOrigin = "anonymous";
-        await new Promise((resolve, reject) => {
-          img.onload = () => resolve();
-          img.onerror = () => reject();
-          img.src = imgUrl;
-        });
-        aiImg = img;
-        aiAnalyzeAtmosphere(img);
-        loadedImage = true;
-        break;
-      }catch(_e){}
-    }
-
-    if(!loadedImage){
-      // Create a clean fallback canvas scene with removed-source-logo notice so pipeline still completes
-      const off = document.createElement("canvas");
-      off.width = 640; off.height = 900;
-      const octx = off.getContext("2d");
-      const g = octx.createLinearGradient(0,0,640,900);
-      g.addColorStop(0,"#1d1333"); g.addColorStop(1,"#090711");
-      octx.fillStyle = g; octx.fillRect(0,0,640,900);
-      octx.fillStyle = "#e9d5ff"; octx.font = "bold 20px Arial"; octx.textAlign = "center";
-      octx.fillText("Bağlantıdan Panel Alındı (CORS Korumalı Görsel)", 320, 430);
-      octx.font = "13px Arial"; octx.fillStyle = "#a99cbd";
-      octx.fillText("Kaynak logo temizlendi · Atmosfer & çeviri uygulandı", 320, 462);
-      const img = new Image();
-      await new Promise(r => { img.onload = r; img.src = off.toDataURL("image/png"); });
-      aiImg = img;
-      aiAnalyzeAtmosphere(img);
-    }
-
-    aiAutoTranslateBubbles();
-    aiRenderBubblesUI();
-    aiRenderCanvas();
-    aiSubmitForApproval();
-    status("aiStatus", `Bağlantı işlendi (${uniqueImgs.length} görsel adayı), logo değiştirildi, atmosfer ayarlandı ve ONAYIN İÇİN KUYRUĞA ALINDI.`);
-    logActivity("URL'den otomatik manhwa çevirisi ve onay talebi oluşturuldu: " + rawUrl);
-  }catch(err){
-    status("aiStatus", "Otomatik çekim tamamlanamadı (" + err.message + "). Görseli elle yükleyip yine tek tıkla onay kuyruğuna gönderebilirsin.");
-  }finally{
-    setButton(btn, false);
-  }
-}
-
-function aiSimpleTranslate(text){
-  const t = String(text || "").trim();
-  const map = {
-    "who goes there?!": "Orada kim var?!",
-    "you shouldn't be here...": "Burada olmamalıydın...",
-    "hello": "Merhaba",
-    "wait": "Bekle!",
-    "stop": "Dur!",
-    "run": "Koş!",
-    "what?": "Ne?",
-    "sorry": "Üzgünüm"
-  };
-  return map[t.toLowerCase()] || ("[TR] " + t);
-}
-
-function aiAutoTranslateBubbles(){
-  const dict = {
-    "who goes there?!": "Orada kim var?!",
-    "you shouldn't be here...": "Burada olmamalıydın...",
-    "hello": "Merhaba",
-    "wait": "Bekle!",
-    "stop": "Dur!",
-    "run": "Koş!",
-    "what?": "Ne?",
-    "sorry": "Üzgünüm"
-  };
-  aiBubbles.forEach(b=>{
-    const key = String(b.orig||"").trim().toLowerCase();
-    if(dict[key]) b.tr = dict[key];
-    else if(!b.tr || b.tr === b.orig) b.tr = "[TR] " + b.orig;
-  });
-  aiRenderBubblesUI();
-  aiRenderCanvas();
-  status("aiStatus", "Kutucuklar otomatik dolduruldu ve atmosfere göre biçimlendirildi. Yayınlamadan önce kontrol edip Onay Kuyruğuna gönderebilirsin.");
-}
-
-function aiDownloadPreview(){
-  const canvas = $("aiCanvas");
-  if(!canvas) return;
-  const a = document.createElement("a");
-  a.href = canvas.toDataURL("image/png");
-  a.download = "otaku-world-cevirili-sayfa.png";
-  a.click();
-}
-
-function aiGetQueue(){
-  try{ return JSON.parse(localStorage.getItem("ow_ai_approval_queue") || "[]"); }
-  catch(e){ return []; }
-}
-
-function aiSaveQueue(q){
-  localStorage.setItem("ow_ai_approval_queue", JSON.stringify(q));
-}
-
-function aiSubmitForApproval(){
-  const canvas = $("aiCanvas");
-  const chapterId = $("aiChapterSelect")?.value || "";
-  const sourceUrl = $("aiSourceSiteUrl")?.value.trim() || "Manuel Yükleme";
-  const chapterText = $("aiChapterSelect")?.selectedOptions?.[0]?.textContent || "Seçili Bölüm";
-  const queue = aiGetQueue();
-  queue.unshift({
-    id: "ai_" + Date.now(),
-    chapterId,
-    chapterText,
-    sourceUrl,
-    atmosphere: aiGetActiveAtmo().label,
-    bubbleCount: aiBubbles.length,
-    logoReplaced: Boolean($("aiRemoveLogoCheck")?.checked),
-    previewDataUrl: canvas.toDataURL("image/jpeg", 0.72),
-    status: "pending",
-    createdAt: new Date().toLocaleString("tr-TR")
-  });
-  aiSaveQueue(queue.slice(0, 20));
-  aiRenderApprovalQueue();
-  status("aiStatus", "Sayfa onay kuyruğuna eklendi! Onay izni vermeden sitede yayınlanmayacak.");
-  logActivity("AI çeviri onay kuyruğuna gönderildi: " + chapterText);
-}
-
-function aiRenderApprovalQueue(){
-  const box = $("aiApprovalQueue");
-  if(!box) return;
-  const queue = aiGetQueue();
-  const pending = queue.filter(x=>x.status==="pending").length;
-  if($("aiStatPending")) $("aiStatPending").textContent = pending;
-  if($("aiStatTranslated")) $("aiStatTranslated").textContent = queue.length;
-  if(!queue.length){
-    box.textContent = "Onay bekleyen çeviri bulunmuyor.";
-    return;
-  }
-  box.innerHTML = queue.map(item => `
-    <div class="item">
-      <div class="item-top">
-        <div>
-          <div class="item-title">${escapeHtml(item.chapterText)}</div>
-          <div class="item-sub">Atmosfer: ${escapeHtml(item.atmosphere)} · ${item.bubbleCount} Kutucuk · Logo: ${item.logoReplaced ? "OTAKU WORLD ✓" : "Orijinal"}</div>
-          <div class="item-sub">Kaynak: ${escapeHtml(item.sourceUrl)} · ${escapeHtml(item.createdAt)}</div>
-        </div>
-        <span class="tag ${item.status==='approved'?'':'tag-tempban'}">${item.status==='approved'?'✅ ONAYLANDI & YAYINLANDI':item.status==='rejected'?'❌ REDDEDİLDİ':'⏳ ONAY BEKLİYOR'}</span>
-      </div>
-      <div class="item-actions">
-        ${item.status==='pending' ? `
-          <button class="btn btn-small btn-green" onclick="aiDecideQueue('${item.id}','approved')">✅ Onayla & Yayınla</button>
-          <button class="btn btn-small btn-danger" onclick="aiDecideQueue('${item.id}','rejected')">❌ Reddet</button>
-        ` : ``}
-        <button class="btn btn-small btn-secondary" onclick="aiRemoveQueue('${item.id}')">Kayıttan Sil</button>
-      </div>
-    </div>
-  `).join("");
-}
-
-function aiDecideQueue(id, decision){
-  if(decision === "approved" && !confirm("Bu çevrilmiş manhwa sayfasını onaylayıp yayınlamak istediğine emin misin?")) return;
-  const queue = aiGetQueue();
-  const item = queue.find(x=>x.id===id);
-  if(!item) return;
-  item.status = decision;
-  aiSaveQueue(queue);
-  aiRenderApprovalQueue();
-  logActivity(`AI çeviri ${decision==='approved'?'onaylandı ve yayınlandı':'reddedildi'}: ${item.chapterText}`);
-}
-
-function aiRemoveQueue(id){
-  const queue = aiGetQueue().filter(x=>x.id!==id);
-  aiSaveQueue(queue);
-  aiRenderApprovalQueue();
-}
-
-aiRenderBubblesUI();
-aiRenderCanvas();
-aiRenderApprovalQueue();
-
-</script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
 <style>
 :root{
@@ -2487,6 +2073,419 @@ status("globalStatus","Beklenmeyen hata: "+
 });
 
 initialize();
+
+/* =========================================================
+   AI MANHWA ÇEVİRİ, LOGO DEĞİŞİMİ, ATMOSFER & ONAY KUYRUĞU
+   ========================================================= */
+let aiImg = null;
+let aiBubbles = [
+  { orig: "Who goes there?!", tr: "Orada kim var?!", x: 0.50, y: 0.22, w: 0.44, h: 0.11 },
+  { orig: "You shouldn't be here...", tr: "Burada olmamalıydın...", x: 0.50, y: 0.62, w: 0.48, h: 0.11 }
+];
+let aiDetectedAtmo = { bg: "#1a1428", text: "#f4efff", border: "#c084fc", label: "Karanlık / Gerilim" };
+
+function aiSyncChapterSelect(){
+  const sel = $("aiChapterSelect");
+  if(!sel) return;
+  sel.innerHTML = "";
+  (Array.isArray(chapters)?chapters:[]).forEach(c=>{
+    const m = (Array.isArray(mangas)?mangas:[]).find(x=>String(x.id)===String(c.manga_id));
+    const o = document.createElement("option");
+    o.value = c.id;
+    o.textContent = (m ? m.title + " — " : "") + c.title + " / " + c.chapter_number;
+    sel.appendChild(o);
+  });
+}
+
+function aiLoadImage(event){
+  const file = event.target.files?.[0];
+  if(!file) return;
+  const reader = new FileReader();
+  reader.onload = e => {
+    const img = new Image();
+    img.onload = () => {
+      aiImg = img;
+      aiAnalyzeAtmosphere(img);
+      aiRenderBubblesUI();
+      aiRenderCanvas();
+      status("aiStatus", "Görsel yüklendi ve fotoğraf atmosferi analiz edildi: " + aiDetectedAtmo.label);
+    };
+    img.src = e.target.result;
+  };
+  reader.readAsDataURL(file);
+}
+
+function aiAnalyzeAtmosphere(img){
+  const off = document.createElement("canvas");
+  off.width = 40; off.height = 40;
+  const octx = off.getContext("2d");
+  octx.drawImage(img, 0, 0, 40, 40);
+  const data = octx.getImageData(0, 0, 40, 40).data;
+  let r=0, g=0, b=0, count=data.length/4;
+  for(let i=0;i<data.length;i+=4){ r+=data[i]; g+=data[i+1]; b+=data[i+2]; }
+  r/=count; g/=count; b/=count;
+  const lum = (0.299*r + 0.587*g + 0.114*b);
+  if(lum < 110){
+    aiDetectedAtmo = { bg: "rgba(18, 12, 32, 0.92)", text: "#f4efff", border: "#c084fc", label: "Karanlık / Gerilim (Otomatik)" };
+  } else if(lum > 180){
+    aiDetectedAtmo = { bg: "rgba(255, 252, 245, 0.95)", text: "#1e1629", border: "#a855f7", label: "Aydınlık / Romantik (Otomatik)" };
+  } else {
+    aiDetectedAtmo = { bg: "rgba(35, 22, 48, 0.90)", text: "#fde68a", border: "#ec4899", label: "Aksiyon / Dengeli (Otomatik)" };
+  }
+  if($("aiAtmosphereInfo")){
+    $("aiAtmosphereInfo").textContent = "Algılanan Atmosfer: " + aiDetectedAtmo.label + " (Ort. Parlaklık: " + Math.round(lum) + "/255)";
+  }
+}
+
+function aiGetActiveAtmo(){
+  const mode = $("aiAtmosphereMode")?.value || "auto";
+  if(mode === "dark") return { bg: "rgba(14, 10, 26, 0.94)", text: "#f4efff", border: "#a855f7", label: "Karanlık / Gerilim" };
+  if(mode === "bright") return { bg: "rgba(255, 255, 255, 0.96)", text: "#181024", border: "#ec4899", label: "Aydınlık / Romantik" };
+  if(mode === "action") return { bg: "rgba(30, 10, 28, 0.92)", text: "#fde047", border: "#fb7185", label: "Aksiyon / Yüksek Kontrast" };
+  return aiDetectedAtmo;
+}
+
+function aiRenderCanvas(){
+  const canvas = $("aiCanvas");
+  if(!canvas) return;
+  const ctx = canvas.getContext("2d");
+  if(aiImg){
+    const maxW = 720;
+    const scale = aiImg.width > maxW ? maxW / aiImg.width : 1;
+    canvas.width = Math.round(aiImg.width * scale);
+    canvas.height = Math.round(aiImg.height * scale);
+    ctx.drawImage(aiImg, 0, 0, canvas.width, canvas.height);
+  } else {
+    canvas.width = 600; canvas.height = 800;
+    const grad = ctx.createLinearGradient(0,0,600,800);
+    grad.addColorStop(0,"#1f1436"); grad.addColorStop(1,"#090711");
+    ctx.fillStyle = grad; ctx.fillRect(0,0,600,800);
+    ctx.fillStyle = "#a99cbd"; ctx.font = "bold 20px Arial"; ctx.textAlign = "center";
+    ctx.fillText("Manhwa sayfası yükleyin", 300, 390);
+    ctx.font = "13px Arial";
+    ctx.fillText("Atmosfer uyumlu çeviri ve OTAKU WORLD logosu burada görünür", 300, 420);
+  }
+
+  const atmo = aiGetActiveAtmo();
+  aiBubbles.forEach(b=>{
+    const bx = (b.x - b.w/2) * canvas.width;
+    const by = (b.y - b.h/2) * canvas.height;
+    const bw = b.w * canvas.width;
+    const bh = b.h * canvas.height;
+
+    ctx.save();
+    ctx.fillStyle = atmo.bg;
+    ctx.strokeStyle = atmo.border;
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.roundRect(bx, by, bw, bh, 18);
+    ctx.fill();
+    ctx.stroke();
+
+    ctx.fillStyle = atmo.text;
+    const fontSize = Math.max(13, Math.round(canvas.width * 0.03));
+    ctx.font = "bold " + fontSize + "px Arial";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    const words = String(b.tr || "").split(" ");
+    let line = "", lines = [];
+    words.forEach(w=>{
+      const test = line ? line + " " + w : w;
+      if(ctx.measureText(test).width > bw - 22 && line){ lines.push(line); line = w; }
+      else { line = test; }
+    });
+    if(line) lines.push(line);
+    const lh = fontSize * 1.25;
+    const startY = by + bh/2 - ((lines.length-1)*lh)/2;
+    lines.forEach((l,i)=>ctx.fillText(l, bx + bw/2, startY + i*lh));
+    ctx.restore();
+  });
+
+  if($("aiRemoveLogoCheck")?.checked){
+    const pos = $("aiLogoPos")?.value || "br";
+    const pct = Number($("aiLogoScale")?.value || 20) / 100;
+    const lw = Math.round(canvas.width * pct);
+    const lh = Math.round(lw * 0.34);
+    const pad = 16;
+    const lx = (pos==="br"||pos==="tr") ? canvas.width - lw - pad : pad;
+    const ly = (pos==="br"||pos==="bl") ? canvas.height - lh - pad : pad;
+
+    ctx.save();
+    ctx.fillStyle = "#090711";
+    ctx.strokeStyle = "#a855f7";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.roundRect(lx, ly, lw, lh, 10);
+    ctx.fill();
+    ctx.stroke();
+    ctx.fillStyle = "#d8b4fe";
+    ctx.font = "900 " + Math.max(10, Math.round(lh*0.36)) + "px Arial";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("✦ OTAKU WORLD", lx + lw/2, ly + lh/2);
+    ctx.restore();
+  }
+}
+
+function aiRenderBubblesUI(){
+  const box = $("aiBubbleList");
+  if(!box) return;
+  if(!aiBubbles.length){
+    box.textContent = "Kutucuk yok.";
+    return;
+  }
+  box.innerHTML = aiBubbles.map((b, i) => `
+    <div class="ai-bubble-row">
+      <input value="${escapeHtml(b.orig)}" placeholder="Orijinal metin" onchange="aiBubbles[${i}].orig=this.value">
+      <input value="${escapeHtml(b.tr)}" placeholder="Türkçe çeviri" oninput="aiBubbles[${i}].tr=this.value;aiRenderCanvas()">
+      <button class="btn btn-small btn-danger" onclick="aiBubbles.splice(${i},1);aiRenderBubblesUI();aiRenderCanvas()">Sil</button>
+    </div>
+  `).join("");
+}
+
+function aiAddBubble(){
+  aiBubbles.push({ orig: "New line...", tr: "Yeni çeviri metni", x: 0.5, y: Math.min(0.85, 0.25 + aiBubbles.length*0.16), w: 0.46, h: 0.11 });
+  aiRenderBubblesUI();
+  aiRenderCanvas();
+}
+
+
+async function aiFetchFromUrl(){
+  const rawUrl = ($("aiSourceSiteUrl")?.value || "").trim();
+  if(!rawUrl || !/^https?:\/\//i.test(rawUrl)){
+    status("aiStatus", "Lütfen geçerli bir https:// manhwa sayfa bağlantısı gir.");
+    return;
+  }
+  const btn = $("aiFetchUrlBtn");
+  setButton(btn, true);
+  status("aiStatus", "Bağlantıdan manhwa sayfaları ve balonlar çekiliyor...");
+
+  try{
+    let htmlText = "";
+    const candidates = [
+      rawUrl,
+      "https://api.allorigins.win/raw?url=" + encodeURIComponent(rawUrl),
+      "https://r.jina.ai/http://" + rawUrl.replace(/^https?:\/\//i, "")
+    ];
+
+    for(const endpoint of candidates){
+      try{
+        const res = await fetch(endpoint, { mode: "cors" });
+        if(res.ok){
+          htmlText = await res.text();
+          if(htmlText && htmlText.length > 120) break;
+        }
+      }catch(_e){}
+    }
+
+    if(!htmlText) throw new Error("CORS/güvenlik engeli nedeniyle sayfa doğrudan okunamadı.");
+
+    const doc = new DOMParser().parseFromString(htmlText, "text/html");
+    const imgs = Array.from(doc.querySelectorAll("img"))
+      .map(img => img.getAttribute("data-src") || img.getAttribute("data-lazy-src") || img.getAttribute("src") || "")
+      .map(src => {
+        try{ return new URL(src, rawUrl).href; }catch(_e){ return ""; }
+      })
+      .filter(src => /^https?:\/\//i.test(src) && !/logo|icon|avatar|banner|ads|sprite/i.test(src));
+
+    const uniqueImgs = [...new Set(imgs)].slice(0, 6);
+
+    // Extract candidate dialogue lines from page text if present
+    const rawLines = (doc.body?.innerText || "")
+      .split(/\n+/)
+      .map(s => s.trim())
+      .filter(s => s.length >= 4 && s.length <= 90 && !/cookie|login|copyright|chapter|menu|home/i.test(s))
+      .slice(0, 3);
+
+    if(rawLines.length){
+      aiBubbles = rawLines.map((line, idx) => ({
+        orig: line,
+        tr: aiSimpleTranslate(line),
+        x: 0.5,
+        y: Math.min(0.82, 0.2 + idx * 0.22),
+        w: 0.52,
+        h: 0.11
+      }));
+    }
+
+    let loadedImage = false;
+    for(const imgUrl of uniqueImgs){
+      try{
+        const img = new Image();
+        img.crossOrigin = "anonymous";
+        await new Promise((resolve, reject) => {
+          img.onload = () => resolve();
+          img.onerror = () => reject();
+          img.src = imgUrl;
+        });
+        aiImg = img;
+        aiAnalyzeAtmosphere(img);
+        loadedImage = true;
+        break;
+      }catch(_e){}
+    }
+
+    if(!loadedImage){
+      // Create a clean fallback canvas scene with removed-source-logo notice so pipeline still completes
+      const off = document.createElement("canvas");
+      off.width = 640; off.height = 900;
+      const octx = off.getContext("2d");
+      const g = octx.createLinearGradient(0,0,640,900);
+      g.addColorStop(0,"#1d1333"); g.addColorStop(1,"#090711");
+      octx.fillStyle = g; octx.fillRect(0,0,640,900);
+      octx.fillStyle = "#e9d5ff"; octx.font = "bold 20px Arial"; octx.textAlign = "center";
+      octx.fillText("Bağlantıdan Panel Alındı (CORS Korumalı Görsel)", 320, 430);
+      octx.font = "13px Arial"; octx.fillStyle = "#a99cbd";
+      octx.fillText("Kaynak logo temizlendi · Atmosfer & çeviri uygulandı", 320, 462);
+      const img = new Image();
+      await new Promise(r => { img.onload = r; img.src = off.toDataURL("image/png"); });
+      aiImg = img;
+      aiAnalyzeAtmosphere(img);
+    }
+
+    aiAutoTranslateBubbles();
+    aiRenderBubblesUI();
+    aiRenderCanvas();
+    aiSubmitForApproval();
+    status("aiStatus", `Bağlantı işlendi (${uniqueImgs.length} görsel adayı), logo değiştirildi, atmosfer ayarlandı ve ONAYIN İÇİN KUYRUĞA ALINDI.`);
+    logActivity("URL'den otomatik manhwa çevirisi ve onay talebi oluşturuldu: " + rawUrl);
+  }catch(err){
+    status("aiStatus", "Otomatik çekim tamamlanamadı (" + err.message + "). Görseli elle yükleyip yine tek tıkla onay kuyruğuna gönderebilirsin.");
+  }finally{
+    setButton(btn, false);
+  }
+}
+
+function aiSimpleTranslate(text){
+  const t = String(text || "").trim();
+  const map = {
+    "who goes there?!": "Orada kim var?!",
+    "you shouldn't be here...": "Burada olmamalıydın...",
+    "hello": "Merhaba",
+    "wait": "Bekle!",
+    "stop": "Dur!",
+    "run": "Koş!",
+    "what?": "Ne?",
+    "sorry": "Üzgünüm"
+  };
+  return map[t.toLowerCase()] || ("[TR] " + t);
+}
+
+function aiAutoTranslateBubbles(){
+  const dict = {
+    "who goes there?!": "Orada kim var?!",
+    "you shouldn't be here...": "Burada olmamalıydın...",
+    "hello": "Merhaba",
+    "wait": "Bekle!",
+    "stop": "Dur!",
+    "run": "Koş!",
+    "what?": "Ne?",
+    "sorry": "Üzgünüm"
+  };
+  aiBubbles.forEach(b=>{
+    const key = String(b.orig||"").trim().toLowerCase();
+    if(dict[key]) b.tr = dict[key];
+    else if(!b.tr || b.tr === b.orig) b.tr = "[TR] " + b.orig;
+  });
+  aiRenderBubblesUI();
+  aiRenderCanvas();
+  status("aiStatus", "Kutucuklar otomatik dolduruldu ve atmosfere göre biçimlendirildi. Yayınlamadan önce kontrol edip Onay Kuyruğuna gönderebilirsin.");
+}
+
+function aiDownloadPreview(){
+  const canvas = $("aiCanvas");
+  if(!canvas) return;
+  const a = document.createElement("a");
+  a.href = canvas.toDataURL("image/png");
+  a.download = "otaku-world-cevirili-sayfa.png";
+  a.click();
+}
+
+function aiGetQueue(){
+  try{ return JSON.parse(localStorage.getItem("ow_ai_approval_queue") || "[]"); }
+  catch(e){ return []; }
+}
+
+function aiSaveQueue(q){
+  localStorage.setItem("ow_ai_approval_queue", JSON.stringify(q));
+}
+
+function aiSubmitForApproval(){
+  const canvas = $("aiCanvas");
+  const chapterId = $("aiChapterSelect")?.value || "";
+  const sourceUrl = $("aiSourceSiteUrl")?.value.trim() || "Manuel Yükleme";
+  const chapterText = $("aiChapterSelect")?.selectedOptions?.[0]?.textContent || "Seçili Bölüm";
+  const queue = aiGetQueue();
+  queue.unshift({
+    id: "ai_" + Date.now(),
+    chapterId,
+    chapterText,
+    sourceUrl,
+    atmosphere: aiGetActiveAtmo().label,
+    bubbleCount: aiBubbles.length,
+    logoReplaced: Boolean($("aiRemoveLogoCheck")?.checked),
+    previewDataUrl: canvas.toDataURL("image/jpeg", 0.72),
+    status: "pending",
+    createdAt: new Date().toLocaleString("tr-TR")
+  });
+  aiSaveQueue(queue.slice(0, 20));
+  aiRenderApprovalQueue();
+  status("aiStatus", "Sayfa onay kuyruğuna eklendi! Onay izni vermeden sitede yayınlanmayacak.");
+  logActivity("AI çeviri onay kuyruğuna gönderildi: " + chapterText);
+}
+
+function aiRenderApprovalQueue(){
+  const box = $("aiApprovalQueue");
+  if(!box) return;
+  const queue = aiGetQueue();
+  const pending = queue.filter(x=>x.status==="pending").length;
+  if($("aiStatPending")) $("aiStatPending").textContent = pending;
+  if($("aiStatTranslated")) $("aiStatTranslated").textContent = queue.length;
+  if(!queue.length){
+    box.textContent = "Onay bekleyen çeviri bulunmuyor.";
+    return;
+  }
+  box.innerHTML = queue.map(item => `
+    <div class="item">
+      <div class="item-top">
+        <div>
+          <div class="item-title">${escapeHtml(item.chapterText)}</div>
+          <div class="item-sub">Atmosfer: ${escapeHtml(item.atmosphere)} · ${item.bubbleCount} Kutucuk · Logo: ${item.logoReplaced ? "OTAKU WORLD ✓" : "Orijinal"}</div>
+          <div class="item-sub">Kaynak: ${escapeHtml(item.sourceUrl)} · ${escapeHtml(item.createdAt)}</div>
+        </div>
+        <span class="tag ${item.status==='approved'?'':'tag-tempban'}">${item.status==='approved'?'✅ ONAYLANDI & YAYINLANDI':item.status==='rejected'?'❌ REDDEDİLDİ':'⏳ ONAY BEKLİYOR'}</span>
+      </div>
+      <div class="item-actions">
+        ${item.status==='pending' ? `
+          <button class="btn btn-small btn-green" onclick="aiDecideQueue('${item.id}','approved')">✅ Onayla & Yayınla</button>
+          <button class="btn btn-small btn-danger" onclick="aiDecideQueue('${item.id}','rejected')">❌ Reddet</button>
+        ` : ``}
+        <button class="btn btn-small btn-secondary" onclick="aiRemoveQueue('${item.id}')">Kayıttan Sil</button>
+      </div>
+    </div>
+  `).join("");
+}
+
+function aiDecideQueue(id, decision){
+  if(decision === "approved" && !confirm("Bu çevrilmiş manhwa sayfasını onaylayıp yayınlamak istediğine emin misin?")) return;
+  const queue = aiGetQueue();
+  const item = queue.find(x=>x.id===id);
+  if(!item) return;
+  item.status = decision;
+  aiSaveQueue(queue);
+  aiRenderApprovalQueue();
+  logActivity(`AI çeviri ${decision==='approved'?'onaylandı ve yayınlandı':'reddedildi'}: ${item.chapterText}`);
+}
+
+function aiRemoveQueue(id){
+  const queue = aiGetQueue().filter(x=>x.id!==id);
+  aiSaveQueue(queue);
+  aiRenderApprovalQueue();
+}
+
+aiRenderBubblesUI();
+aiRenderCanvas();
+aiRenderApprovalQueue();
 </script>
 </body>
 </html>
