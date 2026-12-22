@@ -945,6 +945,8 @@ $("loginScreen").classList.add("hidden");
 $("app").classList.remove("hidden");
 await loadMangas();
 await refreshDashboard();
+aiSyncChapterSelect();
+await aiRenderApprovalQueue();
 }finally{
 isOpeningPanel=false;
 }
@@ -2401,86 +2403,210 @@ function aiDownloadPreview(){
   a.click();
 }
 
-function aiGetQueue(){
-  try{ return JSON.parse(localStorage.getItem("ow_ai_approval_queue") || "[]"); }
-  catch(e){ return []; }
+let aiJobsCache = [];
+
+function aiDataUrlToBlob(dataUrl){
+  const parts = String(dataUrl || "").split(",");
+  if(parts.length < 2) throw new Error("Geçersiz görsel verisi.");
+  const mimeMatch = parts[0].match(/data:(.*?);base64/);
+  const mime = mimeMatch ? mimeMatch[1] : "image/jpeg";
+  const bin = atob(parts[1]);
+  const arr = new Uint8Array(bin.length);
+  for(let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+  return new Blob([arr], { type: mime });
 }
 
-function aiSaveQueue(q){
-  localStorage.setItem("ow_ai_approval_queue", JSON.stringify(q));
+async function aiSubmitForApproval(){
+  try{
+    const adminUser = await assertAdminAccess();
+    const chapterRaw = ($("aiChapterSelect")?.value || "").trim();
+    const chapterId = Number(chapterRaw);
+    if(!Number.isFinite(chapterId) || chapterId <= 0){
+      status("aiStatus", "Lütfen geçerli bir hedef bölüm seç.");
+      return;
+    }
+    const sourceUrl = ($("aiSourceSiteUrl")?.value || "").trim() || "Manuel Yükleme";
+    const chapterText = $("aiChapterSelect")?.selectedOptions?.[0]?.textContent || ("Bölüm #" + chapterId);
+    const canvas = $("aiCanvas");
+    const previewDataUrl = canvas ? canvas.toDataURL("image/jpeg", 0.72) : "";
+
+    const pagesJson = [{
+      page_number: 1,
+      image_data_url: previewDataUrl,
+      atmosphere: aiGetActiveAtmo().label,
+      bubble_count: aiBubbles.length,
+      logo_replaced: Boolean($("aiRemoveLogoCheck")?.checked),
+      bubbles: aiBubbles
+    }];
+
+    status("aiStatus", "Supabase kuyruğuna (queued) gönderiliyor...");
+    const { error } = await db.from("ai_translation_jobs").insert({
+      chapter_id: chapterId,
+      source_url: sourceUrl,
+      status: "queued",
+      pages_json: pagesJson,
+      created_by: adminUser.id
+    });
+    if(error) throw error;
+
+    await aiRenderApprovalQueue();
+    status("aiStatus", "Kuyruğa eklendi (queued)! Onay vermeden sitede yayınlanmayacak.");
+    logActivity("AI çeviri Supabase kuyruğuna eklendi: " + chapterText);
+  }catch(e){
+    status("aiStatus", "Kuyruk hatası: " + e.message);
+  }
 }
 
-function aiSubmitForApproval(){
-  const canvas = $("aiCanvas");
-  const chapterId = $("aiChapterSelect")?.value || "";
-  const sourceUrl = $("aiSourceSiteUrl")?.value.trim() || "Manuel Yükleme";
-  const chapterText = $("aiChapterSelect")?.selectedOptions?.[0]?.textContent || "Seçili Bölüm";
-  const queue = aiGetQueue();
-  queue.unshift({
-    id: "ai_" + Date.now(),
-    chapterId,
-    chapterText,
-    sourceUrl,
-    atmosphere: aiGetActiveAtmo().label,
-    bubbleCount: aiBubbles.length,
-    logoReplaced: Boolean($("aiRemoveLogoCheck")?.checked),
-    previewDataUrl: canvas.toDataURL("image/jpeg", 0.72),
-    status: "pending",
-    createdAt: new Date().toLocaleString("tr-TR")
-  });
-  aiSaveQueue(queue.slice(0, 20));
-  aiRenderApprovalQueue();
-  status("aiStatus", "Sayfa onay kuyruğuna eklendi! Onay izni vermeden sitede yayınlanmayacak.");
-  logActivity("AI çeviri onay kuyruğuna gönderildi: " + chapterText);
-}
-
-function aiRenderApprovalQueue(){
+async function aiRenderApprovalQueue(){
   const box = $("aiApprovalQueue");
   if(!box) return;
-  const queue = aiGetQueue();
-  const pending = queue.filter(x=>x.status==="pending").length;
-  if($("aiStatPending")) $("aiStatPending").textContent = pending;
-  if($("aiStatTranslated")) $("aiStatTranslated").textContent = queue.length;
-  if(!queue.length){
-    box.textContent = "Onay bekleyen çeviri bulunmuyor.";
-    return;
-  }
-  box.innerHTML = queue.map(item => `
-    <div class="item">
-      <div class="item-top">
-        <div>
-          <div class="item-title">${escapeHtml(item.chapterText)}</div>
-          <div class="item-sub">Atmosfer: ${escapeHtml(item.atmosphere)} · ${item.bubbleCount} Kutucuk · Logo: ${item.logoReplaced ? "OTAKU WORLD ✓" : "Orijinal"}</div>
-          <div class="item-sub">Kaynak: ${escapeHtml(item.sourceUrl)} · ${escapeHtml(item.createdAt)}</div>
+  try{
+    if(!db || !verifiedAdminUser){
+      box.textContent = "Onay kuyruğu için yönetici oturumu bekleniyor.";
+      return;
+    }
+    const { data, error } = await db
+      .from("ai_translation_jobs")
+      .select("*")
+      .order("created_at", { ascending: false })
+      .limit(40);
+    if(error) throw error;
+
+    aiJobsCache = data || [];
+    const pending = aiJobsCache.filter(x => x.status === "queued" || x.status === "processing" || x.status === "review_pending").length;
+    if($("aiStatPending")) $("aiStatPending").textContent = pending;
+    if($("aiStatTranslated")) $("aiStatTranslated").textContent = aiJobsCache.length;
+
+    if(!aiJobsCache.length){
+      box.textContent = "Onay bekleyen çeviri bulunmuyor.";
+      return;
+    }
+
+    box.innerHTML = aiJobsCache.map(job => {
+      const ch = (Array.isArray(chapters)?chapters:[]).find(c => Number(c.id) === Number(job.chapter_id));
+      const mg = ch ? (Array.isArray(mangas)?mangas:[]).find(m => String(m.id) === String(ch.manga_id)) : null;
+      const chLabel = ch ? ((mg ? mg.title + " — " : "") + ch.title + " / " + ch.chapter_number) : ("Bölüm #" + job.chapter_id);
+      const pages = Array.isArray(job.pages_json) ? job.pages_json : [];
+      const firstPage = pages[0] || {};
+      const st = String(job.status || "queued");
+      const badgeClass = st === "approved" ? "" : (st === "rejected" || st === "failed" ? "tag-ban" : "tag-tempban");
+      const badgeText =
+        st === "approved" ? "✅ ONAYLANDI & YAYINLANDI" :
+        st === "rejected" ? "❌ REDDEDİLDİ" :
+        st === "failed" ? "⚠️ HATA" :
+        st === "processing" ? "⚙️ İŞLENİYOR" :
+        st === "review_pending" ? "👁️ ONAY BEKLİYOR" : "⏳ KUYRUKTA";
+
+      const canApprove = (st === "review_pending" || st === "queued");
+      const previewImg = (firstPage.image_data_url || firstPage.image_url)
+        ? `<img src="${escapeHtml(firstPage.image_data_url || firstPage.image_url)}" alt="" style="max-width:160px;max-height:220px;border-radius:8px;border:1px solid var(--border);margin-top:8px;display:block">`
+        : "";
+
+      return `
+        <div class="item">
+          <div class="item-top">
+            <div>
+              <div class="item-title">${escapeHtml(chLabel)}</div>
+              <div class="item-sub">Sayfa: ${pages.length} · Atmosfer: ${escapeHtml(firstPage.atmosphere || "Otomatik")} · Logo: ${firstPage.logo_replaced ? "OTAKU WORLD ✓" : "Orijinal"}</div>
+              <div class="item-sub">Kaynak: ${escapeHtml(job.source_url || "-")} · ${job.created_at ? new Date(job.created_at).toLocaleString("tr-TR") : ""}</div>
+              ${job.error_text ? `<div class="item-sub" style="color:var(--red)">Hata: ${escapeHtml(job.error_text)}</div>` : ""}
+              ${previewImg}
+            </div>
+            <span class="tag ${badgeClass}">${badgeText}</span>
+          </div>
+          <div class="item-actions">
+            ${canApprove ? `
+              <button class="btn btn-small btn-green" onclick="aiDecideQueue('${escapeHtml(job.id)}','approved')">✅ Onayla & Yayınla</button>
+              <button class="btn btn-small btn-danger" onclick="aiDecideQueue('${escapeHtml(job.id)}','rejected')">❌ Reddet</button>
+            ` : ``}
+            <button class="btn btn-small btn-secondary" onclick="aiRemoveQueue('${escapeHtml(job.id)}')">Kayıttan Sil</button>
+          </div>
         </div>
-        <span class="tag ${item.status==='approved'?'':'tag-tempban'}">${item.status==='approved'?'✅ ONAYLANDI & YAYINLANDI':item.status==='rejected'?'❌ REDDEDİLDİ':'⏳ ONAY BEKLİYOR'}</span>
-      </div>
-      <div class="item-actions">
-        ${item.status==='pending' ? `
-          <button class="btn btn-small btn-green" onclick="aiDecideQueue('${item.id}','approved')">✅ Onayla & Yayınla</button>
-          <button class="btn btn-small btn-danger" onclick="aiDecideQueue('${item.id}','rejected')">❌ Reddet</button>
-        ` : ``}
-        <button class="btn btn-small btn-secondary" onclick="aiRemoveQueue('${item.id}')">Kayıttan Sil</button>
-      </div>
-    </div>
-  `).join("");
+      `;
+    }).join("");
+  }catch(e){
+    box.textContent = "Kuyruk yüklenemedi: " + e.message;
+  }
 }
 
-function aiDecideQueue(id, decision){
-  if(decision === "approved" && !confirm("Bu çevrilmiş manhwa sayfasını onaylayıp yayınlamak istediğine emin misin?")) return;
-  const queue = aiGetQueue();
-  const item = queue.find(x=>x.id===id);
-  if(!item) return;
-  item.status = decision;
-  aiSaveQueue(queue);
-  aiRenderApprovalQueue();
-  logActivity(`AI çeviri ${decision==='approved'?'onaylandı ve yayınlandı':'reddedildi'}: ${item.chapterText}`);
+async function aiDecideQueue(jobId, decision){
+  try{
+    await assertAdminAccess();
+    const job = aiJobsCache.find(x => String(x.id) === String(jobId));
+    if(!job) throw new Error("Kayıt bulunamadı.");
+
+    if(decision === "approved"){
+      if(!confirm("Bu çevrilmiş manhwa sayfalarını onaylayıp manga-images + pages tablosuna yayınlamak istiyor musun?")) return;
+      const pages = Array.isArray(job.pages_json) ? job.pages_json : [];
+      if(!pages.length) throw new Error("Yayınlanacak sayfa bulunamadı.");
+
+      const chapterId = Number(job.chapter_id);
+      const { data: existingPages, error: exErr } = await db
+        .from("pages")
+        .select("page_number")
+        .eq("chapter_id", chapterId)
+        .order("page_number", { ascending: false })
+        .limit(1);
+      if(exErr) throw exErr;
+      let nextPageNum = (existingPages && existingPages[0] && Number(existingPages[0].page_number)) ? Number(existingPages[0].page_number) + 1 : 1;
+
+      status("aiStatus", "Sayfalar Storage ve pages tablosuna aktarılıyor...");
+      for(let i = 0; i < pages.length; i++){
+        const p = pages[i];
+        let publicUrl = p.image_url || "";
+        if(!publicUrl && p.image_data_url){
+          const blob = aiDataUrlToBlob(p.image_data_url);
+          const ext = blob.type.includes("png") ? "png" : (blob.type.includes("webp") ? "webp" : "jpg");
+          const path = "pages/" + chapterId + "/ai_" + Date.now() + "_" + i + "." + ext;
+          const { error: upErr } = await db.storage.from("manga-images").upload(path, blob, { contentType: blob.type });
+          if(upErr) throw upErr;
+          publicUrl = db.storage.from("manga-images").getPublicUrl(path).data.publicUrl;
+        }
+        if(!publicUrl) continue;
+        const pageNum = Number(p.page_number) || nextPageNum++;
+        const { error: insErr } = await db.from("pages").insert({
+          chapter_id: chapterId,
+          image_url: publicUrl,
+          page_number: pageNum
+        });
+        if(insErr) throw insErr;
+      }
+
+      const { error: updErr } = await db
+        .from("ai_translation_jobs")
+        .update({ status: "approved", updated_at: new Date().toISOString() })
+        .eq("id", jobId);
+      if(updErr) throw updErr;
+
+      status("aiStatus", "Onaylandı ve yayınlandı!");
+      logActivity("AI çeviri onaylandı ve yayınlandı: Bölüm #" + chapterId);
+      await refreshDashboard();
+    } else {
+      const { error: updErr } = await db
+        .from("ai_translation_jobs")
+        .update({ status: "rejected", updated_at: new Date().toISOString() })
+        .eq("id", jobId);
+      if(updErr) throw updErr;
+      status("aiStatus", "Çeviri reddedildi.");
+      logActivity("AI çeviri reddedildi: " + jobId.slice(0, 8));
+    }
+
+    await aiRenderApprovalQueue();
+  }catch(e){
+    status("aiStatus", "Onay işlemi hatası: " + e.message);
+  }
 }
 
-function aiRemoveQueue(id){
-  const queue = aiGetQueue().filter(x=>x.id!==id);
-  aiSaveQueue(queue);
-  aiRenderApprovalQueue();
+async function aiRemoveQueue(jobId){
+  try{
+    await assertAdminAccess();
+    if(!confirm("Bu kuyruk kaydını silmek istiyor musun?")) return;
+    const { error } = await db.from("ai_translation_jobs").delete().eq("id", jobId);
+    if(error) throw error;
+    await aiRenderApprovalQueue();
+  }catch(e){
+    status("aiStatus", "Silme hatası: " + e.message);
+  }
 }
 
 aiRenderBubblesUI();
